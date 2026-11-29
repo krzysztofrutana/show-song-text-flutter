@@ -7,7 +7,7 @@ import Foundation
 
 import audio_session
 import connectivity_plus
-import file_picker
+import file_picker_darwin
 import just_audio
 import mobile_scanner
 import network_info_plus

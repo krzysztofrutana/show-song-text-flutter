@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 
@@ -8,7 +9,7 @@ part 'playlist_edit_state.dart';
 
 class PlaylistEditCubit extends Cubit<PlaylistEditState> {
   PlaylistEditCubit({PlaylistsRepository? playlistsRepository})
-    : _playlistsRepository = playlistsRepository ?? PlaylistsRepository(),
+    : _playlistsRepository = playlistsRepository ?? sl<PlaylistsRepository>(),
       super(const PlaylistEditInitial());
 
   final PlaylistsRepository _playlistsRepository;

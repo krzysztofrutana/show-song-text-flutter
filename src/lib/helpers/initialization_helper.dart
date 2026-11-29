@@ -3,78 +3,97 @@ import 'dart:io';
 
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+/// Gathers the user's consent (UMP / GDPR) and only then initializes the
+/// Mobile Ads SDK, as recommended by Google.
 class AdMobInitializationHelper {
-  Future<FormError?> initialize() async {
-    final completer = Completer<FormError?>();
+  static bool _isMobileAdsInitialized = false;
 
-    if (!Platform.isAndroid) {
-      completer.complete();
-      return completer.future;
+  /// Completes when the consent flow has finished (the consent form, if
+  /// required, has been dismissed) and the SDK is initialized when allowed.
+  Future<FormError?> initialize() async {
+    if (!Platform.isAndroid) return null;
+
+    final updateError = await _requestConsentInfoUpdate();
+    if (updateError != null) {
+      // Offline or UMP error - consent from a previous session may still
+      // allow serving ads.
+      await _initializeIfAllowed();
+      return updateError;
     }
 
-    final params = ConsentRequestParameters();
-    ConsentInformation.instance.requestConsentInfoUpdate(params, () async {
-      if (await ConsentInformation.instance.isConsentFormAvailable()) {
-        await _loadConsentForm();
-      } else {
-        await _initialize();
-      }
+    FormError? formError;
+    if (await ConsentInformation.instance.isConsentFormAvailable()) {
+      formError = await _showConsentFormIfRequired();
+    }
 
-      completer.complete();
-    }, (error) {
-      completer.complete(error);
-    });
+    await _initializeIfAllowed();
+    return formError;
+  }
 
+  Future<FormError?> _requestConsentInfoUpdate() {
+    final completer = Completer<FormError?>();
+    ConsentInformation.instance.requestConsentInfoUpdate(
+      ConsentRequestParameters(),
+      () => completer.complete(null),
+      (error) => completer.complete(error),
+    );
     return completer.future;
   }
 
-  Future<FormError?> _loadConsentForm() async {
-    final completer = Completer<FormError?>();
+  Future<FormError?> _showConsentFormIfRequired() async {
+    final status = await ConsentInformation.instance.getConsentStatus();
+    if (status != ConsentStatus.required) return null;
 
-    ConsentForm.loadConsentForm((consentForm) async {
-      final status = await ConsentInformation.instance.getConsentStatus();
-      if (status == ConsentStatus.required) {
-        consentForm.show((formErrir) {
-          completer.complete(_loadConsentForm());
-        });
-      } else {
-        await _initialize();
-        completer.complete();
-      }
-    }, (formError) {
-      completer.complete(formError);
-    });
+    final consentForm = await _loadConsentForm();
+    if (consentForm.error != null) return consentForm.error;
 
-    return null;
+    return _showForm(consentForm.form!);
   }
 
-  Future<void> _initialize() async {
+  Future<({ConsentForm? form, FormError? error})> _loadConsentForm() {
+    final completer = Completer<({ConsentForm? form, FormError? error})>();
+    ConsentForm.loadConsentForm(
+      (form) => completer.complete((form: form, error: null)),
+      (error) => completer.complete((form: null, error: error)),
+    );
+    return completer.future;
+  }
+
+  Future<FormError?> _showForm(ConsentForm form) {
+    final completer = Completer<FormError?>();
+    form.show((error) => completer.complete(error));
+    return completer.future;
+  }
+
+  Future<void> _initializeIfAllowed() async {
+    if (_isMobileAdsInitialized) return;
+    if (!await canRequestAds()) return;
+
+    _isMobileAdsInitialized = true;
     await MobileAds.instance.initialize();
   }
 
+  /// Shows the privacy options form so the user can change their choices.
+  /// Returns `true` when the form was shown and dismissed without an error.
   Future<bool> changePrivacyPreferences() async {
-    final completer = Completer<bool>();
+    if (!Platform.isAndroid) return false;
 
-    ConsentInformation.instance
-        .requestConsentInfoUpdate(ConsentRequestParameters(), () async {
-      if (await ConsentInformation.instance.isConsentFormAvailable()) {
-        ConsentForm.loadConsentForm((consentForm) {
-          consentForm.show((formError) async {
-            await _initialize();
-            completer.complete(true);
-          });
-        }, (formError) {
-          completer.complete(false);
-        });
-      }
-    }, (error) {
-      completer.complete(false);
-    });
+    final updateError = await _requestConsentInfoUpdate();
+    if (updateError != null) return false;
 
-    return completer.future;
+    final completer = Completer<FormError?>();
+    await ConsentForm.showPrivacyOptionsForm(
+      (error) => completer.complete(error),
+    );
+    final error = await completer.future;
+    if (error != null) return false;
+
+    await _initializeIfAllowed();
+    return true;
   }
 
   Future<bool> canRequestAds() async {
+    if (!Platform.isAndroid) return false;
     return ConsentInformation.instance.canRequestAds();
   }
 }

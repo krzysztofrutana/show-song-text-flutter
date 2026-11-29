@@ -38,7 +38,7 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
 
   @override
   void dispose() {
-    interstitialAd?.dispose();
+    disposeInterstitialAds();
     super.dispose();
   }
 
@@ -565,36 +565,35 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
             ),
             TextButton(
               child: Text(localizations.save),
-              onPressed: () {
-                if (_previewFormKey.currentState!.validate()) {
-                  _saveSong(newSong);
-                  parentContext.read<SongsListComponentBloc>().add(
-                    ReloadListEvent(),
-                  );
-                  Navigator.of(context).pop();
-                }
+              onPressed: () async {
+                if (!_previewFormKey.currentState!.validate()) return;
+                final listBloc = parentContext.read<SongsListComponentBloc>();
+                final navigator = Navigator.of(context);
+
+                await _saveSong(newSong);
+                listBloc.add(ReloadListEvent());
+                navigator.pop();
               },
             ),
             TextButton(
               child: Text(localizations.saveAndLunchPresentation),
-              onPressed: () {
-                if (_previewFormKey.currentState!.validate()) {
-                  _saveSong(newSong);
-                  parentContext.read<SongsListComponentBloc>().add(
-                    ReloadListEvent(),
-                  );
-                  parentContext.read<PresentationBloc>().add(
-                    SongsPresentation(songs: [newSong]),
-                  );
+              onPressed: () async {
+                if (!_previewFormKey.currentState!.validate()) return;
+                final listBloc = parentContext.read<SongsListComponentBloc>();
+                final presentationBloc = parentContext.read<PresentationBloc>();
+                final dialogNavigator = Navigator.of(context);
+                final parentNavigator = Navigator.of(parentContext);
 
-                  Navigator.of(context).pop();
+                await _saveSong(newSong);
+                listBloc.add(ReloadListEvent());
+                presentationBloc.add(SongsPresentation(songs: [newSong]));
 
-                  Navigator.of(parentContext).push(
-                    MaterialPageRoute(
-                      builder: (parentContext) => const PresentationView(),
-                    ),
-                  );
-                }
+                dialogNavigator.pop();
+                parentNavigator.push(
+                  MaterialPageRoute(
+                    builder: (parentContext) => const PresentationView(),
+                  ),
+                );
               },
             ),
           ],
@@ -603,7 +602,7 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
     );
   }
 
-  void _saveSong(Song newSong) {
-    sl<SongsRepository>().addSong(newSong);
+  Future<void> _saveSong(Song newSong) {
+    return sl<SongsRepository>().addSong(newSong);
   }
 }

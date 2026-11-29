@@ -98,24 +98,38 @@ class SongSearchCubit extends Cubit<SongSearchState> {
   }
 
   Future<bool> searchSongByTitle() async {
-    final searchSongResult = await _tekstowoService.searchByTitle(state.song!);
+    try {
+      final searchSongResult = await _tekstowoService.searchByTitle(
+        state.song!,
+      );
 
-    if (resultHasError(searchSongResult)) {
-      processError(searchSongResult);
+      if (resultHasError(searchSongResult)) {
+        processError(searchSongResult);
+        return false;
+      }
+
+      final songs = searchSongResult.songsToChoose;
+      _sortSongs(songs);
+
+      emit(
+        state.copyWith(
+          status: ResultState.chooseSongFromList,
+          songsToChoose: songs,
+        ),
+      );
+
+      return true;
+    } catch (ex) {
+      emit(
+        state.copyWith(
+          status: ResultState.unexpectedError,
+          artistToChoose: [],
+          songsToChoose: [],
+        ),
+      );
+
       return false;
     }
-
-    final songs = searchSongResult.songsToChoose;
-    _sortSongs(songs);
-
-    emit(
-      state.copyWith(
-        status: ResultState.chooseSongFromList,
-        songsToChoose: songs,
-      ),
-    );
-
-    return true;
   }
 
   void _sortSongs(List<FindedSongModel> songs) {

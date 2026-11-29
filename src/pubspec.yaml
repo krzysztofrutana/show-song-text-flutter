@@ -22,14 +22,12 @@ dependencies:
   cupertino_icons: ^1.0.8
   encoder: ^1.0.0
   equatable: ^2.0.7
-  events_emitter: ^0.6.0
-  file_picker: ^12.0.0-beta.5
+  file_picker: ^12.3.0
   flutter_app_name_localization: ^0.1.0
   flutter_bloc: ^9.0.0
   flutter_debouncer: ^2.0.0
   flutter_fullscreen: ^1.2.0
   flutter_markdown_plus: ^1.0.7
-  fluttertoast: ^9.1.0
   future_progress_dialog: ^0.2.1
   get_it: ^9.2.1
   google_mobile_ads: ^8.0.0
@@ -40,12 +38,10 @@ dependencies:
   nested: ^1.0.0
   network_info_plus: ^8.1.0
   package_info_plus: ^10.1.0
-  paginated_text: ^0.4.5
   path_provider: ^2.1.0
   qr_flutter: ^4.1.0
   record: ^7.0.0
   shared_preferences: ^2.5.3
-  standard_searchbar: ^2.1.1
   stream_transform: ^2.1.0
   uuid: ^4.5.1
   wakelock_plus: ^1.2.8

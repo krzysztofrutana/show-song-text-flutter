@@ -21,34 +21,63 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
   Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
   bool _playing = false;
-  StreamSubscription<Duration>? _posSub;
-  StreamSubscription<Duration?>? _durSub;
-  StreamSubscription<PlayerState>? _stateSub;
+  final List<StreamSubscription<dynamic>> _subscriptions = [];
 
   @override
   void initState() {
     super.initState();
-    _posSub = widget.player.positionStream.listen(
-      (pos) => setState(() => _position = pos),
-    );
-    _durSub = widget.player.durationStream.listen(
-      (dur) => setState(() => _duration = dur ?? Duration.zero),
-    );
-    _stateSub = widget.player.playerStateStream.listen(
-      (state) => setState(() => _playing = state.playing),
-    );
+    _subscribe();
+  }
+
+  @override
+  void didUpdateWidget(covariant AudioPlayerBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.player, widget.player)) {
+      _unsubscribe();
+      _position = Duration.zero;
+      _duration = Duration.zero;
+      _playing = false;
+      _subscribe();
+    }
   }
 
   @override
   void dispose() {
-    _posSub?.cancel();
-    _durSub?.cancel();
-    _stateSub?.cancel();
+    _unsubscribe();
     super.dispose();
+  }
+
+  void _subscribe() {
+    final player = widget.player;
+    _subscriptions.addAll([
+      player.positionStream.listen((pos) => _update(() => _position = pos)),
+      player.durationStream.listen(
+        (dur) => _update(() => _duration = dur ?? Duration.zero),
+      ),
+      player.playerStateStream.listen(
+        (state) => _update(() => _playing = state.playing),
+      ),
+    ]);
+  }
+
+  void _unsubscribe() {
+    for (final subscription in _subscriptions) {
+      subscription.cancel();
+    }
+    _subscriptions.clear();
+  }
+
+  void _update(VoidCallback change) {
+    if (mounted) setState(change);
   }
 
   @override
   Widget build(BuildContext context) {
+    final durationMs = _duration.inMilliseconds;
+    final progress = durationMs > 0
+        ? (_position.inMilliseconds / durationMs).clamp(0.0, 1.0)
+        : 0.0;
+
     return Row(
       children: [
         if (widget.showPlayButton)
@@ -68,16 +97,12 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
         ),
         Expanded(
           child: Slider(
-            value: _duration.inMilliseconds > 0
-                ? _position.inMilliseconds / _duration.inMilliseconds
-                : 0.0,
-            onChanged: (value) {
-              widget.player.seek(
-                Duration(
-                  milliseconds: (value * _duration.inMilliseconds).round(),
-                ),
-              );
-            },
+            value: progress,
+            onChanged: durationMs > 0
+                ? (value) => widget.player.seek(
+                    Duration(milliseconds: (value * durationMs).round()),
+                  )
+                : null,
           ),
         ),
       ],

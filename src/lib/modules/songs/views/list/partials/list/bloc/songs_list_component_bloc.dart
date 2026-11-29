@@ -1,12 +1,11 @@
-import 'dart:io';
-
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
+import 'package:pomocnik_wokalisty/helpers/uuid_timestamp_helper.dart';
 import 'package:pomocnik_wokalisty/injection_container.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
-import 'package:pomocnik_wokalisty/modules/songs/repositories/recordings_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
+import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stream_transform/stream_transform.dart';
 
@@ -17,9 +16,8 @@ class SongsListComponentBloc
     extends Bloc<SongsListComponentEvent, SongsListComponentState> {
   SongsListComponentBloc({
     SongsRepository? songsRepository,
-    PlaylistsRepository? playlistsRepository,
+    this._songDeletionService,
   }) : _songsRepository = songsRepository ?? sl<SongsRepository>(),
-       _playlistsRepository = playlistsRepository ?? sl<PlaylistsRepository>(),
        super(
          SongsListComponentState(
            data: const [],
@@ -32,10 +30,8 @@ class SongsListComponentBloc
     on<ReloadListEvent>(_onLoadSongs);
     on<SearchSongsEvent>(
       _onSearchSongs,
-      transformer:
-          (events, mapper) => events
-              .debounce(const Duration(milliseconds: 300))
-              .switchMap(mapper),
+      transformer: (events, mapper) =>
+          events.debounce(const Duration(milliseconds: 300)).switchMap(mapper),
     );
     on<ChooseSongChangeEvent>(_onChooseSongChange);
     on<SelectSongEvent>(_onSelectSong);
@@ -46,11 +42,11 @@ class SongsListComponentBloc
   }
 
   final SongsRepository _songsRepository;
-  final PlaylistsRepository _playlistsRepository;
+  final SongDeletionService? _songDeletionService;
 
   static SongsSortOption _getSavedSortOption() {
     final sortOptionIndex =
-        sl<SharedPreferences>().getInt('songsSortOption') ?? 0;
+        sl<SharedPreferences>().getInt(PrefsKeys.songsSortOption) ?? 0;
     if (sortOptionIndex >= 0 &&
         sortOptionIndex < SongsSortOption.values.length) {
       return SongsSortOption.values[sortOptionIndex];
@@ -113,10 +109,18 @@ class SongsListComponentBloc
     final sortedSongs = List<Song>.from(songs);
     switch (sortOption) {
       case SongsSortOption.latest:
-        sortedSongs.sort((a, b) => b.uuid.compareTo(a.uuid));
+        sortedSongs.sort(
+          (a, b) => UuidTimestampHelper.compareByCreation(
+            a.uuid,
+            b.uuid,
+            descending: true,
+          ),
+        );
         break;
       case SongsSortOption.oldest:
-        sortedSongs.sort((a, b) => a.uuid.compareTo(b.uuid));
+        sortedSongs.sort(
+          (a, b) => UuidTimestampHelper.compareByCreation(a.uuid, b.uuid),
+        );
         break;
       case SongsSortOption.artistAndTitle:
         sortedSongs.sort((a, b) {
@@ -140,7 +144,10 @@ class SongsListComponentBloc
     ChangeSortEvent event,
     Emitter<SongsListComponentState> emit,
   ) {
-    sl<SharedPreferences>().setInt('songsSortOption', event.sortOption.index);
+    sl<SharedPreferences>().setInt(
+      PrefsKeys.songsSortOption,
+      event.sortOption.index,
+    );
     final sortedSongs = _sortSongs(state.data, event.sortOption);
     emit(state.copyWith(sortOption: event.sortOption, data: sortedSongs));
   }
@@ -176,33 +183,8 @@ class SongsListComponentBloc
     RemoveSelectedSongsEvent event,
     Emitter<SongsListComponentState> emit,
   ) async {
-    final recordingsRepo = sl<RecordingsRepository>();
-    for (final songUuid in state.selectedSongs) {
-      final playlistsWithSong = _playlistsRepository.getAllPlaylists().where(
-        (playlist) => playlist.songsIds.contains(songUuid),
-      );
-
-      for (final playlist in playlistsWithSong) {
-        final updatedSongsIds = List<String>.from(playlist.songsIds)
-          ..remove(songUuid);
-        await _playlistsRepository.updatePlaylist(
-          playlist.copyWith(songsIds: updatedSongsIds),
-        );
-      }
-
-      final recordings = recordingsRepo.getBySongUuid(songUuid);
-      for (final r in recordings) {
-        File(r.filePath).delete();
-      }
-      await recordingsRepo.deleteBySongUuid(songUuid);
-
-      final song = _songsRepository.getSong(songUuid);
-      if (song?.audioCachePath != null) {
-        File(song!.audioCachePath!).delete();
-      }
-
-      await _songsRepository.deleteSong(songUuid);
-    }
+    final deletionService = _songDeletionService ?? sl<SongDeletionService>();
+    await deletionService.deleteSongs(state.selectedSongs);
     add(LoadSongsEvent());
     add(ClearSelectedSongs());
   }

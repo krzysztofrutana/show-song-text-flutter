@@ -32,8 +32,8 @@ class SelectPlaylistEvent extends PlaylistsListComponentEvent {
   List<Object?> get props => [playlist];
 }
 
-class UnelectPlaylistEvent extends PlaylistsListComponentEvent {
-  UnelectPlaylistEvent({required this.playlist});
+class UnselectPlaylistEvent extends PlaylistsListComponentEvent {
+  UnselectPlaylistEvent({required this.playlist});
   final Playlist playlist;
 
   @override

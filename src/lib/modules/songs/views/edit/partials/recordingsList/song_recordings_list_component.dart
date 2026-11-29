@@ -1,14 +1,7 @@
-import 'dart:async';
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:pomocnik_wokalisty/helpers/recording_mixin.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
+import 'package:pomocnik_wokalisty/helpers/recording_playback_mixin.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
-import 'package:pomocnik_wokalisty/modules/presentation/widgets/audio_player_bar.dart';
-import 'package:pomocnik_wokalisty/modules/songs/models/recording_model.dart';
-import 'package:pomocnik_wokalisty/modules/songs/repositories/recordings_repository.dart';
 
 class SongRecordingsListComponent extends StatefulWidget {
   const SongRecordingsListComponent({super.key, required this.songId});
@@ -21,65 +14,18 @@ class SongRecordingsListComponent extends StatefulWidget {
 
 class _SongRecordingsListComponentState
     extends State<SongRecordingsListComponent>
-    with RecordingMixin {
-  final _repo = sl<RecordingsRepository>();
-  AudioPlayer? _player;
-  Recording? _currentRecording;
-  StreamSubscription? _completionSub;
-
+    with RecordingMixin, RecordingPlaybackMixin {
   @override
   void dispose() {
-    _completionSub?.cancel();
-    _player?.dispose();
+    disposePlayback();
     cancelRecording();
     super.dispose();
-  }
-
-  void _play(Recording recording) {
-    _completionSub?.cancel();
-    setState(() => _currentRecording = recording);
-    _player?.stop();
-    _player?.dispose();
-
-    final player = AudioPlayer();
-    player.setAudioSource(AudioSource.file(recording.filePath));
-    player.play();
-    _player = player;
-
-    _completionSub = player.playerStateStream.listen((state) {
-      if (state.processingState == ProcessingState.completed) {
-        _stopPlayback();
-      }
-    });
-
-    if (mounted) setState(() {});
-  }
-
-  void _stopPlayback() {
-    _completionSub?.cancel();
-    _completionSub = null;
-    _player?.stop();
-    _player?.dispose();
-    _player = null;
-    _currentRecording = null;
-    if (mounted) setState(() {});
-  }
-
-  Future<void> _delete(Recording recording) async {
-    File(recording.filePath).delete();
-    await _repo.deleteRecording(recording.uuid);
-
-    if (_currentRecording?.uuid == recording.uuid) {
-      _stopPlayback();
-    }
-
-    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final recordings = _repo.getBySongUuid(widget.songId);
+    final recordings = recordingsRepository.getBySongUuid(widget.songId);
     final hasRecordings = recordings.isNotEmpty;
 
     return InputDecorator(
@@ -90,16 +36,10 @@ class _SongRecordingsListComponentState
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_player != null)
+          if (hasPlaybackPlayer)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: AudioPlayerBar(player: _player!),
-              ),
+              child: buildPlaybackBar(),
             ),
           if (isRecording)
             Padding(
@@ -165,21 +105,18 @@ class _SongRecordingsListComponentState
                 itemCount: recordings.length,
                 itemBuilder: (ctx, i) {
                   final rec = recordings[i];
-                  final isCurrent = _currentRecording?.uuid == rec.uuid;
+                  final isCurrent = currentRecording?.uuid == rec.uuid;
                   return ListTile(
                     leading: IconButton(
                       icon: Icon(isCurrent ? Icons.stop : Icons.play_arrow),
-                      onPressed: () => isCurrent ? _stopPlayback() : _play(rec),
+                      onPressed: () =>
+                          isCurrent ? stopPlayback() : playRecording(rec),
                     ),
-                    title: Text(
-                      rec.createdAt.toIso8601String().substring(0, 16),
-                    ),
-                    subtitle: Text(
-                      _fmt(Duration(milliseconds: rec.durationMs)),
-                    ),
+                    title: Text(formatRecordingDate(rec.createdAt)),
+                    subtitle: Text(formatRecordingDuration(rec.durationMs)),
                     trailing: IconButton(
                       icon: const Icon(Icons.delete, color: Colors.red),
-                      onPressed: () => _delete(rec),
+                      onPressed: () => deleteRecording(rec),
                     ),
                     contentPadding: const EdgeInsets.only(),
                   );
@@ -207,11 +144,5 @@ class _SongRecordingsListComponentState
         ],
       ),
     );
-  }
-
-  String _fmt(Duration d) {
-    final mm = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final ss = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$mm:$ss';
   }
 }

@@ -10,11 +10,7 @@ class PlaylistsRepository {
   final Box<Playlist> _box;
 
   List<Playlist> getAllPlaylists() {
-    try {
-      return _box.values.toList();
-    } catch (e) {
-      rethrow;
-    }
+    return _box.values.toList();
   }
 
   List<PlaylistIncludeSongModel> getBySongId(String songId) {
@@ -30,34 +26,18 @@ class PlaylistsRepository {
   }
 
   Future<void> addPlaylist(Playlist playlist) async {
-    try {
-      await _box.put(playlist.uuid, playlist);
-    } catch (e) {
-      rethrow;
-    }
+    await _box.put(playlist.uuid, playlist);
   }
 
   Future<void> deletePlaylist(String uuid) async {
-    try {
-      await _box.delete(uuid);
-    } catch (e) {
-      rethrow;
-    }
+    await _box.delete(uuid);
   }
 
   Future<void> updatePlaylist(Playlist playlist) async {
-    try {
-      await _box.put(playlist.uuid, playlist);
-    } catch (e) {
-      rethrow;
-    }
+    await _box.put(playlist.uuid, playlist);
   }
 
   Playlist? getPlaylist(String uuid) {
-    try {
-      return _box.get(uuid);
-    } catch (e) {
-      rethrow;
-    }
+    return _box.get(uuid);
   }
 }

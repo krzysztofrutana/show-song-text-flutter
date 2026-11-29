@@ -1,15 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:encoder/encoder.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_fullscreen/flutter_fullscreen.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
-import 'package:pomocnik_wokalisty/helpers/text_scroll_mode_helper.dart';
+import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
+import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
 import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
@@ -27,89 +25,76 @@ class ClientScreenMode extends StatefulWidget {
 
 class _ClientScreenModeState extends State<ClientScreenMode>
     with InterstitialAds {
+  late final ClientCubit _clientCubit;
+  late final ClientScreenModeCubit _screenModeCubit;
+  StreamSubscription<dynamic>? _dataSubscription;
   String _title = "";
-  String _clientTextScrollMode = 'vertical';
-  StreamSubscription? _dataSubscription;
+  int _fontSize = PrefsKeys.defaultFontSize;
+  bool _isDialogOpen = false;
 
   @override
   void initState() {
     super.initState();
 
-    _clientTextScrollMode = TextScrollModeHelper.effectiveMode(
-      sl<SharedPreferences>().getString('textScrollMode'),
-    );
+    _clientCubit = context.read<ClientCubit>();
+    _screenModeCubit = context.read<ClientScreenModeCubit>();
+    _fontSize =
+        sl<SharedPreferences>().getInt(PrefsKeys.fontSize) ??
+        PrefsKeys.defaultFontSize;
 
-    FullScreen.setFullScreen(true);
+    // The screen is used as a display, so it must not go to sleep - no
+    // matter how the connection was established.
+    FullScreenHelper.instance.setFullScreen(true);
+    WakelockHelper.instance.enable();
 
-    _dataSubscription = context.read<ClientCubit>().dataStream.listen(
-      (data) => _onDataRecived(data as String),
+    _dataSubscription = _clientCubit.dataStream.listen(
+      (data) => _onDataReceived(data as String),
       onError: _showConnectionErrorToast,
     );
 
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      _checkInitialData(key.currentContext!);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _checkInitialData();
     });
 
     initializeInterstitialMobileAdsSDK();
   }
 
   @override
-  void deactivate() {
-    context.read<ClientCubit>().stop();
-    super.deactivate();
-  }
-
-  @override
   void dispose() {
     _dataSubscription?.cancel();
-    FullScreen.setFullScreen(false);
+    _clientCubit.stop();
+    _screenModeCubit.clear();
+    FullScreenHelper.instance.setFullScreen(false);
     WakelockHelper.instance.disable();
-    interstitialAd?.dispose();
+    disposeInterstitialAds();
     super.dispose();
   }
-
-  final GlobalKey<NavigatorState> key = GlobalKey<NavigatorState>();
 
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
     return BlocListener<ClientCubit, ClientState>(
+      listenWhen: (previous, current) =>
+          !previous.connectionError && current.connectionError,
       listener: (context, state) {
-        if (state.connectionError == true) {
-          _showSetIpDialog(
-            context,
-            localizations.connectionFailed,
-            context.read<ClientCubit>().state.ip,
-          );
-        }
+        _showSetIpDialog(localizations.connectionFailedCheckIp);
       },
       child: BlocBuilder<ClientCubit, ClientState>(
         builder: (context, state) => Scaffold(
-          key: key,
           appBar: AppBar(
             actions: [
               if (!state.isConnected && !state.connectionStarted)
                 IconButton(
                   icon: const Icon(Icons.link),
                   tooltip: localizations.connectionToTheServer,
-                  onPressed: () => _showSetIpDialog(context, null, state.ip),
+                  onPressed: () => _showSetIpDialog(null),
                 ),
             ],
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
               onPressed: () => Navigator.of(context).pop(),
             ),
-            title: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _title,
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 1,
-                  ),
-                ),
-              ],
-            ),
+            title: Text(_title, overflow: TextOverflow.ellipsis, maxLines: 1),
           ),
           body: _getBody(state, localizations),
         ),
@@ -118,289 +103,268 @@ class _ClientScreenModeState extends State<ClientScreenMode>
   }
 
   Widget _getBody(ClientState state, AppLocalizations localizations) {
-    if (state.isConnected) {
-      final fontSize = sl<SharedPreferences>().getInt('fontSize') ?? 15;
-
-      return BlocBuilder<ClientScreenModeCubit, ClientScreenModeState>(
-        builder: (context, state) => Column(
-          children: [
-            Expanded(
-              child: SizedBox.expand(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
-                  child: _clientTextScrollMode == 'vertical'
-                      ? SingleChildScrollView(
-                          child: Text(
-                            state.text.isEmpty
-                                ? localizations.noTextToDisplay
-                                : state.text,
-                            style: TextStyle(
-                              fontSize: fontSize.toDouble(),
-                              color: Theme.of(
-                                context,
-                              ).textTheme.bodyLarge?.color,
-                              decoration: TextDecoration.none,
-                            ),
-                          ),
-                        )
-                      : AutoSizeText(
-                          state.text.isEmpty
-                              ? localizations.noTextToDisplay
-                              : state.text,
-                          style: TextStyle(
-                            fontSize: fontSize.toDouble(),
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                            decoration: TextDecoration.none,
-                          ),
-                        ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    } else {
+    if (!state.isConnected) {
       return Center(
         child: state.connectionStarted
             ? Text(localizations.connecting)
             : Text(localizations.noConnection),
       );
     }
-  }
 
-  void _onDataRecived(String data) {
-    try {
-      final decodedString = Encoder.decodeString(data);
-      final Map<String, dynamic> jsonMap = jsonDecode(decodedString);
-      final model = SendToClientModel.fromJson(jsonMap);
-      context.read<ClientScreenModeCubit>().setText(model.text);
-
-      setState(() {
-        _title = model.title;
-      });
-    } catch (e) {
-      debugPrint('Error decoding data: $e');
-    }
-  }
-
-  Future<void> _checkInitialData(BuildContext context) async {
-    if (context.read<ClientCubit>().state.ip != '') {
-      return _showReconectDialog(context);
-    } else {
-      return _showSetIpDialog(context, null, null);
-    }
-  }
-
-  Future<void> _showReconectDialog(BuildContext parentContext) {
-    final localizations = AppLocalizations.of(parentContext)!;
-    return showDialog<void>(
-      context: parentContext,
-      barrierDismissible: false, // user must tap button!
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(
-            localizations.connectionToTheServer,
-            style: const TextStyle(fontSize: 20),
-          ),
-          content: SingleChildScrollView(
-            child: ListBody(
-              children: <Widget>[
-                Text(
-                  localizations.theAddressOfTheLastServerUsedIs,
-                  textAlign: TextAlign.center,
-                ),
-                Text(
-                  parentContext.read<ClientCubit>().state.ip,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                Text(localizations.reuseThisAddress),
-              ],
+    return BlocBuilder<ClientScreenModeCubit, ClientScreenModeState>(
+      builder: (context, state) => SizedBox.expand(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+          child: Text(
+            state.text.isEmpty ? localizations.noTextToDisplay : state.text,
+            style: TextStyle(
+              fontSize: _fontSize.toDouble(),
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+              decoration: TextDecoration.none,
             ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: Text(localizations.cancel),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            TextButton(
-              child: Text(localizations.yes),
-              onPressed: () {
-                try {
-                  parentContext.read<ClientCubit>().startConnection();
-                  Navigator.of(context).pop();
-                } catch (e) {
-                  _showSetIpDialog(
-                    parentContext,
-                    localizations.connectionFailedPleaseReenterIp,
-                    parentContext.read<ClientCubit>().state.ip,
-                  );
-                  Navigator.of(context).pop();
-                }
-              },
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Future<void> _showSetIpDialog(
-    BuildContext parentContext,
-    String? previousError,
-    String? lastIp,
-  ) {
-    final localizations = AppLocalizations.of(parentContext)!;
-    return showDialog<void>(
-      context: parentContext,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(localizations.connectionToTheServer),
-          content: SingleChildScrollView(
-            child: Column(
-              children: [
-                ListBody(
-                  children: <Widget>[
-                    TextFormField(
-                      initialValue: lastIp,
-                      decoration: InputDecoration(
-                        hintText: localizations.enterTheIpFromTheServerSettings,
-                        labelText: 'IP',
-                        suffixIcon: IconButton(
-                          icon: const Icon(Icons.qr_code_scanner),
-                          onPressed: () => _showScannerDialog(context),
-                        ),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return localizations.ipIsRequired;
-                        }
-                        return null;
-                      },
-                      onChanged: (value) =>
-                          parentContext.read<ClientCubit>().setIp(value),
-                    ),
-                    if (TextScrollModeHelper.allowHorizontal) ...[
-                      const SizedBox(height: 20.0),
-                      DropdownButtonFormField<String>(
-                        initialValue: _clientTextScrollMode,
-                        decoration: InputDecoration(
-                          labelText: localizations.helpPresentationTitle,
-                          border: const OutlineInputBorder(),
-                        ),
-                        items: [
-                          DropdownMenuItem(
-                            value: 'vertical',
-                            child: Text(localizations.verticalScrolling),
-                          ),
-                          DropdownMenuItem(
-                            value: 'horizontal',
-                            child: Text(localizations.fitToScreen),
-                          ),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() {
-                              _clientTextScrollMode = value;
-                            });
-                          }
-                        },
-                      ),
-                    ],
-                    const SizedBox(height: 10.0),
-                    Visibility(
-                      visible: previousError != null,
-                      child: Text(
-                        previousError ?? '',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.red,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: Text(localizations.cancel),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            TextButton(
-              child: Text(localizations.yes),
-              onPressed: () {
-                try {
-                  showInterstitialAds();
-                  parentContext.read<ClientCubit>().startConnection();
-
-                  FullScreen.setFullScreen(true);
-                  WakelockHelper.instance.enable();
-
-                  Navigator.of(context).pop();
-                } catch (e) {
-                  _showSetIpDialog(
-                    parentContext,
-                    localizations.connectionFailedCheckIp,
-                    parentContext.read<ClientCubit>().state.ip,
-                  );
-                  Navigator.of(context).pop();
-                }
-              },
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  void _showScannerDialog(BuildContext ipDialogContext) {
-    showDialog(
-      context: ipDialogContext,
-      builder: (scannerDialogContext) => AlertDialog(
-        content: SizedBox(
-          width: 300,
-          height: 300,
-          child: MobileScanner(
-            onDetect: (capture) {
-              final barcodes = capture.barcodes;
-              for (final barcode in barcodes) {
-                final code = barcode.rawValue;
-                if (code != null) {
-                  context.read<ClientCubit>().setIp(code);
-                  Navigator.of(scannerDialogContext).pop(); // Zamknij skaner
-                  Navigator.of(ipDialogContext).pop(); // Zamknij dialog z IP
-
-                  // Automatyczne zatwierdzenie
-                  try {
-                    showInterstitialAds();
-                    context.read<ClientCubit>().startConnection();
-                    FullScreen.setFullScreen(true);
-                    WakelockHelper.instance.enable();
-                  } catch (e) {
-                    _showSetIpDialog(
-                      context,
-                      AppLocalizations.of(context)!.connectionFailedCheckIp,
-                      code,
-                    );
-                  }
-                  break;
-                }
-              }
-            },
           ),
         ),
       ),
     );
   }
 
+  void _onDataReceived(String data) {
+    try {
+      final decodedString = Encoder.decodeString(data);
+      final Map<String, dynamic> jsonMap = jsonDecode(decodedString);
+      final model = SendToClientModel.fromJson(jsonMap);
+      _screenModeCubit.setText(model.text);
+
+      if (mounted) {
+        setState(() => _title = model.title);
+      }
+    } catch (e) {
+      debugPrint('Error decoding data: $e');
+    }
+  }
+
+  Future<void> _checkInitialData() async {
+    final state = _clientCubit.state;
+    if (state.isConnected || state.connectionStarted) return;
+
+    if (state.ip.isNotEmpty) {
+      await _showReconnectDialog(state.ip);
+    } else {
+      await _showSetIpDialog(null);
+    }
+  }
+
+  void _connect(String ip) {
+    showInterstitialAds();
+    _clientCubit.setIp(ip);
+    _clientCubit.startConnection();
+  }
+
+  Future<void> _showReconnectDialog(String lastIp) async {
+    if (_isDialogOpen) return;
+    _isDialogOpen = true;
+
+    final localizations = AppLocalizations.of(context)!;
+    final reuse = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          localizations.connectionToTheServer,
+          style: const TextStyle(fontSize: 20),
+        ),
+        content: SingleChildScrollView(
+          child: ListBody(
+            children: <Widget>[
+              Text(
+                localizations.theAddressOfTheLastServerUsedIs,
+                textAlign: TextAlign.center,
+              ),
+              Text(
+                lastIp,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(localizations.reuseThisAddress),
+            ],
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            child: Text(localizations.cancel),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+          ),
+          TextButton(
+            child: Text(localizations.yes),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+          ),
+        ],
+      ),
+    );
+
+    _isDialogOpen = false;
+    if (!mounted) return;
+
+    if (reuse == true) _connect(lastIp);
+  }
+
+  Future<void> _showSetIpDialog(String? errorMessage) async {
+    if (_isDialogOpen) return;
+    _isDialogOpen = true;
+
+    final ip = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _ServerIpDialog(
+        initialIp: _clientCubit.state.ip,
+        errorMessage: errorMessage,
+      ),
+    );
+
+    _isDialogOpen = false;
+    if (!mounted || ip == null) return;
+
+    _connect(ip);
+  }
+
   void _showConnectionErrorToast(dynamic error) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(AppLocalizations.of(context)!.connectionError(error)),
+      ),
+    );
+  }
+}
+
+/// Dialog for entering the server IP. Returns the entered IP, or `null` when
+/// the user cancels - in that case nothing typed in the dialog is kept.
+class _ServerIpDialog extends StatefulWidget {
+  const _ServerIpDialog({required this.initialIp, this.errorMessage});
+
+  final String initialIp;
+  final String? errorMessage;
+
+  @override
+  State<_ServerIpDialog> createState() => _ServerIpDialogState();
+}
+
+class _ServerIpDialogState extends State<_ServerIpDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialIp,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _confirm() {
+    if (_formKey.currentState!.validate()) {
+      Navigator.of(context).pop(_controller.text.trim());
+    }
+  }
+
+  Future<void> _scan() async {
+    final code = await showDialog<String>(
+      context: context,
+      builder: (_) => const _QrScannerDialog(),
+    );
+    if (!mounted || code == null || code.trim().isEmpty) return;
+
+    _controller.text = code.trim();
+    _confirm();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(localizations.connectionToTheServer),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: ListBody(
+            children: <Widget>[
+              TextFormField(
+                controller: _controller,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) => _confirm(),
+                decoration: InputDecoration(
+                  hintText: localizations.enterTheIpFromTheServerSettings,
+                  labelText: 'IP',
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.qr_code_scanner),
+                    onPressed: _scan,
+                  ),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return localizations.ipIsRequired;
+                  }
+                  return null;
+                },
+              ),
+              if (widget.errorMessage != null) ...[
+                const SizedBox(height: 10.0),
+                Text(
+                  widget.errorMessage!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.red,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          child: Text(localizations.cancel),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        TextButton(onPressed: _confirm, child: Text(localizations.yes)),
+      ],
+    );
+  }
+}
+
+class _QrScannerDialog extends StatefulWidget {
+  const _QrScannerDialog();
+
+  @override
+  State<_QrScannerDialog> createState() => _QrScannerDialogState();
+}
+
+class _QrScannerDialogState extends State<_QrScannerDialog> {
+  bool _handled = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      content: SizedBox(
+        width: 300,
+        height: 300,
+        child: MobileScanner(
+          onDetect: (capture) {
+            if (_handled) return;
+            for (final barcode in capture.barcodes) {
+              final code = barcode.rawValue;
+              if (code != null) {
+                _handled = true;
+                Navigator.of(context).pop(code);
+                return;
+              }
+            }
+          },
+        ),
       ),
     );
   }

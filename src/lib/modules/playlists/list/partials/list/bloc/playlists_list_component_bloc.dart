@@ -17,7 +17,7 @@ class PlaylistsListComponentBloc
     on<SearchPlaylistsEvent>(_onSearchPlaylists);
     on<ChoosePlaylistChangeEvent>(_onChoosePlaylistChange);
     on<SelectPlaylistEvent>(_onSelectPlaylist);
-    on<UnelectPlaylistEvent>(_onUnelectPlaylist);
+    on<UnselectPlaylistEvent>(_onUnselectPlaylist);
     on<RemoveSelectedPlaylistsEvent>(_onRemoveSelectedPlaylists);
     on<ClearSelectedPlaylists>(_onClearSelectedPlaylists);
   }
@@ -95,8 +95,8 @@ class PlaylistsListComponentBloc
     emit(state.copyWith(selectedPlaylists: updatedSelected));
   }
 
-  void _onUnelectPlaylist(
-    UnelectPlaylistEvent event,
+  void _onUnselectPlaylist(
+    UnselectPlaylistEvent event,
     Emitter<PlaylistsListComponentState> emit,
   ) {
     final updatedSelected = List<String>.from(state.selectedPlaylists)

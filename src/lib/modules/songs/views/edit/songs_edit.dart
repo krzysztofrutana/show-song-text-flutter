@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:pomocnik_wokalisty/ads/ads_mixin.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
@@ -43,26 +42,16 @@ class _SongsEditState extends State<SongsEdit>
   @override
   void initState() {
     super.initState();
-    initAds(_getWidth, _setBanerAdd);
+    initAds();
     initializeInterstitialMobileAdsSDK();
   }
 
   @override
   void dispose() {
-    bannerAd?.dispose();
-    interstitialAd?.dispose();
+    disposeAds();
+    disposeInterstitialAds();
     cancelRecording();
     super.dispose();
-  }
-
-  void _setBanerAdd(BannerAd? banner) {
-    setState(() {
-      bannerAd = banner;
-    });
-  }
-
-  int _getWidth() {
-    return MediaQuery.sizeOf(context).width.truncate();
   }
 
   @override
@@ -94,6 +83,11 @@ class _SongsEditState extends State<SongsEdit>
 
               if (context.mounted) {
                 if (action == ExitAction.saveAndExit) {
+                  // Never save an invalid form - show the errors instead.
+                  if (!_formKey.currentState!.validate()) {
+                    cubit.updateAutovalidateMode(AutovalidateMode.always);
+                    return;
+                  }
                   await cubit.save();
                 }
                 if (context.mounted) {
@@ -401,7 +395,7 @@ class _SongsEditState extends State<SongsEdit>
                       ),
                     ),
                   ),
-                  getBanerWidget(),
+                  getBannerWidget(),
                 ],
               ),
             ),
@@ -514,8 +508,10 @@ class _SongsEditState extends State<SongsEdit>
     SongsEditCubit cubit,
     AppLocalizations loc,
   ) async {
-    final song = sl<SongsRepository>().getSong(cubit.state.uuid);
-    if (song == null) return;
+    final savedSong = sl<SongsRepository>().getSong(cubit.state.uuid);
+    if (savedSong == null) return;
+    // Download the URL currently typed in the form, even if not saved yet.
+    final song = savedSong.copyWith(audioUrl: cubit.state.audioUrl);
 
     setState(() => _isDownloading = true);
     try {
@@ -526,7 +522,7 @@ class _SongsEditState extends State<SongsEdit>
         } else {
           UIHelper.showErrorSnackBar(
             context,
-            loc.errorWithMessage('Failed to download audio'),
+            loc.audioDownloadFailed,
           );
         }
       }
@@ -540,11 +536,12 @@ class _SongsEditState extends State<SongsEdit>
   }
 
   Future<void> _pickAudioFile(SongsEditCubit cubit) async {
-    final result = await FilePicker.pickFiles(type: FileType.audio);
+    final file = await FilePicker.pickFile(type: FileType.audio);
+    if (file == null) return;
 
-    if (result != null && result.files.single.path != null) {
-      cubit.updateAudioFilePath(result.files.single.path);
-    }
+    // On Android the picker may return a content:// URI without a file path;
+    // the presentation player supports both.
+    cubit.updateAudioFilePath(file.path ?? file.uri.toString());
   }
 
   Future<void> _saveSong(
@@ -669,7 +666,11 @@ class _SongsEditState extends State<SongsEdit>
     if (cubit.isModified) {
       final shouldSave = await UIHelper.showSaveBeforeActionDialog(context);
       if (shouldSave == true) {
-        cubit.save();
+        if (!_formKey.currentState!.validate()) {
+          cubit.updateAutovalidateMode(AutovalidateMode.always);
+          return;
+        }
+        await cubit.save();
         if (context.mounted) {
           context.read<SongsListComponentBloc>().add(ReloadListEvent());
         }

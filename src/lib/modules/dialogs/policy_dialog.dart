@@ -3,11 +3,23 @@ import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 
-class PolicyDialog extends StatelessWidget {
+class PolicyDialog extends StatefulWidget {
   const PolicyDialog({super.key, this.radius = 8, required this.mdFileName});
 
   final double radius;
   final String mdFileName;
+
+  @override
+  State<PolicyDialog> createState() => _PolicyDialogState();
+}
+
+class _PolicyDialogState extends State<PolicyDialog> {
+  // Loaded once - rebuilding the dialog must not reload the document.
+  late final Future<String> _document = rootBundle.loadString(
+    'assets/markdown/${widget.mdFileName}',
+  );
+
+  double get radius => widget.radius;
 
   @override
   Widget build(BuildContext context) {
@@ -19,11 +31,7 @@ class PolicyDialog extends StatelessWidget {
         children: [
           Expanded(
             child: FutureBuilder<String>(
-              future: Future.delayed(const Duration(milliseconds: 150)).then((
-                value,
-              ) {
-                return rootBundle.loadString('assets/markdown/$mdFileName');
-              }),
+              future: _document,
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
                   return Markdown(data: snapshot.data!);

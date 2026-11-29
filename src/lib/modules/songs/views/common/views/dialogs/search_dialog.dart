@@ -27,8 +27,8 @@ class SearchDialog extends StatefulWidget {
 class _SearchDialogState extends State<SearchDialog> {
   @override
   void initState() {
-    context.read<SongSearchCubit>().initSearch(widget.songToFind);
     super.initState();
+    context.read<SongSearchCubit>().initSearch(widget.songToFind);
     SchedulerBinding.instance.addPostFrameCallback((_) {
       initSearch(context);
     });
@@ -126,41 +126,33 @@ class _SearchDialogState extends State<SearchDialog> {
         return localizations.textFound;
       case ResultState.songsToChooseFinded:
       case ResultState.chooseSongFromList:
+      case ResultState.artistsToChooseFinded:
         return localizations.songSelection;
-      default:
-        return '';
+      case ResultState.unexpectedError:
+        return localizations.unexpectedSearchError;
     }
   }
 
   void initSearch(BuildContext context) {
-    final searchCubitState = context.read<SongSearchCubit>().state;
-    final songToFind = searchCubitState.song;
+    final cubit = context.read<SongSearchCubit>();
+    final songToFind = cubit.state.song;
+    // Normalized values are null for empty or whitespace-only input.
+    final hasArtist = songToFind?.normalizedArtist != null;
+    final hasTitle = songToFind?.normalizedTitle != null;
 
-    if (songToFind!.title != null &&
-        songToFind.title!.isNotEmpty &&
-        songToFind.artist != null &&
-        songToFind.artist!.isNotEmpty) {
-      _getChooseDialog(
-        context,
-        context.read<SongSearchCubit>().searchSongByArtistAndTitle(),
+    if (hasArtist && hasTitle) {
+      _getChooseDialog(context, cubit.searchSongByArtistAndTitle());
+    } else if (hasArtist) {
+      _getChooseDialog(context, cubit.searchByArtists());
+    } else if (hasTitle) {
+      _getChooseDialog(context, cubit.searchSongByTitle());
+    } else {
+      cubit.processError(
+        SearchResultModel(
+          song: songToFind ?? SongToFindModel(null, null),
+          state: ResultState.invalidRequestData,
+        ),
       );
-      return;
-    } else if (songToFind.artist != null &&
-        songToFind.artist!.isNotEmpty &&
-        (songToFind.title == null || songToFind.title!.isEmpty)) {
-      _getChooseDialog(
-        context,
-        context.read<SongSearchCubit>().searchByArtists(),
-      );
-      return;
-    } else if (songToFind.title != null &&
-        songToFind.title!.isNotEmpty &&
-        (songToFind.artist == null || songToFind.artist!.isEmpty)) {
-      _getChooseDialog(
-        context,
-        context.read<SongSearchCubit>().searchSongByTitle(),
-      );
-      return;
     }
   }
 

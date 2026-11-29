@@ -291,6 +291,46 @@ void main() {
         () => mockSongsListComponentBloc.add(songs_bloc.ReloadListEvent()),
       ).called(1);
     });
+    testWidgets('"save and exit" does not save an invalid form', (
+      tester,
+    ) async {
+      when(() => mockSongsAddCubit.state).thenReturn(
+        const SongsAddState(
+          autovalidateMode: AutovalidateMode.disabled,
+          uuid: '1',
+          author: 'Only author',
+          title: '',
+          text: '',
+          key: '',
+        ),
+      );
+      when(() => mockSongsAddCubit.isModified).thenReturn(true);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+                value: mockSongsListComponentBloc,
+              ),
+            ],
+            child: SongsAdd(cubit: mockSongsAddCubit),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save and exit'));
+      await tester.pumpAndSettle();
+
+      verifyNever(() => mockSongsAddCubit.save());
+      expect(find.text('Title is required'), findsOneWidget);
+      expect(find.byType(SongsAdd), findsOneWidget);
+    });
   });
 
   group('SongsEdit Validation', () {

@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pomocnik_wokalisty/helpers/initialization_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/client_screen_mode/views/client_screen_mode.dart';
 import 'package:pomocnik_wokalisty/modules/dialogs/policy_dialog.dart';
@@ -16,7 +15,6 @@ import 'package:pomocnik_wokalisty/modules/localization/bloc/localization_cubit.
 import 'package:pomocnik_wokalisty/modules/navigations/drawer/bloc/navigation_drawer_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/theme/bloc/theme_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/theme/bloc/theme_state.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class MyNavigationDrawer extends StatefulWidget {
   const MyNavigationDrawer({super.key});
@@ -49,7 +47,9 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
     ),
   ];
 
-  String _selectedLanguage = '';
+  late final TapGestureRecognizer _privacyPolicyRecognizer;
+  late final TapGestureRecognizer _termsRecognizer;
+  late final TapGestureRecognizer _changePrivacyRecognizer;
 
   @override
   void initState() {
@@ -57,6 +57,56 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
 
     _future = _isUnderGdpr();
     _versionFuture = _getActualVersion();
+    _privacyPolicyRecognizer = TapGestureRecognizer()
+      ..onTap = () => _showPolicy('privacy_policy');
+    _termsRecognizer = TapGestureRecognizer()
+      ..onTap = () => _showPolicy('terms_and_conditions');
+    _changePrivacyRecognizer = TapGestureRecognizer()
+      ..onTap = _changePrivacyPreferences;
+  }
+
+  @override
+  void dispose() {
+    _privacyPolicyRecognizer.dispose();
+    _termsRecognizer.dispose();
+    _changePrivacyRecognizer.dispose();
+    super.dispose();
+  }
+
+  String get _languageCode {
+    final code = context.read<LocalizationCubit>().state.locale.languageCode;
+    return _supportedLanguageList.any((entry) => entry.value == code)
+        ? code
+        : LocalizationCubit.fallbackLanguageCode;
+  }
+
+  void _showPolicy(String fileNamePrefix) {
+    final language = _languageCode;
+    showDialog(
+      context: context,
+      builder: (context) =>
+          PolicyDialog(mdFileName: '${fileNamePrefix}_$language.md'),
+    );
+  }
+
+  Future<void> _changePrivacyPreferences() async {
+    final localizations = AppLocalizations.of(context)!;
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    Navigator.of(context).pop();
+
+    final didChangePreferences = await _initializationHelper
+        .changePrivacyPreferences();
+
+    scaffoldMessenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          didChangePreferences
+              ? localizations.yourPrivacyChoicesHaveBeenUpdated
+              : localizations
+                    .anErrorOccurredWhileTryingToChangeYourPrivacyPreferences,
+        ),
+      ),
+    );
   }
 
   @override
@@ -73,8 +123,8 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
                 child: ListView.builder(
                   padding: EdgeInsets.zero,
                   itemCount: items.length,
-                  itemBuilder:
-                      (context, index) => _makeListItem(items[index], state),
+                  itemBuilder: (context, index) =>
+                      _makeListItem(items[index], state),
                 ),
               ),
               _makeFooterItem(context, localizations),
@@ -96,88 +146,44 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
     final localizations = AppLocalizations.of(context)!;
     return [
       _NavigationItem(
-        false,
-        false,
-        NavigationPage.songsList,
-        localizations.songsList,
-        const AssetImage('assets/images/icons/note.png'),
+        page: NavigationPage.songsList,
+        title: localizations.songsList,
+        icon: const ImageIcon(
+          AssetImage('assets/images/icons/note.png'),
+          size: 20,
+        ),
       ),
       _NavigationItem(
-        false,
-        false,
-        NavigationPage.playlistList,
-        localizations.playlists,
-        const AssetImage('assets/images/icons/playlist.png'),
+        page: NavigationPage.playlistList,
+        title: localizations.playlists,
+        icon: const ImageIcon(
+          AssetImage('assets/images/icons/playlist.png'),
+          size: 20,
+        ),
       ),
       _NavigationItem(
-        false,
-        false,
-        NavigationPage.serverSettings,
-        localizations.presentationSettings,
-        const AssetImage('assets/images/icons/settings.png'),
+        page: NavigationPage.serverSettings,
+        title: localizations.presentationSettings,
+        icon: const ImageIcon(
+          AssetImage('assets/images/icons/settings.png'),
+          size: 20,
+        ),
       ),
       _NavigationItem(
-        false,
-        false,
-        NavigationPage.clientMode,
-        localizations.clientMode,
-        Icons.cast,
-        isMaterialIcon: true,
+        title: localizations.clientMode,
+        icon: const Icon(Icons.cast, size: 20),
       ),
       _NavigationItem(
-        false,
-        false,
-        NavigationPage.help,
-        localizations.help,
-        Icons.help_outline,
-        isMaterialIcon: true,
+        page: NavigationPage.help,
+        title: localizations.help,
+        icon: const Icon(Icons.help_outline, size: 20),
       ),
     ];
   }
 
-  DropdownMenuEntry<String> _getDefaultLanguage() {
-    if (_selectedLanguage.isNotEmpty) {
-      return _supportedLanguageList.firstWhere(
-        (x) => x.value == _selectedLanguage,
-      );
-    }
-
-    final language = sl<SharedPreferences>().getString('lang');
-    if (language == null || language.isEmpty) {
-      final platformLanguage = Locale(Platform.localeName);
-      if (AppLocalizations.supportedLocales.any(
-        (l) => platformLanguage.languageCode.startsWith(l.languageCode),
-      )) {
-        if (Platform.localeName.split('_')[0] == 'pl') {
-          sl<SharedPreferences>().setString(
-            'lang',
-            _supportedLanguageList.first.value,
-          );
-          _selectedLanguage = _supportedLanguageList.first.value;
-          return _supportedLanguageList.first;
-        }
-      }
-
-      sl<SharedPreferences>().setString(
-        'lang',
-        _supportedLanguageList.last.value,
-      );
-
-      _selectedLanguage = _supportedLanguageList.last.value;
-      return _supportedLanguageList.last;
-    } else {
-      final option = _supportedLanguageList.firstWhere(
-        (x) => x.value == language,
-      );
-      _selectedLanguage = option.value;
-
-      return option;
-    }
-  }
-
-  Widget _getSelectedLanguageIcon() {
+  Widget _getSelectedLanguageIcon(String languageCode) {
     return CountryFlag.fromLanguageCode(
-      _selectedLanguage,
+      languageCode,
       theme: const ImageTheme(shape: Circle(), height: 18, width: 18),
     );
   }
@@ -242,15 +248,11 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
         elevation: 0,
         margin: EdgeInsets.zero,
         child: Builder(
-          builder:
-              (BuildContext context) => ListTile(
-                title: Text(data.title),
-                leading:
-                    data.isMaterialIcon
-                        ? Icon(data.icon as IconData, size: 20)
-                        : ImageIcon(data.icon as AssetImage, size: 20),
-                onTap: () => _handleItemClick(context, data.item),
-              ),
+          builder: (BuildContext context) => ListTile(
+            title: Text(data.title),
+            leading: data.icon,
+            onTap: () => _handleItemClick(context, data),
+          ),
         ),
       );
 
@@ -272,32 +274,26 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
                     children: [
                       Expanded(
                         child: PopupMenuButton<String>(
-                          initialValue: _getDefaultLanguage().value,
+                          initialValue: _languageCode,
                           onSelected: (value) {
                             context.read<LocalizationCubit>().setLocale(
                               Locale.fromSubtags(languageCode: value),
                             );
-                            setState(() {
-                              _selectedLanguage = value;
-                            });
                           },
-                          itemBuilder:
-                              (context) =>
-                                  _supportedLanguageList
-                                      .map(
-                                        (e) => PopupMenuItem<String>(
-                                          value: e.value,
-                                          child: Row(
-                                            children: [
-                                              if (e.leadingIcon != null)
-                                                e.leadingIcon!,
-                                              const SizedBox(width: 8),
-                                              Text(e.label),
-                                            ],
-                                          ),
-                                        ),
-                                      )
-                                      .toList(),
+                          itemBuilder: (context) => _supportedLanguageList
+                              .map(
+                                (e) => PopupMenuItem<String>(
+                                  value: e.value,
+                                  child: Row(
+                                    children: [
+                                      if (e.leadingIcon != null) e.leadingIcon!,
+                                      const SizedBox(width: 8),
+                                      Text(e.label),
+                                    ],
+                                  ),
+                                ),
+                              )
+                              .toList(),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             child: Row(
@@ -306,13 +302,14 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
                                 Flexible(
                                   child: Text(
                                     localizations.language,
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                                 const SizedBox(width: 4),
-                                _getSelectedLanguageIcon(),
+                                _getSelectedLanguageIcon(_languageCode),
                               ],
                             ),
                           ),
@@ -333,27 +330,26 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
                               onSelected: (value) {
                                 context.read<ThemeCubit>().setThemeMode(value);
                               },
-                              itemBuilder:
-                                  (context) => [
-                                    _buildThemeMenuItem(
-                                      context,
-                                      ThemeMode.system,
-                                      localizations.systemTheme,
-                                      Icons.settings_brightness_outlined,
-                                    ),
-                                    _buildThemeMenuItem(
-                                      context,
-                                      ThemeMode.light,
-                                      localizations.lightTheme,
-                                      Icons.light_mode_outlined,
-                                    ),
-                                    _buildThemeMenuItem(
-                                      context,
-                                      ThemeMode.dark,
-                                      localizations.darkTheme,
-                                      Icons.dark_mode_outlined,
-                                    ),
-                                  ],
+                              itemBuilder: (context) => [
+                                _buildThemeMenuItem(
+                                  context,
+                                  ThemeMode.system,
+                                  localizations.systemTheme,
+                                  Icons.settings_brightness_outlined,
+                                ),
+                                _buildThemeMenuItem(
+                                  context,
+                                  ThemeMode.light,
+                                  localizations.lightTheme,
+                                  Icons.light_mode_outlined,
+                                ),
+                                _buildThemeMenuItem(
+                                  context,
+                                  ThemeMode.dark,
+                                  localizations.darkTheme,
+                                  Icons.dark_mode_outlined,
+                                ),
+                              ],
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 8,
@@ -363,10 +359,9 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
                                     Flexible(
                                       child: Text(
                                         localizations.theme,
-                                        style:
-                                            Theme.of(
-                                              context,
-                                            ).textTheme.bodySmall,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall,
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
@@ -404,19 +399,7 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                     text: localizations.privacyPolicy,
-                    recognizer:
-                        TapGestureRecognizer()
-                          ..onTap = () {
-                            showDialog(
-                              context: context,
-                              builder: (context) {
-                                final language = _getDefaultLanguage().value;
-                                return PolicyDialog(
-                                  mdFileName: 'privacy_policy_$language.md',
-                                );
-                              },
-                            );
-                          },
+                    recognizer: _privacyPolicyRecognizer,
                   ),
                   TextSpan(
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -430,20 +413,7 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                     text: localizations.termsAndConditions,
-                    recognizer:
-                        TapGestureRecognizer()
-                          ..onTap = () {
-                            showDialog(
-                              context: context,
-                              builder: (context) {
-                                final language = _getDefaultLanguage().value;
-                                return PolicyDialog(
-                                  mdFileName:
-                                      'terms_and_conditions_$language.md',
-                                );
-                              },
-                            );
-                          },
+                    recognizer: _termsRecognizer,
                   ),
                 ],
               ),
@@ -451,70 +421,46 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
           ),
           FutureBuilder(
             future: _future,
-            builder:
-                (context, snapshot) => Padding(
-                  padding: const EdgeInsets.only(bottom: 20),
-                  child: Visibility(
-                    visible: snapshot.hasData && snapshot.data == true,
-                    child: RichText(
-                      textAlign: TextAlign.center,
-                      text: TextSpan(
-                        children: [
-                          TextSpan(
-                            style: Theme.of(
-                              context,
-                            ).textTheme.labelMedium?.copyWith(
+            builder: (context, snapshot) => Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Visibility(
+                visible: snapshot.hasData && snapshot.data == true,
+                child: RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
-                            text: localizations.changePrivacyPolicy,
-                            recognizer:
-                                TapGestureRecognizer()
-                                  ..onTap = () async {
-                                    Navigator.of(context).pop();
-
-                                    final scaffoldMessenger =
-                                        ScaffoldMessenger.of(context);
-                                    final didChangePreferences =
-                                        await _initializationHelper
-                                            .changePrivacyPreferences();
-
-                                    scaffoldMessenger.showSnackBar(
-                                      SnackBar(
-                                        content:
-                                            didChangePreferences
-                                                ? Text(
-                                                  localizations
-                                                      .yourPrivacyChoicesHaveBeenUpdated,
-                                                )
-                                                : Text(
-                                                  localizations
-                                                      .anErrorOccurredWhileTryingToChangeYourPrivacyPreferences,
-                                                ),
-                                      ),
-                                    );
-                                  },
-                          ),
-                        ],
+                        text: localizations.changePrivacyPolicy,
+                        recognizer: _changePrivacyRecognizer,
                       ),
-                    ),
+                    ],
                   ),
                 ),
+              ),
+            ),
           ),
         ],
       );
     },
   );
 
-  void _handleItemClick(BuildContext context, NavigationPage item) {
-    if (item == NavigationPage.clientMode) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (parentContext) => const ClientScreenMode()),
+  void _handleItemClick(BuildContext context, _NavigationItem item) {
+    final navigator = Navigator.of(context);
+    // Close the drawer first, so it is not open after coming back.
+    navigator.pop();
+
+    final page = item.page;
+    if (page == null) {
+      navigator.push(
+        MaterialPageRoute(builder: (_) => const ClientScreenMode()),
       );
-    } else if (item == NavigationPage.quickSearch) {
     } else {
-      BlocProvider.of<NavigationDrawerBloc>(context).add(NavigateToEvent(item));
-      Navigator.pop(context);
+      context.read<NavigationDrawerBloc>().add(NavigateToEvent(page));
     }
   }
 
@@ -541,19 +487,10 @@ Future<String> _getActualVersion() async {
 }
 
 class _NavigationItem {
-  _NavigationItem(
-    this.header,
-    this.footer,
-    this.item,
-    this.title,
-    this.icon, {
-    this.isMaterialIcon = false,
-  });
+  const _NavigationItem({required this.title, required this.icon, this.page});
 
-  final bool header;
-  final NavigationPage item;
+  /// `null` means the client mode screen, which is pushed on top of [Home].
+  final NavigationPage? page;
   final String title;
-  final dynamic icon;
-  final bool footer;
-  final bool isMaterialIcon;
+  final Widget icon;
 }

@@ -1,7 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 class ConnectionHelper {
-  static List<ConnectivityResult> validResult = [
+  static const List<ConnectivityResult> validResult = [
     ConnectivityResult.wifi,
     ConnectivityResult.mobile,
     ConnectivityResult.ethernet,

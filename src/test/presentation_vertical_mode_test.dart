@@ -109,6 +109,35 @@ void main() {
       tester.view.resetPhysicalSize();
       debugDefaultTargetPlatformOverride = null;
     });
+    testWidgets('shows songs that arrive after the screen opened', (
+      tester,
+    ) async {
+      whenListen(
+        presentationBlock,
+        Stream<PresentationState>.fromIterable([
+          PresentationActive(songs: [SongsHelper.songHappysad30Raz]),
+        ]),
+        initialState: PresentationInitial(),
+      );
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: presentationBlock),
+            BlocProvider.value(value: serverCubit),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: PresentationView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PageView), findsOneWidget);
+      expect(find.textContaining('30 raz'), findsWidgets);
+    });
   });
 
   group("PresentationVerticalMode multiple songs", () {

@@ -26,9 +26,12 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent>
   final ScrollController _scrollController = ScrollController();
   bool _isAtEnd = false;
 
+  late final PlaylistsListComponentBloc _listBloc;
+
   @override
   void initState() {
     super.initState();
+    _listBloc = context.read<PlaylistsListComponentBloc>();
     context.read<PlaylistsListComponentBloc>().add(LoadPlaylistsEvent());
     _scrollController.addListener(_onScroll);
     initializeInterstitialMobileAdsSDK();
@@ -36,9 +39,10 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent>
 
   @override
   void dispose() {
+    _listBloc.add(ClearSelectedPlaylists());
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
-    interstitialAd?.dispose();
+    disposeInterstitialAds();
     super.dispose();
   }
 
@@ -52,12 +56,6 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent>
       setState(() => _isAtEnd = isAtEnd);
       widget.onIsAtEndChanged?.call(isAtEnd);
     }
-  }
-
-  @override
-  void deactivate() {
-    context.read<PlaylistsListComponentBloc>().add(ClearSelectedPlaylists());
-    super.deactivate();
   }
 
   @override
@@ -226,7 +224,7 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent>
       );
     } else {
       context.read<PlaylistsListComponentBloc>().add(
-        UnelectPlaylistEvent(playlist: playlist),
+        UnselectPlaylistEvent(playlist: playlist),
       );
     }
   }
@@ -287,7 +285,10 @@ class SearchAppBar extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      child: TextField(
+      // The bar is rebuilt after every reload - start from the active query,
+      // otherwise the list stays filtered by an invisible text.
+      child: TextFormField(
+        initialValue: context.read<PlaylistsListComponentBloc>().state.searchQuery,
         onChanged: (value) => context.read<PlaylistsListComponentBloc>().add(
           SearchPlaylistsEvent(value),
         ),

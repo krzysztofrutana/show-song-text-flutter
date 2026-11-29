@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:pomocnik_wokalisty/ads/ads_mixin.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
@@ -32,25 +31,15 @@ class _PlaylistEditState extends State<PlaylistEdit>
   @override
   void initState() {
     super.initState();
-    initAds(_getWidth, _setBannerAdd);
+    initAds();
     initializeInterstitialMobileAdsSDK();
   }
 
   @override
   void dispose() {
-    bannerAd?.dispose();
-    interstitialAd?.dispose();
+    disposeAds();
+    disposeInterstitialAds();
     super.dispose();
-  }
-
-  void _setBannerAdd(BannerAd? banner) {
-    setState(() {
-      bannerAd = banner;
-    });
-  }
-
-  int _getWidth() {
-    return MediaQuery.sizeOf(context).width.truncate();
   }
 
   @override
@@ -78,6 +67,11 @@ class _PlaylistEditState extends State<PlaylistEdit>
 
               if (context.mounted) {
                 if (action == ExitAction.saveAndExit) {
+                  // Never save an invalid form - show the errors instead.
+                  if (!_formKey.currentState!.validate()) {
+                    cubit.updateAutovalidateMode(AutovalidateMode.always);
+                    return;
+                  }
                   await cubit.save();
                 }
                 if (context.mounted) {
@@ -322,7 +316,7 @@ class _PlaylistEditState extends State<PlaylistEdit>
                       ),
                     ),
                   ),
-                  getBanerWidget(),
+                  getBannerWidget(),
                 ],
               ),
             ),
@@ -376,6 +370,10 @@ class _PlaylistEditState extends State<PlaylistEdit>
         parentContext,
       );
       if (shouldSave == true) {
+        if (!_formKey.currentState!.validate()) {
+          cubit.updateAutovalidateMode(AutovalidateMode.always);
+          return;
+        }
         await cubit.save();
         if (parentContext.mounted) {
           parentContext.read<PlaylistsListComponentBloc>().add(
@@ -405,9 +403,16 @@ class _PlaylistEditState extends State<PlaylistEdit>
     if (!parentContext.mounted) return;
 
     final playlist = sl<PlaylistsRepository>().getPlaylist(cubit.state.uuid);
+    if (playlist == null) {
+      UIHelper.showErrorSnackBar(
+        parentContext,
+        localizations.anErrorOccurredWhileRetrievingListInformation,
+      );
+      return;
+    }
 
     parentContext.read<PresentationBloc>().add(
-      PlaylistPresentation(playlist: playlist!),
+      PlaylistPresentation(playlist: playlist),
     );
 
     showInterstitialAds();

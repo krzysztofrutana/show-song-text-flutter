@@ -6,9 +6,9 @@ void main() {
   blocTest<NavigationDrawerBloc, NavigationDrawerState>(
       'Emits [NavDrawerState] when NavigateTo(NavItem.page_five) is added',
       build: () => NavigationDrawerBloc(),
-      act: (bloc) async => bloc.add(NavigateToEvent(NavigationPage.songsAdd)),
+      act: (bloc) async => bloc.add(NavigateToEvent(NavigationPage.help)),
       expect: () => [isA<NavigationDrawerState>()],
       verify: (bloc) async {
-        expect(bloc.state.navigationPage, NavigationPage.songsAdd);
+        expect(bloc.state.navigationPage, NavigationPage.help);
       });
 }

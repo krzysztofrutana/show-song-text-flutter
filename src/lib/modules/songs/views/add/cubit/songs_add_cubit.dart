@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:uuid/uuid.dart';
@@ -9,7 +10,7 @@ part 'songs_add_state.dart';
 
 class SongsAddCubit extends Cubit<SongsAddState> {
   SongsAddCubit({SongsRepository? songsRepository})
-    : _songsRepository = songsRepository ?? SongsRepository(),
+    : _songsRepository = songsRepository ?? sl<SongsRepository>(),
       super(SongsAddInitial());
 
   final SongsRepository _songsRepository;

@@ -24,7 +24,6 @@ class PlaylistSongsListComponent extends StatefulWidget {
 class _PlaylistSongsListComponentState
     extends State<PlaylistSongsListComponent> {
   List<Song> songs = [];
-  List<Song> availableSongs = [];
 
   @override
   void initState() {
@@ -37,6 +36,7 @@ class _PlaylistSongsListComponentState
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
     return BlocListener<PlaylistEditCubit, PlaylistEditState>(
+      bloc: widget.playlistEditCubit,
       listenWhen: (previous, current) => previous.songsIds != current.songsIds,
       listener: (context, state) {
         initSongsList();
@@ -156,13 +156,6 @@ class _PlaylistSongsListComponentState
           songs.add(song);
         }
       }
-
-      availableSongs = allSongs
-          .where(
-            (song) =>
-                !widget.playlistEditCubit.state.songsIds.contains(song.uuid),
-          )
-          .toList();
     });
   }
 

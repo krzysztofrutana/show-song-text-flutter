@@ -30,7 +30,7 @@ class _PlaylistsListState extends State<PlaylistsList> with InterstitialAds {
 
   @override
   void dispose() {
-    interstitialAd?.dispose();
+    disposeInterstitialAds();
     super.dispose();
   }
 

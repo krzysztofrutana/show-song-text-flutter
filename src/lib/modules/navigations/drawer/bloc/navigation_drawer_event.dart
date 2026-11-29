@@ -1,6 +1,6 @@
 part of 'navigation_drawer_bloc.dart';
 
-abstract class NavigationDrawerEvent {}
+sealed class NavigationDrawerEvent {}
 
 class NavigateToEvent extends NavigationDrawerEvent {
   NavigateToEvent(this.navigateTo);

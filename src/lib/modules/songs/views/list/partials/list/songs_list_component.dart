@@ -29,9 +29,12 @@ class _SongsListComponentState extends State<SongsListComponent>
   final ScrollController _scrollController = ScrollController();
   bool _isAtEnd = false;
 
+  late final SongsListComponentBloc _listBloc;
+
   @override
   void initState() {
     super.initState();
+    _listBloc = context.read<SongsListComponentBloc>();
     context.read<SongsListComponentBloc>().add(LoadSongsEvent());
     _scrollController.addListener(_onScroll);
     initializeInterstitialMobileAdsSDK();
@@ -39,9 +42,10 @@ class _SongsListComponentState extends State<SongsListComponent>
 
   @override
   void dispose() {
+    _listBloc.add(ClearSelectedSongs());
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
-    interstitialAd?.dispose();
+    disposeInterstitialAds();
     super.dispose();
   }
 
@@ -55,12 +59,6 @@ class _SongsListComponentState extends State<SongsListComponent>
       setState(() => _isAtEnd = isAtEnd);
       widget.onIsAtEndChanged?.call(isAtEnd);
     }
-  }
-
-  @override
-  void deactivate() {
-    context.read<SongsListComponentBloc>().add(ClearSelectedSongs());
-    super.deactivate();
   }
 
   @override
@@ -308,7 +306,13 @@ class SearchAppBar extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: TextField(
+            // The bar is rebuilt after every reload - start from the active
+            // query, otherwise the list stays filtered by an invisible text.
+            child: TextFormField(
+              initialValue: context
+                  .read<SongsListComponentBloc>()
+                  .state
+                  .searchQuery,
               onChanged: (value) => context.read<SongsListComponentBloc>().add(
                 SearchSongsEvent(value),
               ),

@@ -1,53 +1,22 @@
-import 'package:flutter/material.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 
+/// A single page of the presentation - one song shown as scrollable text.
 class PresentationSongInfo {
-  PresentationSongInfo(
-      {required this.title,
-      required this.songNumber,
-      required this.totalSongsCount,
-      required this.pageIndex,
-      required this.pageIndexInSongContext,
-      required this.totalPagesCountForSong,
-      required this.pageWidget,
-      required this.pageText,
-      required this.song});
+  const PresentationSongInfo({
+    required this.songNumber,
+    required this.totalSongsCount,
+    required this.song,
+  });
 
-  String title;
-  int songNumber;
-  int totalSongsCount;
-  int pageIndex;
-  int pageIndexInSongContext;
-  int totalPagesCountForSong;
-  Widget pageWidget;
-  String pageText;
-  Song song;
+  final int songNumber;
+  final int totalSongsCount;
+  final Song song;
 
-  int get pageNumberInSongContext {
-    return pageIndexInSongContext + 1;
-  }
+  String get title => song.title;
 
-  bool get lastPageForSong {
-    return pageNumberInSongContext == totalPagesCountForSong;
-  }
+  String get pageText => song.text.trim();
 
-  bool get firstPageForSong {
-    return pageIndexInSongContext == 0;
-  }
+  bool get nextSongExist => songNumber < totalSongsCount;
 
-  bool get nextSongExist {
-    return songNumber < totalSongsCount;
-  }
-
-  bool get previewSongExist {
-    return songNumber > 1;
-  }
-
-  bool get nextPageExist {
-    return pageNumberInSongContext < totalPagesCountForSong;
-  }
-
-  bool get previewPageExist {
-    return pageNumberInSongContext > 1;
-  }
+  bool get previousSongExist => songNumber > 1;
 }

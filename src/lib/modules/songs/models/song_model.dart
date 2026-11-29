@@ -49,18 +49,31 @@ class Song extends Equatable {
     String? audioFilePath,
     String? audioCachePath,
     String? audioCachedUrl,
+    bool clearAudioUrl = false,
+    bool clearAudioFilePath = false,
+    bool clearAudioCache = false,
   }) {
     return Song(
       uuid: uuid ?? this.uuid,
       title: title ?? this.title,
       author: author ?? this.author,
       text: text ?? this.text,
-      audioUrl: audioUrl ?? this.audioUrl,
-      audioFilePath: audioFilePath ?? this.audioFilePath,
-      audioCachePath: audioCachePath ?? this.audioCachePath,
-      audioCachedUrl: audioCachedUrl ?? this.audioCachedUrl,
+      audioUrl: clearAudioUrl ? null : audioUrl ?? this.audioUrl,
+      audioFilePath: clearAudioFilePath
+          ? null
+          : audioFilePath ?? this.audioFilePath,
+      audioCachePath: clearAudioCache
+          ? null
+          : audioCachePath ?? this.audioCachePath,
+      audioCachedUrl: clearAudioCache
+          ? null
+          : audioCachedUrl ?? this.audioCachedUrl,
     );
   }
+
+  /// Whether [audioCachePath] holds a download of the current [audioUrl].
+  bool get hasValidAudioCache =>
+      audioCachePath != null && audioUrl != null && audioCachedUrl == audioUrl;
 
   @override
   List<Object?> get props => [

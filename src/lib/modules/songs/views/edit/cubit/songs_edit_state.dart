@@ -30,6 +30,8 @@ class SongsEditState extends Equatable {
     String? key,
     String? audioUrl,
     String? audioFilePath,
+    bool clearAudioUrl = false,
+    bool clearAudioFilePath = false,
   }) {
     return SongsEditState(
       autovalidateMode: autovalidateMode ?? this.autovalidateMode,
@@ -38,8 +40,10 @@ class SongsEditState extends Equatable {
       title: title ?? this.title,
       text: text ?? this.text,
       key: key ?? this.key,
-      audioUrl: audioUrl ?? this.audioUrl,
-      audioFilePath: audioFilePath ?? this.audioFilePath,
+      audioUrl: clearAudioUrl ? null : audioUrl ?? this.audioUrl,
+      audioFilePath: clearAudioFilePath
+          ? null
+          : audioFilePath ?? this.audioFilePath,
     );
   }
 
@@ -58,13 +62,14 @@ class SongsEditState extends Equatable {
 
 final class SongsEditInitial extends SongsEditState {
   const SongsEditInitial()
-      : super(
-            autovalidateMode: AutovalidateMode.disabled,
-            uuid: '',
-            author: '',
-            title: '',
-            text: '',
-            key: '',
-            audioUrl: null,
-            audioFilePath: null);
+    : super(
+        autovalidateMode: AutovalidateMode.disabled,
+        uuid: '',
+        author: '',
+        title: '',
+        text: '',
+        key: '',
+        audioUrl: null,
+        audioFilePath: null,
+      );
 }

@@ -6,7 +6,6 @@ import 'package:pomocnik_wokalisty/modules/navigations/drawer/bloc/navigation_dr
 import 'package:pomocnik_wokalisty/modules/navigations/drawer/navigation_drawer.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/playlists_list_view.dart';
 import 'package:pomocnik_wokalisty/modules/presentation_settings/views/presentation_settings_view.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/add/songs_add.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/songs_list_view.dart';
 
 class Home extends StatefulWidget {
@@ -21,19 +20,16 @@ class _HomeState extends State<Home> {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
     return BlocBuilder<NavigationDrawerBloc, NavigationDrawerState>(
-      builder:
-          (BuildContext context, NavigationDrawerState state) => SafeArea(
-            top: false,
-            child: Scaffold(
-              drawer: const MyNavigationDrawer(),
-              appBar: AppBar(
-                title: Text(
-                  _getTextForItem(state.navigationPage, localizations),
-                ),
-              ),
-              body: _bodyForState(state),
-            ),
+      builder: (BuildContext context, NavigationDrawerState state) => SafeArea(
+        top: false,
+        child: Scaffold(
+          drawer: const MyNavigationDrawer(),
+          appBar: AppBar(
+            title: Text(_getTextForItem(state.navigationPage, localizations)),
           ),
+          body: _bodyForState(state),
+        ),
+      ),
     );
   }
 }
@@ -42,39 +38,19 @@ String _getTextForItem(
   NavigationPage navigationPage,
   AppLocalizations localizations,
 ) {
-  switch (navigationPage) {
-    case NavigationPage.songsList:
-      return localizations.songsList;
-    case NavigationPage.songsAdd:
-      return localizations.addSong;
-    case NavigationPage.songsEdit:
-      return localizations.editSong;
-    case NavigationPage.playlistList:
-      return localizations.playlists;
-    case NavigationPage.playlistEdit:
-      return localizations.editPlaylist;
-    case NavigationPage.serverSettings:
-      return localizations.presentationSettings;
-    case NavigationPage.help:
-      return localizations.help;
-    default:
-      return '-';
-  }
+  return switch (navigationPage) {
+    NavigationPage.songsList => localizations.songsList,
+    NavigationPage.playlistList => localizations.playlists,
+    NavigationPage.serverSettings => localizations.presentationSettings,
+    NavigationPage.help => localizations.help,
+  };
 }
 
-Widget? _bodyForState(NavigationDrawerState state) {
-  switch (state.navigationPage) {
-    case NavigationPage.songsList:
-      return const SongsList();
-    case NavigationPage.songsAdd:
-      return const SongsAdd();
-    case NavigationPage.playlistList:
-      return const PlaylistsList();
-    case NavigationPage.serverSettings:
-      return const PresentationSettings();
-    case NavigationPage.help:
-      return const HelpView();
-    default:
-      return null;
-  }
+Widget _bodyForState(NavigationDrawerState state) {
+  return switch (state.navigationPage) {
+    NavigationPage.songsList => const SongsList(),
+    NavigationPage.playlistList => const PlaylistsList(),
+    NavigationPage.serverSettings => const PresentationSettings(),
+    NavigationPage.help => const HelpView(),
+  };
 }

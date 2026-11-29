@@ -7,8 +7,8 @@ import 'package:pomocnik_wokalisty/socket_connection/services/socket_constants.d
 
 class Server {
   Server({Duration? heartbeatInterval})
-      : _heartbeatInterval =
-            heartbeatInterval ?? SocketConstants.heartbeatInterval;
+    : _heartbeatInterval =
+          heartbeatInterval ?? SocketConstants.heartbeatInterval;
 
   ServerSocket? _server;
   Timer? _heartbeatTimer;
@@ -23,8 +23,25 @@ class Server {
   final _connectionController = StreamController<String>.broadcast();
   Stream<String> get connectionStream => _connectionController.stream;
 
+  String? _boundIp;
+
+  /// Refreshes the Wi-Fi IP. When the server is running and the address has
+  /// changed (e.g. another network), the server is re-bound to the new one -
+  /// otherwise the QR code would show an address nobody listens on.
   Future<void> init() async {
-    ip = await info.getWifiIP();
+    final newIp = await info.getWifiIP();
+    if (serverStarted && newIp != _boundIp) {
+      // Keep the current text, so reconnecting clients get it right away.
+      final lastMessage = _lastSentMessage;
+      await stop();
+      ip = newIp;
+      if (newIp != null) {
+        await start();
+        _lastSentMessage = lastMessage;
+      }
+      return;
+    }
+    ip = newIp;
   }
 
   Future<void> start() async {
@@ -39,6 +56,7 @@ class Server {
         handleConnection(client);
       });
 
+      _boundIp = ip;
       serverStarted = true;
       _startHeartbeat();
     } catch (e) {
@@ -51,22 +69,22 @@ class Server {
 
   void _startHeartbeat() {
     _heartbeatTimer?.cancel();
-    _heartbeatTimer = Timer.periodic(
-      _heartbeatInterval,
-      (_) {
-        if (_activeClients.isNotEmpty) {
-          send(SocketConstants.heartbeatMessage);
-        }
-      },
-    );
+    _heartbeatTimer = Timer.periodic(_heartbeatInterval, (_) {
+      if (_activeClients.isNotEmpty) {
+        send(SocketConstants.heartbeatMessage);
+      }
+    });
   }
 
   void handleConnection(Socket client) {
     _activeClients.add(client);
+    // Write errors are reported via `done`; ignore them here, the socket is
+    // removed in onDone/onError below.
+    client.done.catchError((_) => client);
     _connectionController.add('connected:${client.remoteAddress.address}');
 
     if (_lastSentMessage != null) {
-      client.writeln(Encoder.encodeString(_lastSentMessage!));
+      _write(client, _lastSentMessage!);
     }
 
     client.listen(
@@ -100,8 +118,17 @@ class Server {
     if (message != SocketConstants.heartbeatMessage) {
       _lastSentMessage = message;
     }
-    for (var client in _activeClients) {
+    for (final client in List<Socket>.of(_activeClients)) {
+      _write(client, message);
+    }
+  }
+
+  void _write(Socket client, String message) {
+    try {
       client.writeln(Encoder.encodeString(message));
+    } catch (_) {
+      // The socket is already closed - it will be removed in onDone/onError.
+      _activeClients.remove(client);
     }
   }
 
@@ -112,11 +139,9 @@ class Server {
     await _server?.close();
     _server = null;
 
-    final closeFutures = <Future>[];
-    for (var client in _activeClients) {
-      closeFutures.add(client.close());
-    }
-    await Future.wait(closeFutures);
+    await Future.wait(
+      _activeClients.map((client) => client.close().catchError((_) => client)),
+    );
 
     _activeClients.clear();
     serverStarted = false;

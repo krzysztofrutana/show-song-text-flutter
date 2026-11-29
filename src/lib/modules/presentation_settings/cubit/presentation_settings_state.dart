@@ -1,34 +1,29 @@
 part of 'presentation_settings_cubit.dart';
 
-class PresentationSettingsStateBase {
-  PresentationSettingsStateBase({
+class PresentationSettingsStateBase extends Equatable {
+  const PresentationSettingsStateBase({
     required this.autovalidateMode,
     required this.fontSize,
-    required this.textScrollMode,
   });
 
-  String fontSize;
-  AutovalidateMode autovalidateMode;
-  String textScrollMode;
+  final String fontSize;
+  final AutovalidateMode autovalidateMode;
 
   PresentationSettingsStateBase copyWith({
     AutovalidateMode? autovalidateMode,
     String? fontSize,
-    String? textScrollMode,
   }) {
     return PresentationSettingsStateBase(
       autovalidateMode: autovalidateMode ?? this.autovalidateMode,
       fontSize: fontSize ?? this.fontSize,
-      textScrollMode: textScrollMode ?? this.textScrollMode,
     );
   }
+
+  @override
+  List<Object?> get props => [fontSize, autovalidateMode];
 }
 
 final class PresentationSettingsInitial extends PresentationSettingsStateBase {
-  PresentationSettingsInitial()
-      : super(
-          autovalidateMode: AutovalidateMode.disabled,
-          fontSize: '15',
-          textScrollMode: 'horizontal',
-        );
+  const PresentationSettingsInitial()
+    : super(autovalidateMode: AutovalidateMode.disabled, fontSize: '15');
 }

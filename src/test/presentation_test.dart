@@ -48,7 +48,7 @@ void main() {
       when(() => sl<SharedPreferences>().getInt(any())).thenReturn(15);
       when(
         () => sl<SharedPreferences>().getString(any()),
-      ).thenReturn('horizontal');
+      ).thenReturn(null);
       FullScreenHelper.instance = FullScreenHelperMock();
       WakelockHelper.instance = WakelockHelperMock();
       presentationBlock = MockPresentationBloc();
@@ -100,7 +100,7 @@ void main() {
         ),
       );
 
-      // Need multiple pumps to handle LayoutBuilder and delayed initialization
+      // Pump a few frames for the post-frame initialization
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pumpAndSettle();

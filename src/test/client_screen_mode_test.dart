@@ -61,7 +61,7 @@ void main() {
           .thenAnswer((_) => const Stream.empty());
       when(() => mockClientCubit.stop()).thenAnswer((_) async {});
       when(() => mockClientScreenModeCubit.state)
-          .thenReturn(ClientScreenModeState(text: 'Test Song Text'));
+          .thenReturn(const ClientScreenModeState(text: 'Test Song Text'));
     });
 
     testWidgets('shows song text when connected', (tester) async {
@@ -110,6 +110,81 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Connection to the server'), findsOneWidget);
+    });
+    Future<void> pumpScreen(WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<ClientCubit>.value(value: mockClientCubit),
+              BlocProvider<ClientScreenModeCubit>.value(
+                  value: mockClientScreenModeCubit),
+            ],
+            child: const ClientScreenMode(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('keeps the screen awake for any connection path',
+        (tester) async {
+      clearInteractions(WakelockHelper.instance);
+
+      await pumpScreen(tester);
+
+      verify(() => WakelockHelper.instance.enable()).called(1);
+    });
+
+    testWidgets('cancel in the IP dialog discards the typed address',
+        (tester) async {
+      when(() => mockClientCubit.state).thenReturn(const ClientState(
+          isConnected: false,
+          ip: '',
+          connectionStarted: false,
+          connectionError: false));
+
+      await pumpScreen(tester);
+
+      await tester.enterText(find.byType(TextFormField), '192.168.1.20');
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      verifyNever(() => mockClientCubit.setIp(any()));
+      verifyNever(() => mockClientCubit.startConnection());
+
+      // Opening the dialog again starts from the saved (empty) address.
+      await tester.tap(find.byIcon(Icons.link));
+      await tester.pumpAndSettle();
+      expect(find.text('192.168.1.20'), findsNothing);
+    });
+
+    testWidgets('confirming the IP dialog connects to the typed address',
+        (tester) async {
+      when(() => mockClientCubit.state).thenReturn(const ClientState(
+          isConnected: false,
+          ip: '',
+          connectionStarted: false,
+          connectionError: false));
+      when(() => mockClientCubit.startConnection()).thenAnswer((_) async {});
+
+      await pumpScreen(tester);
+
+      await tester.enterText(find.byType(TextFormField), ' 192.168.1.20 ');
+      await tester.tap(find.text('Yes'));
+      await tester.pumpAndSettle();
+
+      verify(() => mockClientCubit.setIp('192.168.1.20')).called(1);
+      verify(() => mockClientCubit.startConnection()).called(1);
+    });
+
+    testWidgets('does not ask for the IP when already connected',
+        (tester) async {
+      await pumpScreen(tester);
+
+      expect(find.byType(AlertDialog), findsNothing);
     });
   });
 }

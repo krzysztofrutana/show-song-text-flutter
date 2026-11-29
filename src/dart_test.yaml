@@ -1,2 +1,4 @@
 tags:
+  # Tests that hit tekstowo.pl - they depend on the network and the site's
+  # markup, so CI skips them. Run locally with: flutter test --tags online
   online:

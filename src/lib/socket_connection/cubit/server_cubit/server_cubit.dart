@@ -12,7 +12,7 @@ class ServerCubit extends Cubit<ServerState> {
   ServerCubit({Server? server})
     : _server = server ?? sl<Server>(),
       super(const ServerState()) {
-    _server.init().then((_) => _updateState());
+    refreshIp();
     _subscription = _server.connectionStream.listen((event) {
       _updateState();
     });
@@ -42,11 +42,17 @@ class ServerCubit extends Cubit<ServerState> {
     _server.send(message);
   }
 
-  void refreshIp() {
-    _server.init().then((_) => _updateState());
+  Future<void> refreshIp() async {
+    try {
+      await _server.init();
+    } catch (_) {
+      // Network info unavailable - keep the previous state.
+    }
+    _updateState();
   }
 
   void _updateState() {
+    if (isClosed) return;
     emit(
       ServerState(
         serverStarted: _server.serverStarted,

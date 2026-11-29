@@ -1,12 +1,8 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:nested/nested.dart';
 import 'package:pomocnik_wokalisty/helpers/data_collections.dart';
-import 'package:pomocnik_wokalisty/helpers/events_hub.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/local_storage.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
@@ -18,7 +14,6 @@ import 'package:pomocnik_wokalisty/modules/initialize_screen.dart';
 import 'package:pomocnik_wokalisty/modules/localization/bloc/localization_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/navigations/drawer/bloc/navigation_drawer_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/edit/cubit/playlist_edit_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/cubit/song_search_cubit.dart';
@@ -33,12 +28,12 @@ void main() async {
 
   await DataCollections.initCollections();
   await LocalStorage.init();
-  EventsHub.init();
   await di.init();
 
   await FullScreenHelper.init();
   WakelockHelper.init();
-  if (Platform.isAndroid) MobileAds.instance.initialize();
+  // Mobile Ads SDK is initialized in InitializeScreen, after the user's
+  // consent has been gathered (AdMobInitializationHelper).
 
   runApp(const MyApp());
 }
@@ -102,7 +97,6 @@ class MyApp extends StatelessWidget {
       BlocProvider(create: (context) => SongsListComponentBloc()),
       BlocProvider(create: (context) => AddPlaylistBloc()),
       BlocProvider(create: (context) => PlaylistsListComponentBloc()),
-      BlocProvider(create: (context) => PlaylistEditCubit()),
       BlocProvider(create: (context) => ServerCubit()),
       BlocProvider(create: (context) => ClientCubit()),
       BlocProvider(create: (context) => PresentationBloc()),
@@ -121,7 +115,6 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  bool canPop = false;
   @override
   Widget build(BuildContext context) {
     return PopScope(

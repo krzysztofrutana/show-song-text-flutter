@@ -1,6 +1,6 @@
 part of 'client_cubit.dart';
 
-class ClientState {
+class ClientState extends Equatable {
   const ClientState({
     required this.ip,
     required this.connectionStarted,
@@ -26,14 +26,22 @@ class ClientState {
       connectionError: connectionError ?? this.connectionError,
     );
   }
+
+  @override
+  List<Object?> get props => [
+    ip,
+    connectionStarted,
+    isConnected,
+    connectionError,
+  ];
 }
 
 final class ClientConnectionState extends ClientState {
   const ClientConnectionState()
-      : super(
-          ip: '',
-          connectionStarted: false,
-          isConnected: false,
-          connectionError: false,
-        );
+    : super(
+        ip: '',
+        connectionStarted: false,
+        isConnected: false,
+        connectionError: false,
+      );
 }

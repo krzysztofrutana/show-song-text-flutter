@@ -1,83 +1,30 @@
 class TextHelper {
   static String normalizeTextWithoutPolishSpecialChar(String text) {
-    text = text.replaceAll("ł", "l").replaceAll("Ł", "L");
-
-    return text;
-  }
-
-  static String encodeForUri(String text) {
-    text = text.replaceAll("&", "&amp;");
-    text = text.replaceAll("'", "&#039;");
-
-    return text;
+    return text.replaceAll("ł", "l").replaceAll("Ł", "L");
   }
 
   static String decodeFromUri(String text) {
-    text = text.replaceAll("&amp;", "&");
-    text = text.replaceAll("&#039;", "'");
-
-    return text;
+    return text.replaceAll("&amp;", "&").replaceAll("&#039;", "'");
   }
 
+  /// Removes blank lines from the start and the end of [text], keeping the
+  /// empty lines between stanzas untouched.
   static String deleteStartAndEndEmptyLines(String text) {
-    text = text.replaceAll('\\n', '\n');
-    final textLines = text.split('\n');
-    final result = text.split('\n');
+    final lines = text
+        .replaceAll('\\n', '\n')
+        .replaceAll('\r\n', '\n')
+        .split('\n');
 
-    for (var i = 0; i < textLines.length; i++) {
-      final line = textLines[i];
-
-      if (line.isEmpty) {
-        result.remove(line);
-      } else {
-        break;
-      }
+    var start = 0;
+    while (start < lines.length && lines[start].trim().isEmpty) {
+      start++;
     }
 
-    for (var i = textLines.length - 1; i > 0; i--) {
-      final line = textLines[i];
-
-      if (line.isEmpty) {
-        result.remove(line);
-      } else {
-        break;
-      }
+    var end = lines.length;
+    while (end > start && lines[end - 1].trim().isEmpty) {
+      end--;
     }
 
-    final sb = StringBuffer();
-
-    for (var i = 0; i < result.length; i++) {
-      final line = result[i];
-
-      if (i < result.length - 1) {
-        sb.write('$line\n');
-      } else {
-        sb.write(line);
-      }
-    }
-
-    return sb.toString();
-  }
-
-  static String deleteLines(
-      String text, int linesCountToRemove, bool startFromBottom) {
-    text = text.replaceAll('\\n', '\n');
-    var result = <String>[];
-
-    final textLines = text.split('\n');
-
-    if (startFromBottom) {
-      result = textLines.take(textLines.length - linesCountToRemove).toList();
-    } else {
-      result = textLines.skip(linesCountToRemove).toList();
-    }
-
-    final sb = StringBuffer();
-
-    for (var line in result) {
-      sb.write('$line\n');
-    }
-
-    return sb.toString();
+    return lines.sublist(start, end).join('\n');
   }
 }

@@ -62,7 +62,7 @@ class _SongPlaylistsListComponentState
                 child: ListView.builder(
                   shrinkWrap: true,
                   itemCount: playlists.length,
-                  physics: const ScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
                     final playlistModel = playlists[index];
                     return ListTile(
@@ -82,7 +82,7 @@ class _SongPlaylistsListComponentState
                       contentPadding: const EdgeInsets.only(),
                       trailing: IconButton(
                         onPressed: () {
-                          _removeSongFromPlaylis(playlistModel, context);
+                          _removeSongFromPlaylist(playlistModel, context);
                         },
                         color: Colors.red,
                         icon: const Icon(Icons.highlight_remove_outlined),
@@ -94,7 +94,7 @@ class _SongPlaylistsListComponentState
     );
   }
 
-  Future<void> _removeSongFromPlaylis(
+  Future<void> _removeSongFromPlaylist(
     PlaylistIncludeSongModel playlistModel,
     BuildContext parentContext,
   ) async {

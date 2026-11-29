@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:pomocnik_wokalisty/ads/ads_mixin.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
@@ -32,25 +31,15 @@ class _SongsAddState extends State<SongsAdd>
   @override
   void initState() {
     super.initState();
-    initAds(_getWidth, _setBanerAdd);
+    initAds();
     initializeInterstitialMobileAdsSDK();
   }
 
   @override
   void dispose() {
-    bannerAd?.dispose();
-    interstitialAd?.dispose();
+    disposeAds();
+    disposeInterstitialAds();
     super.dispose();
-  }
-
-  void _setBanerAdd(BannerAd? banner) {
-    setState(() {
-      bannerAd = banner;
-    });
-  }
-
-  int _getWidth() {
-    return MediaQuery.sizeOf(context).width.truncate();
   }
 
   @override
@@ -78,6 +67,11 @@ class _SongsAddState extends State<SongsAdd>
 
               if (context.mounted) {
                 if (action == ExitAction.saveAndExit) {
+                  // Never save an invalid form - show the errors instead.
+                  if (!_formKey.currentState!.validate()) {
+                    cubit.updateAutovalidateMode(AutovalidateMode.always);
+                    return;
+                  }
                   await cubit.save();
                 }
                 if (context.mounted) {
@@ -307,7 +301,7 @@ class _SongsAddState extends State<SongsAdd>
                         ),
                       ),
                     ),
-                    getBanerWidget(),
+                    getBannerWidget(),
                   ],
                 ),
               ),

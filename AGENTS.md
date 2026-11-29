@@ -2,7 +2,7 @@
 
 ## Project Overview
 Flutter mobile app "Pomocnik Wokalisty" (Singer Assistant). Source code lives in `src/`.
-- **Version:** 0.9.3+6
+- **Version:** see `version:` in `src/pubspec.yaml`
 - **SDK:** `dart: ^3.12.0` per `src/pubspec.yaml`
 
 ## Commands (all from src/ directory)
@@ -23,7 +23,7 @@ flutter build apk        # Build Android APK
 
 ## Architecture
 - **Entry point:** `src/lib/main.dart`
-- **Init order:** `DataCollections.initCollections()` (Hive) → `LocalStorage.init()` (SharedPrefs) → `EventsHub.init()` → `di.init()` (GetIt) → `FullScreenHelper.init()` → `MobileAds.initialize()` (Android only)
+- **Init order:** `DataCollections.initCollections()` (Hive) → `LocalStorage.init()` (SharedPrefs) → `di.init()` (GetIt) → `FullScreenHelper.init()` → `WakelockHelper.init()`. The Mobile Ads SDK is initialized later in `InitializeScreen` via `AdMobInitializationHelper`, only after the UMP consent flow (Android only)
 - **DI:** GetIt (`src/lib/injection_container.dart`)
 - **State:** flutter_bloc (Cubits/Blocs)
 - **Storage:** Hive (local DB), SharedPreferences
@@ -56,14 +56,22 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`), l10n files (`src/lib
 - Repository tests mock Hive `Box<Song>` / `Box<Playlist>` directly (box passed as constructor param)
 - Widget/bloc tests register mocks in GetIt (`sl.registerLazySingleton` / `sl.registerFactory`)
 - See `test/helpers/songs_helper.dart` for reusable `Song` test fixtures
+- SharedPreferences keys live in `src/lib/helpers/prefs_keys.dart`
+- IDs are generated with `Uuid().v8()` (keep it - stored data uses this format). Sort by creation with `UuidTimestampHelper.compareByCreation` (decodes the time from v8 IDs to the millisecond), not by plain string comparison
+
+## Presentation
+- Only vertical scrolling exists (one page per song). The horizontal "fit to screen" mode was removed on purpose - do not reintroduce it
+- Font size from settings is applied once; the system text scale is applied by `Text` itself (same on presenter and client)
 
 ## Platform Notes
-- Android: Mobile Ads initialized in `main.dart`
+- Android: Mobile Ads initialized in `InitializeScreen` after the consent flow
 - VS Code debug configs in `.vscode/launch.json`
 
 ## Web Scraping
 - `TekstowoService` (`src/lib/webscraping/sources/`) scrapes Polish lyrics from tekstowo.pl
 - Requires network connectivity; errors surface to user via UI
+- Search URLs must not end with `.html` - tekstowo.pl redirects such single-word queries to an empty advanced-search page
+- `test/tekstowo_online_test.dart` is tagged `online` and excluded in CI (`flutter test --exclude-tags online`); run it locally with `flutter test --tags online`
 
 ## LAN Networking
 - `src/lib/socket_connection/` has socket server (`Server`) & client (`Client`) services for presentation mode

@@ -8,43 +8,22 @@ class SongsRepository {
   final Box<Song> _box;
 
   List<Song> getAllSongs() {
-    try {
-      return _box.values.toList();
-    } catch (e) {
-      rethrow;
-    }
+    return _box.values.toList();
   }
 
   Future<void> addSong(Song song) async {
-    try {
-      await _box.put(song.uuid, song);
-    } catch (e) {
-      // Re-throw or handle accordingly
-      rethrow;
-    }
+    await _box.put(song.uuid, song);
   }
 
   Future<void> deleteSong(String uuid) async {
-    try {
-      await _box.delete(uuid);
-    } catch (e) {
-      rethrow;
-    }
+    await _box.delete(uuid);
   }
 
   Future<void> updateSong(Song song) async {
-    try {
-      await _box.put(song.uuid, song);
-    } catch (e) {
-      rethrow;
-    }
+    await _box.put(song.uuid, song);
   }
 
   Song? getSong(String uuid) {
-    try {
-      return _box.get(uuid);
-    } catch (e) {
-      rethrow;
-    }
+    return _box.get(uuid);
   }
 }

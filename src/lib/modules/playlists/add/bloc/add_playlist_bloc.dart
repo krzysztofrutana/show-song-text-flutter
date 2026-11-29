@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:uuid/uuid.dart';
@@ -10,8 +11,8 @@ part 'add_playlist_state.dart';
 
 class AddPlaylistBloc extends Bloc<AddPlaylistEvent, AddPlaylistState> {
   AddPlaylistBloc({PlaylistsRepository? playlistsRepository})
-      : _playlistsRepository = playlistsRepository ?? PlaylistsRepository(),
-        super(AddPlaylistInitial()) {
+    : _playlistsRepository = playlistsRepository ?? sl<PlaylistsRepository>(),
+      super(AddPlaylistInitial()) {
     on<PlaylistAddNameChange>(_onNameChange);
     on<PlaylistSetSelectedSongs>(_onSetSelectedSongs);
     on<AddPlaylistSave>(_onSave);
@@ -32,18 +33,18 @@ class AddPlaylistBloc extends Bloc<AddPlaylistEvent, AddPlaylistState> {
     PlaylistAddNameChange event,
     Emitter<AddPlaylistState> emit,
   ) {
-    emit(state.copyWith(
-      playlist: state.playlist.copyWith(name: event.name),
-    ));
+    emit(state.copyWith(playlist: state.playlist.copyWith(name: event.name)));
   }
 
   void _onSetSelectedSongs(
     PlaylistSetSelectedSongs event,
     Emitter<AddPlaylistState> emit,
   ) {
-    emit(state.copyWith(
-      playlist: state.playlist.copyWith(songsIds: event.songsIds),
-    ));
+    emit(
+      state.copyWith(
+        playlist: state.playlist.copyWith(songsIds: event.songsIds),
+      ),
+    );
   }
 
   Future<void> _onSave(
@@ -53,10 +54,7 @@ class AddPlaylistBloc extends Bloc<AddPlaylistEvent, AddPlaylistState> {
     await _playlistsRepository.addPlaylist(state.playlist);
   }
 
-  void _onReset(
-    AddPlaylistReset event,
-    Emitter<AddPlaylistState> emit,
-  ) {
+  void _onReset(AddPlaylistReset event, Emitter<AddPlaylistState> emit) {
     emit(AddPlaylistInitial());
   }
 }

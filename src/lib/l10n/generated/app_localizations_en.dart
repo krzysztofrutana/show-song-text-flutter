@@ -87,6 +87,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Are you sure you want to leave the application?';
 
   @override
+  String get audioDownloadFailed => 'Failed to download audio';
+
+  @override
   String get audioDownloadedToCache => 'Song downloaded to device cache';
 
   @override
@@ -182,9 +185,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createPlaylist => 'Create playlist';
 
   @override
-  String get createPresentationError => 'Presentation launch error';
-
-  @override
   String get createdPlaylist => 'Created new playlist';
 
   @override
@@ -254,9 +254,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exitApplication => 'Exit the application';
-
-  @override
-  String get fitToScreen => 'Fit to the screen';
 
   @override
   String get fontSize => 'Font size';
@@ -386,6 +383,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The parameters provided are incorrect';
 
   @override
+  String get playerLoading => 'Loading player...';
+
+  @override
   String get playlists => 'Playlists';
 
   @override
@@ -395,9 +395,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pleaseSelectOnlyOneListForPresentation =>
       'Please select only one list for presentation';
-
-  @override
-  String get playerLoading => 'Loading player...';
 
   @override
   String get pleaseSelectPlaylistForPresentation =>
@@ -485,11 +482,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get singersAssistant => 'Singer assistant';
 
   @override
-  String songMustHaveTextDividedIntoLines(Object title) {
-    return 'The song $title must have text divided into lines. Presentation creation has been suspended.';
-  }
-
-  @override
   String get songSelection => 'Song selection';
 
   @override
@@ -524,15 +516,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get textIsRequired => 'Text is required';
-
-  @override
-  String get textScrollMode => 'Text scroll mode';
-
-  @override
-  String get textScrollModeHorizontal => 'Horizontal';
-
-  @override
-  String get textScrollModeVertical => 'Vertical';
 
   @override
   String get theAddressOfTheLastServerUsedIs =>
@@ -599,14 +582,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tryAgain => 'Try again';
 
   @override
+  String get unexpectedSearchError =>
+      'An unexpected error occurred while searching. Please try again.';
+
+  @override
   String get unsavedChanges => 'Unsaved changes';
 
   @override
   String get unsavedChangesInPlaylist =>
       'There are unsaved changes in the playlist. Do you want to save them before starting the presentation?';
-
-  @override
-  String get verticalScrolling => 'Vertical scrolling';
 
   @override
   String get wifiHotspotDisabled => 'Wifi hotspot disabled';

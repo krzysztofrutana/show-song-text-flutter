@@ -87,6 +87,9 @@ class AppLocalizationsPl extends AppLocalizations {
       'Czy na pewno chcesz opuścić aplikację?';
 
   @override
+  String get audioDownloadFailed => 'Nie udało się pobrać audio';
+
+  @override
   String get audioDownloadedToCache =>
       'Pobrano utwór do pamięci podręcznej urządzenia';
 
@@ -185,9 +188,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get createPlaylist => 'Utwórz playlistę';
 
   @override
-  String get createPresentationError => 'Błąd uruchamiania prezentacji';
-
-  @override
   String get createdPlaylist => 'Utworzono nową playlistę';
 
   @override
@@ -257,9 +257,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get exitApplication => 'Wyjście z aplikacji';
-
-  @override
-  String get fitToScreen => 'Dopasuj do ekranu';
 
   @override
   String get fontSize => 'Wielkość czcionki';
@@ -391,6 +388,9 @@ class AppLocalizationsPl extends AppLocalizations {
       'Podane parametry są niepoprawne';
 
   @override
+  String get playerLoading => 'Ładowanie odtwarzacza...';
+
+  @override
   String get playlists => 'Listy odtwarzania';
 
   @override
@@ -400,9 +400,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get pleaseSelectOnlyOneListForPresentation =>
       'Należy zaznaczyć tylko jedną listę do prezentacji';
-
-  @override
-  String get playerLoading => 'Ładowanie odtwarzacza...';
 
   @override
   String get pleaseSelectPlaylistForPresentation =>
@@ -490,11 +487,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get singersAssistant => 'Pomocnik wokalisty';
 
   @override
-  String songMustHaveTextDividedIntoLines(Object title) {
-    return 'Utwór $title musi mieć tekst podzielony na linie. Wstrzymano tworzenie prezentacji.';
-  }
-
-  @override
   String get songSelection => 'Wybór utworu';
 
   @override
@@ -529,15 +521,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get textIsRequired => 'Tekst jest wymagany';
-
-  @override
-  String get textScrollMode => 'Tryb przewijania tekstu';
-
-  @override
-  String get textScrollModeHorizontal => 'W poziomie';
-
-  @override
-  String get textScrollModeVertical => 'W pionie';
 
   @override
   String get theAddressOfTheLastServerUsedIs =>
@@ -604,14 +587,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get tryAgain => 'Spróbuj ponownie';
 
   @override
+  String get unexpectedSearchError =>
+      'Wystąpił nieoczekiwany błąd podczas wyszukiwania. Spróbuj ponownie.';
+
+  @override
   String get unsavedChanges => 'Niezapisane zmiany';
 
   @override
   String get unsavedChangesInPlaylist =>
       'W liście odtwarzania znajdują się niezapisane zmiany. Czy chcesz je zapisać przed uruchomieniem prezentacji?';
-
-  @override
-  String get verticalScrolling => 'Przewijanie w pionie';
 
   @override
   String get wifiHotspotDisabled => 'Hotspot Wifi wyłączony';

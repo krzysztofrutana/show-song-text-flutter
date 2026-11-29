@@ -224,6 +224,12 @@ abstract class AppLocalizations {
   /// **'Czy na pewno chcesz opuścić aplikację?'**
   String get areYouSureYouWantToLeaveTheApplication;
 
+  /// No description provided for @audioDownloadFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się pobrać audio'**
+  String get audioDownloadFailed;
+
   /// No description provided for @audioDownloadedToCache.
   ///
   /// In pl, this message translates to:
@@ -398,12 +404,6 @@ abstract class AppLocalizations {
   /// **'Utwórz playlistę'**
   String get createPlaylist;
 
-  /// No description provided for @createPresentationError.
-  ///
-  /// In pl, this message translates to:
-  /// **'Błąd uruchamiania prezentacji'**
-  String get createPresentationError;
-
   /// No description provided for @createdPlaylist.
   ///
   /// In pl, this message translates to:
@@ -535,12 +535,6 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Wyjście z aplikacji'**
   String get exitApplication;
-
-  /// No description provided for @fitToScreen.
-  ///
-  /// In pl, this message translates to:
-  /// **'Dopasuj do ekranu'**
-  String get fitToScreen;
 
   /// No description provided for @fontSize.
   ///
@@ -770,6 +764,12 @@ abstract class AppLocalizations {
   /// **'Podane parametry są niepoprawne'**
   String get parametersProvidedAreIncorrect;
 
+  /// No description provided for @playerLoading.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ładowanie odtwarzacza...'**
+  String get playerLoading;
+
   /// No description provided for @playlists.
   ///
   /// In pl, this message translates to:
@@ -787,12 +787,6 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Należy zaznaczyć tylko jedną listę do prezentacji'**
   String get pleaseSelectOnlyOneListForPresentation;
-
-  /// No description provided for @playerLoading.
-  ///
-  /// In pl, this message translates to:
-  /// **'Ładowanie odtwarzacza...'**
-  String get playerLoading;
 
   /// No description provided for @pleaseSelectPlaylistForPresentation.
   ///
@@ -956,12 +950,6 @@ abstract class AppLocalizations {
   /// **'Pomocnik wokalisty'**
   String get singersAssistant;
 
-  /// No description provided for @songMustHaveTextDividedIntoLines.
-  ///
-  /// In pl, this message translates to:
-  /// **'Utwór {title} musi mieć tekst podzielony na linie. Wstrzymano tworzenie prezentacji.'**
-  String songMustHaveTextDividedIntoLines(Object title);
-
   /// No description provided for @songSelection.
   ///
   /// In pl, this message translates to:
@@ -1033,24 +1021,6 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Tekst jest wymagany'**
   String get textIsRequired;
-
-  /// No description provided for @textScrollMode.
-  ///
-  /// In pl, this message translates to:
-  /// **'Tryb przewijania tekstu'**
-  String get textScrollMode;
-
-  /// No description provided for @textScrollModeHorizontal.
-  ///
-  /// In pl, this message translates to:
-  /// **'W poziomie'**
-  String get textScrollModeHorizontal;
-
-  /// No description provided for @textScrollModeVertical.
-  ///
-  /// In pl, this message translates to:
-  /// **'W pionie'**
-  String get textScrollModeVertical;
 
   /// No description provided for @theAddressOfTheLastServerUsedIs.
   ///
@@ -1160,6 +1130,12 @@ abstract class AppLocalizations {
   /// **'Spróbuj ponownie'**
   String get tryAgain;
 
+  /// No description provided for @unexpectedSearchError.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wystąpił nieoczekiwany błąd podczas wyszukiwania. Spróbuj ponownie.'**
+  String get unexpectedSearchError;
+
   /// No description provided for @unsavedChanges.
   ///
   /// In pl, this message translates to:
@@ -1171,12 +1147,6 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'W liście odtwarzania znajdują się niezapisane zmiany. Czy chcesz je zapisać przed uruchomieniem prezentacji?'**
   String get unsavedChangesInPlaylist;
-
-  /// No description provided for @verticalScrolling.
-  ///
-  /// In pl, this message translates to:
-  /// **'Przewijanie w pionie'**
-  String get verticalScrolling;
 
   /// No description provided for @wifiHotspotDisabled.
   ///
