@@ -7,12 +7,15 @@ import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/recordings_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
+import 'package:pomocnik_wokalisty/services/audio_file_storage.dart';
 
 class MockSongsRepository extends Mock implements SongsRepository {}
 
 class MockPlaylistsRepository extends Mock implements PlaylistsRepository {}
 
 class MockRecordingsRepository extends Mock implements RecordingsRepository {}
+
+class MockAudioFileStorage extends Mock implements AudioFileStorage {}
 
 class PlaylistFake extends Fake implements Playlist {}
 
@@ -46,14 +49,18 @@ void main() {
         author: 'a',
         text: 'x',
         audioCachePath: '/non/existing/cache.m4a',
+        audioFilePath: '/docs/audio/1-1.mp3',
       ),
     );
     when(() => songs.deleteSong('1')).thenAnswer((_) async {});
+    final fileStorage = MockAudioFileStorage();
+    when(() => fileStorage.deleteIfStored(any())).thenAnswer((_) async {});
 
     await SongDeletionService(
       songsRepository: songs,
       playlistsRepository: playlists,
       recordingsRepository: recordings,
+      audioFileStorage: fileStorage,
     ).deleteSong('1');
 
     final updated =
@@ -63,5 +70,6 @@ void main() {
     expect(updated.songsIds, ['2']);
     verify(() => recordings.deleteBySongUuid('1')).called(1);
     verify(() => songs.deleteSong('1')).called(1);
+    verify(() => fileStorage.deleteIfStored('/docs/audio/1-1.mp3')).called(1);
   });
 }

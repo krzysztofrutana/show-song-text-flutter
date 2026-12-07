@@ -23,6 +23,7 @@
     "audioDownloadedToCache": "Pobrano utwór do pamięci podręcznej urządzenia",
     "audioFile": "Plik audio",
     "audioFileSelected": "Wybrano plik: {path}",
+    "audioLinkIsNotAudio": "Ten link nie prowadzi do pliku audio ani filmu na YouTube",
     "audioNoFile": "Nie wybrano pliku",
     "audioUrl": "Link do utworu",
     "audioYouTubeHint": "Link do utworu (YouTube lub plik mp3)",

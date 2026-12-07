@@ -248,6 +248,12 @@ abstract class AppLocalizations {
   /// **'Wybrano plik: {path}'**
   String audioFileSelected(Object path);
 
+  /// No description provided for @audioLinkIsNotAudio.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ten link nie prowadzi do pliku audio ani filmu na YouTube'**
+  String get audioLinkIsNotAudio;
+
   /// No description provided for @audioNoFile.
   ///
   /// In pl, this message translates to:

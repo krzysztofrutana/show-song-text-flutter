@@ -5,12 +5,15 @@ import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.d
 import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/cubit/songs_edit_cubit.dart';
 import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
+import 'package:pomocnik_wokalisty/services/audio_file_storage.dart';
 
 class MockSongsRepository extends Mock implements SongsRepository {}
 
 class MockSongDeletionService extends Mock implements SongDeletionService {}
 
 class MockAudioDownloadService extends Mock implements AudioDownloadService {}
+
+class MockAudioFileStorage extends Mock implements AudioFileStorage {}
 
 class SongFake extends Fake implements Song {}
 
@@ -19,6 +22,7 @@ void main() {
 
   late MockSongsRepository repository;
   late MockAudioDownloadService downloadService;
+  late MockAudioFileStorage fileStorage;
   late SongsEditCubit cubit;
 
   /// Cache files that "exist" on disk.
@@ -39,6 +43,14 @@ void main() {
     when(() => repository.getSong('1')).thenReturn(songWithUrl);
     when(() => repository.updateSong(any())).thenAnswer((_) async {});
     downloadService = MockAudioDownloadService();
+    fileStorage = MockAudioFileStorage();
+    // A picked file is "copied" to stored/<name>.
+    when(() => fileStorage.store(any(), any())).thenAnswer(
+      (i) async => (i.positionalArguments[1] as String).startsWith('stored/')
+          ? i.positionalArguments[1] as String
+          : 'stored/${(i.positionalArguments[1] as String).split('/').last}',
+    );
+    when(() => fileStorage.deleteIfStored(any())).thenAnswer((_) async {});
     existingFiles
       ..clear()
       ..add(songWithUrl.audioCachePath!);
@@ -46,6 +58,7 @@ void main() {
       songsRepository: repository,
       songDeletionService: MockSongDeletionService(),
       audioDownloadService: downloadService,
+      audioFileStorage: fileStorage,
       fileExists: existingFiles.contains,
     )..initForm('1');
   });
@@ -106,6 +119,7 @@ void main() {
       songsRepository: repository,
       songDeletionService: deletionService,
       audioDownloadService: downloadService,
+      audioFileStorage: fileStorage,
     )..initForm('1');
 
     await deletingCubit.delete();
@@ -179,5 +193,51 @@ void main() {
       await expectLater(cubit.downloadAudio(), throwsException);
       expect(cubit.state.isDownloadingAudio, isFalse);
     });
+  });
+
+  test('save keeps a picked file in the app folder', () async {
+    cubit.updateAudioUrl('');
+    cubit.updateAudioFilePath('/cache/file_picker/song.mp3');
+    await cubit.save();
+
+    expect(savedSong().audioFilePath, 'stored/song.mp3');
+    expect(cubit.state.audioFilePath, 'stored/song.mp3');
+    expect(cubit.isModified, isFalse);
+  });
+
+  test('save removes the stored file that was replaced', () async {
+    when(() => repository.getSong('1')).thenReturn(
+      const Song(
+        uuid: '1',
+        title: 'Title',
+        author: 'Author',
+        text: 'Text',
+        audioFilePath: 'stored/old.mp3',
+      ),
+    );
+    cubit.initForm('1');
+
+    cubit.updateAudioFilePath('/cache/file_picker/new.mp3');
+    await cubit.save();
+
+    verify(() => fileStorage.deleteIfStored('stored/old.mp3')).called(1);
+  });
+
+  test('save keeps the stored file that did not change', () async {
+    when(() => repository.getSong('1')).thenReturn(
+      const Song(
+        uuid: '1',
+        title: 'Title',
+        author: 'Author',
+        text: 'Text',
+        audioFilePath: 'stored/old.mp3',
+      ),
+    );
+    cubit.initForm('1');
+
+    cubit.updateTitle('New title');
+    await cubit.save();
+
+    verifyNever(() => fileStorage.deleteIfStored(any()));
   });
 }

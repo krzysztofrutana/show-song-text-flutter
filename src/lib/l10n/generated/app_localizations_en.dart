@@ -101,6 +101,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get audioLinkIsNotAudio =>
+      'This link does not lead to an audio file or a YouTube video';
+
+  @override
   String get audioNoFile => 'No file selected';
 
   @override

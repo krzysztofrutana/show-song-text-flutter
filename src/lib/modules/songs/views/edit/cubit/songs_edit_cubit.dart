@@ -8,6 +8,7 @@ import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
 import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
+import 'package:pomocnik_wokalisty/services/audio_file_storage.dart';
 
 part 'songs_edit_state.dart';
 
@@ -16,12 +17,14 @@ class SongsEditCubit extends Cubit<SongsEditState> {
     required this._songsRepository,
     required this._songDeletionService,
     required this._audioDownloadService,
+    required this._audioFileStorage,
     this._fileExists = _defaultFileExists,
   }) : super(const SongsEditInitial());
 
   final SongsRepository _songsRepository;
   final SongDeletionService _songDeletionService;
   final AudioDownloadService _audioDownloadService;
+  final AudioFileStorage _audioFileStorage;
   final bool Function(String path) _fileExists;
 
   static bool _defaultFileExists(String path) => File(path).existsSync();
@@ -103,19 +106,35 @@ class SongsEditCubit extends Cubit<SongsEditState> {
       await FileHelper.tryDelete(existingSong?.audioCachePath);
     }
 
+    // Keep a picked file in the app's own folder - the picker's copy lives
+    // in the cache, which the system may clear.
+    var audioFilePath = state.audioFilePath;
+    if (audioFilePath != null) {
+      audioFilePath = await _audioFileStorage.store(state.uuid, audioFilePath);
+    }
+    if (existingSong?.audioFilePath != audioFilePath) {
+      await _audioFileStorage.deleteIfStored(existingSong?.audioFilePath);
+    }
+
     final song = Song(
       uuid: state.uuid,
       title: state.title,
       author: state.author,
       text: state.text,
       audioUrl: state.audioUrl,
-      audioFilePath: state.audioFilePath,
+      audioFilePath: audioFilePath,
       audioCachePath: keepCache ? existingSong.audioCachePath : null,
       audioCachedUrl: keepCache ? existingSong.audioCachedUrl : null,
     );
     await _songsRepository.updateSong(song);
     _initialSong = song;
-    emit(state.copyWith(isAudioCached: _isCached(song, song.audioUrl)));
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        audioFilePath: audioFilePath,
+        isAudioCached: _isCached(song, song.audioUrl),
+      ),
+    );
   }
 
   /// Downloads the URL currently typed in the form (even if not saved yet)

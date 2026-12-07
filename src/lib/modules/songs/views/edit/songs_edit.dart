@@ -22,6 +22,7 @@ import 'package:pomocnik_wokalisty/modules/songs/views/edit/helpers/song_edit_va
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/playlistsList/song_playlists_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/recordingsList/song_recordings_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
+import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
 import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
 
 class SongsEdit extends StatefulWidget {
@@ -65,6 +66,7 @@ class _SongsEditState extends State<SongsEdit> with SongEditValidator {
                   songsRepository: context.read(),
                   songDeletionService: context.read(),
                   audioDownloadService: context.read(),
+                  audioFileStorage: context.read(),
                 );
             cubit.initForm(widget.songId);
             return cubit;
@@ -497,6 +499,10 @@ class _SongsEditState extends State<SongsEdit> with SongEditValidator {
         } else {
           UIHelper.showErrorSnackBar(context, loc.audioDownloadFailed);
         }
+      }
+    } on NotAudioException {
+      if (mounted) {
+        UIHelper.showErrorSnackBar(context, loc.audioLinkIsNotAudio);
       }
     } catch (error, stackTrace) {
       // Network or YouTube errors are not meaningful to the user.

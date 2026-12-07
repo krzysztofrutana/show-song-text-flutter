@@ -23,6 +23,7 @@
     "audioDownloadedToCache": "Song downloaded to device cache",
     "audioFile": "Audio file",
     "audioFileSelected": "Selected file: {path}",
+    "audioLinkIsNotAudio": "This link does not lead to an audio file or a YouTube video",
     "audioNoFile": "No file selected",
     "audioUrl": "Song URL",
     "audioYouTubeHint": "Song URL (YouTube or mp3 file)",

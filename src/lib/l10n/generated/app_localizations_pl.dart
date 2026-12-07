@@ -102,6 +102,10 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get audioLinkIsNotAudio =>
+      'Ten link nie prowadzi do pliku audio ani filmu na YouTube';
+
+  @override
   String get audioNoFile => 'Nie wybrano pliku';
 
   @override

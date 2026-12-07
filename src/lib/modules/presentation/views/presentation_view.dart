@@ -354,16 +354,16 @@ class _PresentationViewState extends State<PresentationView> {
   }
 
   Future<AudioSource> _remoteAudioSource(String url) async {
-    if (!AudioUrlHelper.isYoutubeUrl(url)) {
+    final videoId = AudioUrlHelper.youtubeVideoId(url);
+    if (videoId == null) {
       return AudioSource.uri(Uri.parse(url));
     }
 
     final yt = YoutubeExplode();
     try {
-      final manifest = await yt.videos.streams.getManifest(
-        url,
-        ytClients: [YoutubeApiClient.androidVr],
-      );
+      final manifest = await yt.videos.streams
+          .getManifest(videoId, ytClients: [YoutubeApiClient.androidVr])
+          .timeout(const Duration(seconds: 15));
       final audio = manifest.audioOnly.withHighestBitrate();
       return AudioSource.uri(audio.url);
     } finally {

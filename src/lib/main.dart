@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/app_dependencies.dart';
@@ -13,6 +15,7 @@ import 'package:pomocnik_wokalisty/modules/localization/bloc/localization_cubit.
 import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
 import 'package:pomocnik_wokalisty/modules/theme/bloc/theme_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/theme/bloc/theme_state.dart';
+import 'package:pomocnik_wokalisty/services/audio_file_storage.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,6 +24,9 @@ void main() async {
   await DataCollections.initCollections();
   await LocalStorage.init();
   await di.init();
+  // Moves audio files picked before they were kept in the app's folder -
+  // in the background, it only touches songs with such files.
+  unawaited(di.sl<AudioFileStorage>().migrate(di.sl()));
 
   await FullScreenHelper.init();
   WakelockHelper.init();
