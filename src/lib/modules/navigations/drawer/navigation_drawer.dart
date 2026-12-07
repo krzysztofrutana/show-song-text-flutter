@@ -11,6 +11,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/helpers/initialization_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
+import 'package:pomocnik_wokalisty/modules/backup/library_backup_actions.dart';
 import 'package:pomocnik_wokalisty/modules/dialogs/policy_dialog.dart';
 import 'package:pomocnik_wokalisty/modules/localization/bloc/localization_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/navigations/drawer/bloc/navigation_drawer_bloc.dart';
@@ -173,6 +174,16 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
       _NavigationItem(
         title: localizations.clientMode,
         icon: const Icon(Icons.cast, size: 20),
+      ),
+      _NavigationItem(
+        title: localizations.exportLibrary,
+        icon: const Icon(Icons.file_upload_outlined, size: 20),
+        action: LibraryBackupActions.export,
+      ),
+      _NavigationItem(
+        title: localizations.importLibrary,
+        icon: const Icon(Icons.file_download_outlined, size: 20),
+        action: LibraryBackupActions.import,
       ),
       _NavigationItem(
         page: NavigationPage.help,
@@ -456,8 +467,16 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
 
   void _handleItemClick(BuildContext context, _NavigationItem item) {
     final router = GoRouter.of(context);
+    final navigator = Navigator.of(context);
     // Close the drawer first, so it is not open after coming back.
-    Navigator.of(context).pop();
+    navigator.pop();
+
+    if (item.action case final action?) {
+      // The drawer is gone once it closes - run the action in the
+      // navigator's context, which stays.
+      action(navigator.context);
+      return;
+    }
 
     final page = item.page;
     if (page == null) {
@@ -490,10 +509,19 @@ Future<String> _getActualVersion() async {
 }
 
 class _NavigationItem {
-  const _NavigationItem({required this.title, required this.icon, this.page});
+  const _NavigationItem({
+    required this.title,
+    required this.icon,
+    this.page,
+    this.action,
+  });
 
-  /// `null` means the client mode screen, which is pushed on top of [Home].
+  /// `null` means the client mode screen, which is pushed on top of [Home]
+  /// (unless the item has an [action]).
   final NavigationPage? page;
+
+  /// Run instead of opening a page, e.g. exporting the library.
+  final void Function(BuildContext context)? action;
   final String title;
   final Widget icon;
 }

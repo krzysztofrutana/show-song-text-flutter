@@ -75,6 +75,7 @@
     "errorWithMessage": "Error: {message}",
     "exit": "Exit",
     "exitApplication": "Exit the application",
+    "exportLibrary": "Export library",
     "fontSize": "Font size",
     "fontSizeMustBeGreaterThan5": "Font size must be greater than 5",
     "help": "Help",
@@ -90,11 +91,35 @@
     "helpRecordingsTitle": "Recordings",
     "helpSongsDescription": "You can add songs manually or search for their lyrics. To add a song, click the '+' button on the song list. In the form, you can enter the title, author, and lyrics. Use the search button to automatically download the text.",
     "helpSongsTitle": "Songs management",
+    "importAction": "Import",
+    "importLibrary": "Import library",
+    "importLibraryExplanation": "Songs and playlists from the file will be added to the library, and the ones already in the app will be updated from the file. Audio files and recordings are not part of the backup.",
+    "invalidBackupFile": "This file is not a Singer assistant library backup.",
     "invalidIpAddress": "This is not a valid IP address (e.g. 192.168.1.10)",
     "ipIsRequired": "IP is required",
     "language": "Language:",
     "latest": "Latest",
     "leave": "Leave",
+    "libraryExportFailed": "The library could not be saved",
+    "libraryExported": "The library has been saved",
+    "libraryImportFailed": "The file could not be read",
+    "libraryImported": "Added songs: {songs}, playlists: {playlists}. Updated: {updated}. Skipped (same name): {skipped}.",
+    "@libraryImported": {
+        "placeholders": {
+            "songs": {
+                "type": "int"
+            },
+            "playlists": {
+                "type": "int"
+            },
+            "updated": {
+                "type": "int"
+            },
+            "skipped": {
+                "type": "int"
+            }
+        }
+    },
     "lightTheme": "Light",
     "@lightTheme": {
         "description": "Label for light theme"

@@ -84,6 +84,10 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`), l10n files (`src/lib
 - `async_preferences` is used only to read the UMP key `IABTCF_gdprApplies` from native SharedPreferences (the `shared_preferences` plugin prefixes keys with `flutter.` and cannot see it)
 - VS Code debug configs in `.vscode/launch.json`
 
+## Library Backup
+- `LibraryBackupService` (`src/lib/services/library_backup_service.dart`) exports songs and playlists to JSON (`format: pomocnik-wokalisty-library`, `version`) and merges a backup back; started from the drawer (`LibraryBackupActions`)
+- A backup has texts and audio links only - no audio files, caches or recordings (their paths are device-specific). Bump `version` only for changes an older app would misread; older apps reject newer versions
+
 ## Web Scraping
 - `TekstowoService` (`src/lib/webscraping/sources/`) scrapes Polish lyrics from tekstowo.pl
 - Requires network connectivity; errors surface to user via UI

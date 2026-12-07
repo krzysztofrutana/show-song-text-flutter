@@ -263,6 +263,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get exitApplication => 'Wyjście z aplikacji';
 
   @override
+  String get exportLibrary => 'Eksportuj bibliotekę';
+
+  @override
   String get fontSize => 'Wielkość czcionki';
 
   @override
@@ -315,6 +318,20 @@ class AppLocalizationsPl extends AppLocalizations {
   String get helpSongsTitle => 'Zarządzanie utworami';
 
   @override
+  String get importAction => 'Importuj';
+
+  @override
+  String get importLibrary => 'Importuj bibliotekę';
+
+  @override
+  String get importLibraryExplanation =>
+      'Utwory i playlisty z pliku zostaną dodane do biblioteki, a te, które już są w aplikacji, zostaną zaktualizowane z pliku. Pliki audio i nagrania nie są częścią kopii.';
+
+  @override
+  String get invalidBackupFile =>
+      'Ten plik nie jest kopią biblioteki Pomocnika wokalisty.';
+
+  @override
   String get invalidIpAddress =>
       'To nie jest poprawny adres IP (np. 192.168.1.10)';
 
@@ -329,6 +346,20 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get leave => 'Wyjdź';
+
+  @override
+  String get libraryExportFailed => 'Nie udało się zapisać biblioteki';
+
+  @override
+  String get libraryExported => 'Biblioteka została zapisana';
+
+  @override
+  String get libraryImportFailed => 'Nie udało się wczytać pliku';
+
+  @override
+  String libraryImported(int songs, int playlists, int updated, int skipped) {
+    return 'Dodano utwory: $songs, playlisty: $playlists. Zaktualizowano: $updated. Pominięto (ta sama nazwa): $skipped.';
+  }
 
   @override
   String get lightTheme => 'Jasny';

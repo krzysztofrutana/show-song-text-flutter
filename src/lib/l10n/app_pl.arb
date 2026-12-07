@@ -75,6 +75,7 @@
     "errorWithMessage": "Błąd: {message}",
     "exit": "Wyjdź",
     "exitApplication": "Wyjście z aplikacji",
+    "exportLibrary": "Eksportuj bibliotekę",
     "fontSize": "Wielkość czcionki",
     "fontSizeMustBeGreaterThan5": "Wielkość czcionki musi być większa od 5",
     "help": "Pomoc",
@@ -90,11 +91,35 @@
     "helpRecordingsTitle": "Nagrania",
     "helpSongsDescription": "Możesz dodawać utwory ręcznie lub wyszukiwać ich teksty. Aby dodać utwór, kliknij przycisk '+' na liście utworów. W formularzu możesz wpisać tytuł, autora oraz tekst utworu. Użyj przycisku wyszukiwania, aby automatycznie pobrać tekst.",
     "helpSongsTitle": "Zarządzanie utworami",
+    "importAction": "Importuj",
+    "importLibrary": "Importuj bibliotekę",
+    "importLibraryExplanation": "Utwory i playlisty z pliku zostaną dodane do biblioteki, a te, które już są w aplikacji, zostaną zaktualizowane z pliku. Pliki audio i nagrania nie są częścią kopii.",
+    "invalidBackupFile": "Ten plik nie jest kopią biblioteki Pomocnika wokalisty.",
     "invalidIpAddress": "To nie jest poprawny adres IP (np. 192.168.1.10)",
     "ipIsRequired": "IP jest wymagane",
     "language": "Język:",
     "latest": "Najnowsze",
     "leave": "Wyjdź",
+    "libraryExportFailed": "Nie udało się zapisać biblioteki",
+    "libraryExported": "Biblioteka została zapisana",
+    "libraryImportFailed": "Nie udało się wczytać pliku",
+    "libraryImported": "Dodano utwory: {songs}, playlisty: {playlists}. Zaktualizowano: {updated}. Pominięto (ta sama nazwa): {skipped}.",
+    "@libraryImported": {
+        "placeholders": {
+            "songs": {
+                "type": "int"
+            },
+            "playlists": {
+                "type": "int"
+            },
+            "updated": {
+                "type": "int"
+            },
+            "skipped": {
+                "type": "int"
+            }
+        }
+    },
     "lightTheme": "Jasny",
     "@lightTheme": {
         "description": "Label for light theme"

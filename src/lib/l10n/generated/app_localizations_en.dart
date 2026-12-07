@@ -260,6 +260,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exitApplication => 'Exit the application';
 
   @override
+  String get exportLibrary => 'Export library';
+
+  @override
   String get fontSize => 'Font size';
 
   @override
@@ -311,6 +314,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpSongsTitle => 'Songs management';
 
   @override
+  String get importAction => 'Import';
+
+  @override
+  String get importLibrary => 'Import library';
+
+  @override
+  String get importLibraryExplanation =>
+      'Songs and playlists from the file will be added to the library, and the ones already in the app will be updated from the file. Audio files and recordings are not part of the backup.';
+
+  @override
+  String get invalidBackupFile =>
+      'This file is not a Singer assistant library backup.';
+
+  @override
   String get invalidIpAddress =>
       'This is not a valid IP address (e.g. 192.168.1.10)';
 
@@ -325,6 +342,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leave => 'Leave';
+
+  @override
+  String get libraryExportFailed => 'The library could not be saved';
+
+  @override
+  String get libraryExported => 'The library has been saved';
+
+  @override
+  String get libraryImportFailed => 'The file could not be read';
+
+  @override
+  String libraryImported(int songs, int playlists, int updated, int skipped) {
+    return 'Added songs: $songs, playlists: $playlists. Updated: $updated. Skipped (same name): $skipped.';
+  }
 
   @override
   String get lightTheme => 'Light';

@@ -542,6 +542,12 @@ abstract class AppLocalizations {
   /// **'Wyjście z aplikacji'**
   String get exitApplication;
 
+  /// No description provided for @exportLibrary.
+  ///
+  /// In pl, this message translates to:
+  /// **'Eksportuj bibliotekę'**
+  String get exportLibrary;
+
   /// No description provided for @fontSize.
   ///
   /// In pl, this message translates to:
@@ -632,6 +638,30 @@ abstract class AppLocalizations {
   /// **'Zarządzanie utworami'**
   String get helpSongsTitle;
 
+  /// No description provided for @importAction.
+  ///
+  /// In pl, this message translates to:
+  /// **'Importuj'**
+  String get importAction;
+
+  /// No description provided for @importLibrary.
+  ///
+  /// In pl, this message translates to:
+  /// **'Importuj bibliotekę'**
+  String get importLibrary;
+
+  /// No description provided for @importLibraryExplanation.
+  ///
+  /// In pl, this message translates to:
+  /// **'Utwory i playlisty z pliku zostaną dodane do biblioteki, a te, które już są w aplikacji, zostaną zaktualizowane z pliku. Pliki audio i nagrania nie są częścią kopii.'**
+  String get importLibraryExplanation;
+
+  /// No description provided for @invalidBackupFile.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ten plik nie jest kopią biblioteki Pomocnika wokalisty.'**
+  String get invalidBackupFile;
+
   /// No description provided for @invalidIpAddress.
   ///
   /// In pl, this message translates to:
@@ -661,6 +691,30 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Wyjdź'**
   String get leave;
+
+  /// No description provided for @libraryExportFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się zapisać biblioteki'**
+  String get libraryExportFailed;
+
+  /// No description provided for @libraryExported.
+  ///
+  /// In pl, this message translates to:
+  /// **'Biblioteka została zapisana'**
+  String get libraryExported;
+
+  /// No description provided for @libraryImportFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się wczytać pliku'**
+  String get libraryImportFailed;
+
+  /// No description provided for @libraryImported.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodano utwory: {songs}, playlisty: {playlists}. Zaktualizowano: {updated}. Pominięto (ta sama nazwa): {skipped}.'**
+  String libraryImported(int songs, int playlists, int updated, int skipped);
 
   /// Label for light theme
   ///
