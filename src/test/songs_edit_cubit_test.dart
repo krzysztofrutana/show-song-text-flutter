@@ -31,7 +31,10 @@ void main() {
     repository = MockSongsRepository();
     when(() => repository.getSong('1')).thenReturn(songWithUrl);
     when(() => repository.updateSong(any())).thenAnswer((_) async {});
-    cubit = SongsEditCubit(songsRepository: repository)..initForm('1');
+    cubit = SongsEditCubit(
+      songsRepository: repository,
+      songDeletionService: MockSongDeletionService(),
+    )..initForm('1');
   });
 
   tearDown(() => cubit.close());

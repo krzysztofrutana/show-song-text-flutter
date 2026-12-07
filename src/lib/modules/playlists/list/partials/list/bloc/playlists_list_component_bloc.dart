@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:stream_transform/stream_transform.dart';
@@ -10,9 +9,8 @@ part 'playlists_list_component_state.dart';
 
 class PlaylistsListComponentBloc
     extends Bloc<PlaylistsListComponentEvent, PlaylistsListComponentState> {
-  PlaylistsListComponentBloc({PlaylistsRepository? playlistsRepository})
-    : _playlistsRepository = playlistsRepository ?? sl<PlaylistsRepository>(),
-      super(const PlaylistsListComponentInitialState()) {
+  PlaylistsListComponentBloc({required this._playlistsRepository})
+    : super(const PlaylistsListComponentInitialState()) {
     // Restartable: a repeated load replaces the previous subscription.
     on<LoadPlaylistsEvent>(
       _onLoadPlaylists,

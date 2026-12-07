@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation_settings/cubit/presentation_settings_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/presentation_settings/helpers/presentation_settings_validator.dart';
@@ -18,8 +17,8 @@ class PresentationSettings extends StatefulWidget {
 
 class _PresentationSettingsState extends State<PresentationSettings>
     with PresentationSettingsValidator {
-  final PresentationSettingsCubit _presentationSettingsCubit =
-      sl<PresentationSettingsCubit>()..initSettings();
+  late final PresentationSettingsCubit _presentationSettingsCubit =
+      PresentationSettingsCubit(prefs: context.read())..initSettings();
 
   @override
   void initState() {

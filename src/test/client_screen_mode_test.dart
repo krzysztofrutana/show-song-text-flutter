@@ -7,7 +7,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/local_storage.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart' as di;
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/client_screen_mode/cubit/client_screen_mode_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/client_screen_mode/views/client_screen_mode.dart';
@@ -43,8 +42,6 @@ void main() {
             return null;
           });
 
-      await di.init();
-
       await FullScreenHelper.init();
       WakelockHelper.instance = WakelockHelperMock();
     });
@@ -77,6 +74,9 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: MultiBlocProvider(
             providers: [
+              RepositoryProvider<SharedPreferences>.value(
+                value: LocalStorage.instance,
+              ),
               BlocProvider<ClientCubit>.value(value: mockClientCubit),
               BlocProvider<ClientScreenModeCubit>.value(
                 value: mockClientScreenModeCubit,
@@ -108,6 +108,9 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: MultiBlocProvider(
             providers: [
+              RepositoryProvider<SharedPreferences>.value(
+                value: LocalStorage.instance,
+              ),
               BlocProvider<ClientCubit>.value(value: mockClientCubit),
               BlocProvider<ClientScreenModeCubit>.value(
                 value: mockClientScreenModeCubit,
@@ -129,6 +132,9 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: MultiBlocProvider(
             providers: [
+              RepositoryProvider<SharedPreferences>.value(
+                value: LocalStorage.instance,
+              ),
               BlocProvider<ClientCubit>.value(value: mockClientCubit),
               BlocProvider<ClientScreenModeCubit>.value(
                 value: mockClientScreenModeCubit,

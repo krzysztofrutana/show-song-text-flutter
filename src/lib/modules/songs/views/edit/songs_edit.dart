@@ -9,7 +9,6 @@ import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/recording_mixin.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/songs/helpers/songs_ui_helper.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
@@ -59,7 +58,12 @@ class _SongsEditState extends State<SongsEdit>
 
     return BlocProvider(
       create: (context) {
-        final cubit = widget.cubit ?? sl<SongsEditCubit>();
+        final cubit =
+            widget.cubit ??
+            SongsEditCubit(
+              songsRepository: context.read(),
+              songDeletionService: context.read(),
+            );
         cubit.initForm(widget.songId);
         return cubit;
       },
@@ -410,7 +414,9 @@ class _SongsEditState extends State<SongsEdit>
       builder: (context, state) {
         final hasFile = state.audioFilePath != null;
         final hasUrl = state.audioUrl != null && state.audioUrl!.isNotEmpty;
-        final existingSong = sl<SongsRepository>().getSong(state.uuid);
+        final existingSong = context.read<SongsRepository>().getSong(
+          state.uuid,
+        );
         final alreadyDownloaded =
             existingSong != null &&
             existingSong.audioCachedUrl == state.audioUrl &&
@@ -507,14 +513,16 @@ class _SongsEditState extends State<SongsEdit>
     SongsEditCubit cubit,
     AppLocalizations loc,
   ) async {
-    final savedSong = sl<SongsRepository>().getSong(cubit.state.uuid);
+    final savedSong = context.read<SongsRepository>().getSong(cubit.state.uuid);
     if (savedSong == null) return;
     // Download the URL currently typed in the form, even if not saved yet.
     final song = savedSong.copyWith(audioUrl: cubit.state.audioUrl);
 
     setState(() => _isDownloading = true);
     try {
-      final success = await sl<AudioDownloadService>().downloadAudio(song);
+      final success = await context.read<AudioDownloadService>().downloadAudio(
+        song,
+      );
       if (mounted) {
         if (success) {
           UIHelper.showSuccessSnackBar(context, loc.audioDownloadedToCache);

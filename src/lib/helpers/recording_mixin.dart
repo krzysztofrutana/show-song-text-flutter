@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pomocnik_wokalisty/helpers/file_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/recording_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/recordings_repository.dart';
@@ -102,6 +102,7 @@ mixin RecordingMixin<T extends StatefulWidget> on State<T> {
     if (recorder == null) return;
 
     final targetSongId = _recordingSongId ?? songId;
+    final recordingsRepository = context.read<RecordingsRepository>();
     _recorder = null;
     _recordingPath = null;
     _recordingSongId = null;
@@ -126,7 +127,7 @@ mixin RecordingMixin<T extends StatefulWidget> on State<T> {
         createdAt: DateTime.now(),
       );
 
-      await sl<RecordingsRepository>().addRecording(recording);
+      await recordingsRepository.addRecording(recording);
     } catch (e) {
       if (mounted) _showRecordingError();
     } finally {

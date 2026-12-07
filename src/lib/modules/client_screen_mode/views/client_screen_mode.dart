@@ -9,7 +9,6 @@ import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/client_screen_mode/cubit/client_screen_mode_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/models/send_to_client_model.dart';
@@ -39,7 +38,7 @@ class _ClientScreenModeState extends State<ClientScreenMode>
     _clientCubit = context.read<ClientCubit>();
     _screenModeCubit = context.read<ClientScreenModeCubit>();
     _fontSize =
-        sl<SharedPreferences>().getInt(PrefsKeys.fontSize) ??
+        context.read<SharedPreferences>().getInt(PrefsKeys.fontSize) ??
         PrefsKeys.defaultFontSize;
 
     // The screen is used as a display, so it must not go to sleep - no

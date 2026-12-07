@@ -7,10 +7,7 @@ import 'package:flutter_fullscreen/flutter_fullscreen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
-import 'package:pomocnik_wokalisty/helpers/local_storage.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart' as di;
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
@@ -41,12 +38,12 @@ void main() {
   group("PresentationScreen", () {
     late PresentationBloc presentationBlock;
     late ServerCubit serverCubit;
+    late SharedPreferences prefs;
 
     setUp(() async {
-      LocalStorage.instance = SharedPreferencesMock();
-      await di.init();
-      when(() => sl<SharedPreferences>().getInt(any())).thenReturn(15);
-      when(() => sl<SharedPreferences>().getString(any())).thenReturn(null);
+      prefs = SharedPreferencesMock();
+      when(() => prefs.getInt(any())).thenReturn(15);
+      when(() => prefs.getString(any())).thenReturn(null);
       FullScreenHelper.instance = FullScreenHelperMock();
       WakelockHelper.instance = WakelockHelperMock();
       presentationBlock = MockPresentationBloc();
@@ -87,6 +84,7 @@ void main() {
       await tester.pumpWidget(
         MultiBlocProvider(
           providers: [
+            RepositoryProvider<SharedPreferences>.value(value: prefs),
             BlocProvider.value(value: presentationBlock),
             BlocProvider.value(value: serverCubit),
           ],

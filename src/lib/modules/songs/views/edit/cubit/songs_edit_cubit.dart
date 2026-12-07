@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/helpers/file_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
@@ -10,12 +9,13 @@ import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.
 part 'songs_edit_state.dart';
 
 class SongsEditCubit extends Cubit<SongsEditState> {
-  SongsEditCubit({SongsRepository? songsRepository, this._songDeletionService})
-    : _songsRepository = songsRepository ?? sl<SongsRepository>(),
-      super(const SongsEditInitial());
+  SongsEditCubit({
+    required this._songsRepository,
+    required this._songDeletionService,
+  }) : super(const SongsEditInitial());
 
   final SongsRepository _songsRepository;
-  final SongDeletionService? _songDeletionService;
+  final SongDeletionService _songDeletionService;
   Song? _initialSong;
 
   void initForm(String songId) {
@@ -103,9 +103,7 @@ class SongsEditCubit extends Cubit<SongsEditState> {
   }
 
   Future<void> delete() async {
-    await (_songDeletionService ?? sl<SongDeletionService>()).deleteSong(
-      state.uuid,
-    );
+    await _songDeletionService.deleteSong(state.uuid);
   }
 
   bool get isModified =>

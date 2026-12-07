@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:uuid/uuid.dart';
@@ -10,9 +9,8 @@ part 'add_playlist_event.dart';
 part 'add_playlist_state.dart';
 
 class AddPlaylistBloc extends Bloc<AddPlaylistEvent, AddPlaylistState> {
-  AddPlaylistBloc({PlaylistsRepository? playlistsRepository})
-    : _playlistsRepository = playlistsRepository ?? sl<PlaylistsRepository>(),
-      super(AddPlaylistInitial()) {
+  AddPlaylistBloc({required this._playlistsRepository})
+    : super(AddPlaylistInitial()) {
     on<PlaylistAddNameChange>(_onNameChange);
     on<PlaylistSetSelectedSongs>(_onSetSelectedSongs);
     on<AddPlaylistSave>(_onSave);

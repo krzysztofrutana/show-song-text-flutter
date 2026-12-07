@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/views/add_playlist_dialog.dart';
@@ -16,7 +15,7 @@ class SongsUIHelper {
     VoidCallback? onSuccess,
   }) async {
     final localizations = AppLocalizations.of(context)!;
-    final playlistsRepository = sl<PlaylistsRepository>();
+    final playlistsRepository = context.read<PlaylistsRepository>();
     final playlists = playlistsRepository.getAllPlaylists();
 
     if (selectedSongsIds.isEmpty) {
@@ -110,7 +109,7 @@ class SongsUIHelper {
             child: Text(playlist.name),
             onPressed: () async {
               Navigator.of(dialogContext).pop();
-              await sl<PlaylistsRepository>().addSongs(
+              await context.read<PlaylistsRepository>().addSongs(
                 playlist.uuid,
                 selectedSongsIds,
               );

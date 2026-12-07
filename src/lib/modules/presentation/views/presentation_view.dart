@@ -13,7 +13,6 @@ import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
 import 'package:pomocnik_wokalisty/helpers/recording_mixin.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/models/presentation_song_info.dart';
@@ -77,7 +76,7 @@ class _PresentationViewState extends State<PresentationView>
     });
 
     _fontSize =
-        sl<SharedPreferences>().getInt(PrefsKeys.fontSize) ??
+        context.read<SharedPreferences>().getInt(PrefsKeys.fontSize) ??
         PrefsKeys.defaultFontSize;
 
     FullScreenHelper.instance.setFullScreen(true);

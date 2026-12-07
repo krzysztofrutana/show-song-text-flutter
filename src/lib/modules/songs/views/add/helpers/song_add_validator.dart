@@ -1,6 +1,4 @@
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
-import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 
 mixin SongAddValidator {
   String? validateAuthor(String? value, AppLocalizations localizations) {
@@ -11,13 +9,16 @@ mixin SongAddValidator {
     return null;
   }
 
-  String? validateTitle(String? value, AppLocalizations localizations) {
+  String? validateTitle(
+    String? value,
+    AppLocalizations localizations, {
+    required bool Function(String title) isTitleTaken,
+  }) {
     if (value == null || value.isEmpty) {
       return localizations.titleIsRequired;
     }
 
-    final songsRepository = sl<SongsRepository>();
-    if (songsRepository.getAllSongs().any((s) => s.title == value)) {
+    if (isTitleTaken(value)) {
       return localizations.thereIsAlreadySongWithThisTitle;
     }
 

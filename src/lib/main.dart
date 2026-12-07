@@ -1,27 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:nested/nested.dart';
+import 'package:pomocnik_wokalisty/app_dependencies.dart';
 import 'package:pomocnik_wokalisty/helpers/data_collections.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/local_storage.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
 import 'package:pomocnik_wokalisty/injection_container.dart' as di;
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
-import 'package:pomocnik_wokalisty/modules/client_screen_mode/cubit/client_screen_mode_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/home.dart';
 import 'package:pomocnik_wokalisty/modules/initialize_screen.dart';
 import 'package:pomocnik_wokalisty/modules/localization/bloc/localization_cubit.dart';
-import 'package:pomocnik_wokalisty/modules/navigations/drawer/bloc/navigation_drawer_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/common/cubit/song_search_cubit.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/theme/bloc/theme_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/theme/bloc/theme_state.dart';
-import 'package:pomocnik_wokalisty/socket_connection/cubit/client_cubit/client_cubit.dart';
-import 'package:pomocnik_wokalisty/socket_connection/cubit/server_cubit/server_cubit.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,8 +34,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: getBlockProviders,
+    return AppDependencies(
       child: BlocBuilder<LocalizationCubit, LocalizationState>(
         builder: (context, localizationState) {
           return BlocBuilder<ThemeCubit, ThemeState>(
@@ -93,22 +83,6 @@ class MyApp extends StatelessWidget {
       labelMedium: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
       labelSmall: TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
     );
-  }
-
-  List<SingleChildWidget> get getBlockProviders {
-    return [
-      BlocProvider(create: (context) => LocalizationCubit()),
-      BlocProvider(create: (context) => NavigationDrawerBloc()),
-      BlocProvider(create: (context) => SongsListComponentBloc()),
-      BlocProvider(create: (context) => AddPlaylistBloc()),
-      BlocProvider(create: (context) => PlaylistsListComponentBloc()),
-      BlocProvider(create: (context) => ServerCubit()),
-      BlocProvider(create: (context) => ClientCubit()),
-      BlocProvider(create: (context) => PresentationBloc()),
-      BlocProvider(create: (context) => ClientScreenModeCubit()),
-      BlocProvider(create: (context) => SongSearchCubit()),
-      BlocProvider(create: (context) => ThemeCubit()),
-    ];
   }
 }
 

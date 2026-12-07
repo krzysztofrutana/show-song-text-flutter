@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/playlistsList/models/playlist_include_song_model.dart';
@@ -22,8 +22,9 @@ class _SongPlaylistsListComponentState
     extends State<SongPlaylistsListComponent> {
   // Created once - a new stream on every rebuild would resubscribe and
   // flash an empty list.
-  late final Stream<List<PlaylistIncludeSongModel>> _playlists =
-      sl<PlaylistsRepository>().watchBySongId(widget.songId);
+  late final Stream<List<PlaylistIncludeSongModel>> _playlists = context
+      .read<PlaylistsRepository>()
+      .watchBySongId(widget.songId);
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +138,7 @@ class _SongPlaylistsListComponentState
             TextButton(
               child: Text(localizations.yes),
               onPressed: () async {
-                await sl<PlaylistsRepository>().removeSongAt(
+                await context.read<PlaylistsRepository>().removeSongAt(
                   playlistModel.playlist.uuid,
                   playlistModel.position,
                 );

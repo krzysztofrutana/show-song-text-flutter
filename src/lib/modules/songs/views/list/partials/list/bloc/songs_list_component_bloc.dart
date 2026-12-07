@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
 import 'package:pomocnik_wokalisty/helpers/uuid_timestamp_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
@@ -15,15 +14,15 @@ part 'songs_list_component_state.dart';
 class SongsListComponentBloc
     extends Bloc<SongsListComponentEvent, SongsListComponentState> {
   SongsListComponentBloc({
-    SongsRepository? songsRepository,
-    this._songDeletionService,
-  }) : _songsRepository = songsRepository ?? sl<SongsRepository>(),
-       super(
+    required this._songsRepository,
+    required this._songDeletionService,
+    required this._prefs,
+  }) : super(
          SongsListComponentState(
            data: const [],
            chooseSongs: false,
            selectedSongs: const [],
-           sortOption: _getSavedSortOption(),
+           sortOption: _getSavedSortOption(_prefs),
          ),
        ) {
     // Restartable: a repeated load replaces the previous subscription.
@@ -45,14 +44,14 @@ class SongsListComponentBloc
   }
 
   final SongsRepository _songsRepository;
-  final SongDeletionService? _songDeletionService;
+  final SongDeletionService _songDeletionService;
+  final SharedPreferences _prefs;
 
   /// Latest snapshot of all stored songs - search and sort work on it.
   List<Song> _allSongs = const [];
 
-  static SongsSortOption _getSavedSortOption() {
-    final sortOptionIndex =
-        sl<SharedPreferences>().getInt(PrefsKeys.songsSortOption) ?? 0;
+  static SongsSortOption _getSavedSortOption(SharedPreferences prefs) {
+    final sortOptionIndex = prefs.getInt(PrefsKeys.songsSortOption) ?? 0;
     if (sortOptionIndex >= 0 &&
         sortOptionIndex < SongsSortOption.values.length) {
       return SongsSortOption.values[sortOptionIndex];
@@ -149,10 +148,7 @@ class SongsListComponentBloc
     ChangeSortEvent event,
     Emitter<SongsListComponentState> emit,
   ) {
-    sl<SharedPreferences>().setInt(
-      PrefsKeys.songsSortOption,
-      event.sortOption.index,
-    );
+    _prefs.setInt(PrefsKeys.songsSortOption, event.sortOption.index);
     final sortedSongs = _sortSongs(state.data, event.sortOption);
     emit(state.copyWith(sortOption: event.sortOption, data: sortedSongs));
   }
@@ -188,8 +184,7 @@ class SongsListComponentBloc
     RemoveSelectedSongsEvent event,
     Emitter<SongsListComponentState> emit,
   ) async {
-    final deletionService = _songDeletionService ?? sl<SongDeletionService>();
-    await deletionService.deleteSongs(state.selectedSongs);
+    await _songDeletionService.deleteSongs(state.selectedSongs);
     emit(state.copyWith(selectedSongs: [], chooseSongs: false));
   }
 

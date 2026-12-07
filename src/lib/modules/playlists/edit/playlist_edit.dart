@@ -4,7 +4,6 @@ import 'package:pomocnik_wokalisty/ads/ads_mixin.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/cubit/playlist_edit_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/helpers/playlist_edit_validator.dart';
@@ -46,7 +45,9 @@ class _PlaylistEditState extends State<PlaylistEdit>
     final localizations = AppLocalizations.of(context)!;
 
     return BlocProvider(
-      create: (context) => sl<PlaylistEditCubit>()..initForm(widget.playlistId),
+      create: (context) =>
+          PlaylistEditCubit(playlistsRepository: context.read())
+            ..initForm(widget.playlistId),
       child: BlocBuilder<PlaylistEditCubit, PlaylistEditState>(
         builder: (context, state) {
           final cubit = context.read<PlaylistEditCubit>();
@@ -270,8 +271,8 @@ class _PlaylistEditState extends State<PlaylistEdit>
                                     selector: (state) => state.name,
                                     validator: (value) => validateName(
                                       value,
-                                      state.uuid,
                                       localizations,
+                                      isNameTaken: cubit.isNameTaken,
                                     ),
                                     onChanged: cubit.updateName,
                                     textInputAction: TextInputAction.done,
@@ -381,7 +382,9 @@ class _PlaylistEditState extends State<PlaylistEdit>
 
     if (!parentContext.mounted) return;
 
-    final playlist = sl<PlaylistsRepository>().getPlaylist(cubit.state.uuid);
+    final playlist = parentContext.read<PlaylistsRepository>().getPlaylist(
+      cubit.state.uuid,
+    );
     if (playlist == null) {
       UIHelper.showErrorSnackBar(
         parentContext,

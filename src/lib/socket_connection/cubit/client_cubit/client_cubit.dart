@@ -3,17 +3,14 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/socket_connection/services/socket_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 part 'client_state.dart';
 
 class ClientCubit extends Cubit<ClientState> {
-  ClientCubit({Client? client, SharedPreferences? prefs})
-    : _client = client ?? sl<Client>(),
-      _prefs = prefs ?? sl<SharedPreferences>(),
-      super(const ClientConnectionState()) {
+  ClientCubit({required this._client, required this._prefs})
+    : super(const ClientConnectionState()) {
     final lastIp = _prefs.getString(PrefsKeys.lastServerIp);
     if (lastIp != null && lastIp.isNotEmpty) {
       emit(state.copyWith(ip: lastIp));

@@ -3,15 +3,12 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/socket_connection/services/socket_server.dart';
 
 part 'server_state.dart';
 
 class ServerCubit extends Cubit<ServerState> {
-  ServerCubit({Server? server})
-    : _server = server ?? sl<Server>(),
-      super(const ServerState()) {
+  ServerCubit({required this._server}) : super(const ServerState()) {
     refreshIp();
     _subscription = _server.connectionStream.listen((event) {
       _updateState();

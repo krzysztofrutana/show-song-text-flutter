@@ -11,9 +11,14 @@ class SongSelectionDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
     return BlocProvider(
-      create: (context) => SongsListComponentBloc()
-        ..add(LoadSongsEvent())
-        ..add(ChooseSongChangeEvent(value: true)),
+      create: (context) =>
+          SongsListComponentBloc(
+              songsRepository: context.read(),
+              songDeletionService: context.read(),
+              prefs: context.read(),
+            )
+            ..add(LoadSongsEvent())
+            ..add(ChooseSongChangeEvent(value: true)),
       child: BlocBuilder<SongsListComponentBloc, SongsListComponentState>(
         builder: (context, state) {
           return AlertDialog(

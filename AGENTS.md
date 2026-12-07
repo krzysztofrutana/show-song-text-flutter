@@ -24,9 +24,10 @@ flutter build apk        # Build Android APK
 ## Architecture
 - **Entry point:** `src/lib/main.dart`
 - **Init order:** `DataCollections.initCollections()` (Hive) → `LocalStorage.init()` (SharedPrefs) → `di.init()` (GetIt) → `FullScreenHelper.init()` → `WakelockHelper.init()`. The Mobile Ads SDK is initialized later in `InitializeScreen` via `AdMobInitializationHelper`, only after the UMP consent flow (Android only)
-- **DI:** GetIt (`src/lib/injection_container.dart`)
+- **DI:** GetIt container (`src/lib/injection_container.dart`) holds services and repositories only. It is read solely by the composition root `AppDependencies` (`src/lib/app_dependencies.dart`), which exposes them with `RepositoryProvider` and creates the app-wide blocs. Blocs, cubits and services take dependencies as required constructor parameters; widgets use `context.read<T>()`. Do not call `sl` anywhere else
 - **State:** flutter_bloc (Cubits/Blocs)
 - **Storage:** Hive (local DB), SharedPreferences
+- **Reactive data:** repositories expose `watch*` streams (`Box.watchQuery` in `src/lib/helpers/box_watch.dart`); list blocs subscribe with `emit.forEach`, so screens never reload lists by hand after a write
 - **Modules:** `src/lib/modules/` (songs, playlists, presentation, etc.)
 - **Tests:** `src/test/` (unit & widget tests)
 
@@ -54,7 +55,7 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`), l10n files (`src/lib
 ## Testing Notes
 - Tests use `mocktail` for mocking; `bloc_test` for bloc/cubit tests
 - Repository tests mock Hive `Box<Song>` / `Box<Playlist>` directly (box passed as constructor param)
-- Widget/bloc tests register mocks in GetIt (`sl.registerLazySingleton` / `sl.registerFactory`)
+- Bloc/cubit tests pass mocks to constructors. Widget tests provide mocks with `RepositoryProvider` / `BlocProvider` placed above `MaterialApp` (a route pushed during the test sees only providers above the navigator)
 - See `test/helpers/songs_helper.dart` for reusable `Song` test fixtures
 - SharedPreferences keys live in `src/lib/helpers/prefs_keys.dart`
 - IDs are generated with `Uuid().v8()` (keep it - stored data uses this format). Sort by creation with `UuidTimestampHelper.compareByCreation` (decodes the time from v8 IDs to the millisecond), not by plain string comparison

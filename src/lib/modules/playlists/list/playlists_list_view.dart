@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/views/add_playlist_dialog.dart';
@@ -333,7 +332,7 @@ class _PlaylistsListState extends State<PlaylistsList> with InterstitialAds {
           .state
           .selectedPlaylists;
 
-      final playlist = sl<PlaylistsRepository>().getPlaylist(
+      final playlist = parentContext.read<PlaylistsRepository>().getPlaylist(
         selectedPlaylists[0],
       );
 

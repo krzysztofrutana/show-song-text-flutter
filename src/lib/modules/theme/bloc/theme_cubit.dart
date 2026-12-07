@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'theme_state.dart';
 
 class ThemeCubit extends Cubit<ThemeState> {
-  ThemeCubit({SharedPreferences? prefs})
-    : _prefs = prefs ?? sl<SharedPreferences>(),
-      super(ThemeInitial(_getThemeMode(prefs ?? sl<SharedPreferences>())));
+  ThemeCubit({required SharedPreferences prefs})
+    : _prefs = prefs,
+      super(ThemeInitial(_getThemeMode(prefs)));
 
   final SharedPreferences _prefs;
 

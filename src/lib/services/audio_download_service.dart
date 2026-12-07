@@ -4,14 +4,12 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:pomocnik_wokalisty/helpers/audio_url_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/file_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
 class AudioDownloadService {
-  AudioDownloadService({SongsRepository? songsRepository})
-    : _songsRepository = songsRepository ?? sl<SongsRepository>();
+  AudioDownloadService({required this._songsRepository});
 
   final SongsRepository _songsRepository;
 

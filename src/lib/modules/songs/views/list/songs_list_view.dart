@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
 import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
@@ -309,7 +308,7 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
     if (selectedSongs.isEmpty) {
       return SongsUIHelper.showNoSongsSelectedDialog(context);
     }
-    final songsRepository = sl<SongsRepository>();
+    final songsRepository = context.read<SongsRepository>();
     final allSongs = songsRepository.getAllSongs();
 
     final toPresentation = List<Song>.empty(growable: true);
@@ -605,6 +604,6 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
   }
 
   Future<void> _saveSong(Song newSong) {
-    return sl<SongsRepository>().addSong(newSong);
+    return context.read<SongsRepository>().addSong(newSong);
   }
 }

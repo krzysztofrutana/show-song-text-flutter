@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart' as di;
 import 'package:pomocnik_wokalisty/webscraping/models/search_result_model.dart';
 import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
 import 'package:pomocnik_wokalisty/webscraping/sources/tekstowo_service.dart';
@@ -7,9 +6,8 @@ import 'package:pomocnik_wokalisty/webscraping/sources/tekstowo_service.dart';
 part 'song_search_state.dart';
 
 class SongSearchCubit extends Cubit<SongSearchState> {
-  SongSearchCubit({TekstowoService? tekstowoService})
-    : _tekstowoService = tekstowoService ?? di.sl<TekstowoService>(),
-      super(SongSearchStateInitial());
+  SongSearchCubit({required this._tekstowoService})
+    : super(SongSearchStateInitial());
 
   final TekstowoService _tekstowoService;
 

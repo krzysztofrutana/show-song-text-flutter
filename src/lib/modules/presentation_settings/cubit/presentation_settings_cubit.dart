@@ -2,15 +2,13 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 part 'presentation_settings_state.dart';
 
 class PresentationSettingsCubit extends Cubit<PresentationSettingsStateBase> {
-  PresentationSettingsCubit({SharedPreferences? prefs})
-    : _prefs = prefs ?? sl<SharedPreferences>(),
-      super(const PresentationSettingsInitial());
+  PresentationSettingsCubit({required this._prefs})
+    : super(const PresentationSettingsInitial());
 
   final SharedPreferences _prefs;
 

@@ -1,7 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
@@ -12,11 +11,9 @@ part 'presentation_state.dart';
 
 class PresentationBloc extends Bloc<PresentationEvent, PresentationState> {
   PresentationBloc({
-    SongsRepository? songsRepository,
-    PlaylistsRepository? playlistsRepository,
-  }) : _songsRepository = songsRepository ?? sl<SongsRepository>(),
-       _playlistsRepository = playlistsRepository ?? sl<PlaylistsRepository>(),
-       super(PresentationInitial()) {
+    required this._songsRepository,
+    required this._playlistsRepository,
+  }) : super(PresentationInitial()) {
     on<PresentationEvent>((event, emit) {
       if (event is ClearPresentationStore) {
         emit(PresentationInitial());

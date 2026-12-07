@@ -1,15 +1,17 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
+import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class MockSongsRepository extends Mock implements SongsRepository {}
 
 class MockSharedPreferences extends Mock implements SharedPreferences {}
+
+class MockSongDeletionService extends Mock implements SongDeletionService {}
 
 void main() {
   group('SongsListComponentBloc', () {
@@ -26,13 +28,16 @@ void main() {
 
     setUpAll(() {
       mockSharedPreferences = MockSharedPreferences();
-      sl.registerLazySingleton<SharedPreferences>(() => mockSharedPreferences);
       when(() => mockSharedPreferences.getInt(any())).thenReturn(null);
     });
 
     setUp(() {
       mockSongsRepository = MockSongsRepository();
-      bloc = SongsListComponentBloc(songsRepository: mockSongsRepository);
+      bloc = SongsListComponentBloc(
+        songsRepository: mockSongsRepository,
+        songDeletionService: MockSongDeletionService(),
+        prefs: mockSharedPreferences,
+      );
     });
 
     tearDown(() {

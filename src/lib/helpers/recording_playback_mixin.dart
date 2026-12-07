@@ -1,17 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:pomocnik_wokalisty/helpers/file_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/widgets/audio_player_bar.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/recording_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/recordings_repository.dart';
 
 /// Shared playback/deletion logic for lists of recordings.
 mixin RecordingPlaybackMixin<T extends StatefulWidget> on State<T> {
-  final recordingsRepository = sl<RecordingsRepository>();
+  RecordingsRepository get recordingsRepository => context.read();
   AudioPlayer? _playbackPlayer;
   Recording? currentRecording;
   StreamSubscription<PlayerState>? _completionSub;

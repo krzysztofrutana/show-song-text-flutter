@@ -46,7 +46,8 @@ class _SongsAddState extends State<SongsAdd>
     final localizations = AppLocalizations.of(context)!;
 
     return BlocProvider(
-      create: (context) => widget.cubit ?? SongsAddCubit(),
+      create: (context) =>
+          widget.cubit ?? SongsAddCubit(songsRepository: context.read()),
       child: BlocBuilder<SongsAddCubit, SongsAddState>(
         builder: (context, state) {
           final cubit = context.read<SongsAddCubit>();
@@ -246,8 +247,11 @@ class _SongsAddState extends State<SongsAdd>
                                     >(
                                       bloc: cubit,
                                       selector: (state) => state.title,
-                                      validator: (value) =>
-                                          validateTitle(value, localizations),
+                                      validator: (value) => validateTitle(
+                                        value,
+                                        localizations,
+                                        isTitleTaken: cubit.isTitleTaken,
+                                      ),
                                       onChanged: cubit.updateTitle,
                                       textInputAction: TextInputAction.next,
                                       decoration: InputDecoration(
