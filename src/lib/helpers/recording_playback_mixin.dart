@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/duration_format.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/widgets/audio_player_bar.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/recording_model.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
@@ -74,12 +75,8 @@ mixin RecordingPlaybackMixin<T extends StatefulWidget> on State<T> {
   String formatRecordingDate(DateTime date) =>
       DateFormat('yyyy-MM-dd HH:mm').format(date);
 
-  String formatRecordingDuration(int durationMs) {
-    final d = Duration(milliseconds: durationMs);
-    final mm = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final ss = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$mm:$ss';
-  }
+  String formatRecordingDuration(int durationMs) =>
+      formatDuration(Duration(milliseconds: durationMs));
 
   /// Call from `dispose`.
   void disposePlayback() => stopPlayback(rebuild: false);

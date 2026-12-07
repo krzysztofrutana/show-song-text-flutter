@@ -76,6 +76,12 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
         BlocProvider.value(value: _recordingCubit),
       ],
       child: BlocBuilder<SongsEditCubit, SongsEditState>(
+        // Fields and the audio section rebuild themselves - the screen only
+        // when the edited item or the validation mode changes, not on every
+        // typed letter.
+        buildWhen: (previous, current) =>
+            previous.uuid != current.uuid ||
+            previous.autovalidateMode != current.autovalidateMode,
         builder: (context, state) {
           final cubit = context.read<SongsEditCubit>();
           if (state.uuid.isEmpty) {

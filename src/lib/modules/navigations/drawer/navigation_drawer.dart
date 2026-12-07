@@ -252,6 +252,10 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
           builder: (BuildContext context) => ListTile(
             title: Text(data.title),
             leading: data.icon,
+            // Shows which page is open.
+            selected: data.page != null && data.page == state.navigationPage,
+            selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
+            selectedColor: Theme.of(context).colorScheme.onSecondaryContainer,
             onTap: () => _handleItemClick(context, data),
           ),
         ),

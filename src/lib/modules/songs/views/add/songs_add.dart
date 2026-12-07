@@ -46,6 +46,12 @@ class _SongsAddState extends State<SongsAdd> with SongValidator {
       create: (context) =>
           widget.cubit ?? SongsAddCubit(songsRepository: context.read()),
       child: BlocBuilder<SongsAddCubit, SongsAddState>(
+        // Fields and the audio section rebuild themselves - the screen only
+        // when the edited item or the validation mode changes, not on every
+        // typed letter.
+        buildWhen: (previous, current) =>
+            previous.uuid != current.uuid ||
+            previous.autovalidateMode != current.autovalidateMode,
         builder: (context, state) {
           final cubit = context.read<SongsAddCubit>();
           return PopScope(

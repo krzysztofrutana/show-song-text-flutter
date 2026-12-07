@@ -143,6 +143,11 @@ void main() {
     // Switch to the playlists page from the drawer.
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
+    // The open page is highlighted.
+    ListTile drawerTile(String title) =>
+        tester.widget(find.widgetWithText(ListTile, title).last);
+    expect(drawerTile('Songs list').selected, isTrue);
+    expect(drawerTile('Playlists').selected, isFalse);
     await tester.tap(find.text('Playlists').last);
     await tester.pumpAndSettle();
 

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/duration_format.dart';
 
 class AudioPlayerBar extends StatefulWidget {
   const AudioPlayerBar({
@@ -92,7 +93,7 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
             },
           ),
         Text(
-          '${_fmt(_position)} / ${_fmt(_duration)}',
+          '${formatDuration(_position)} / ${formatDuration(_duration)}',
           style: const TextStyle(fontSize: 12),
         ),
         Expanded(
@@ -107,11 +108,5 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
         ),
       ],
     );
-  }
-
-  String _fmt(Duration d) {
-    final mm = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final ss = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return d.inHours > 0 ? '${d.inHours}:$mm:$ss' : '$mm:$ss';
   }
 }

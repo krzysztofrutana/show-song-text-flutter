@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/duration_format.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/recordings/cubit/recording_cubit.dart';
@@ -19,11 +20,6 @@ class RecordingProgressIndicator extends StatelessWidget {
       builder: (context, state) {
         if (!state.isRecording) return const SizedBox.shrink();
 
-        final minutes = state.elapsed.inMinutes.toString().padLeft(2, '0');
-        final seconds = (state.elapsed.inSeconds % 60).toString().padLeft(
-          2,
-          '0',
-        );
         return Padding(
           padding: padding,
           child: Column(
@@ -31,7 +27,7 @@ class RecordingProgressIndicator extends StatelessWidget {
               const LinearProgressIndicator(),
               const SizedBox(height: 4),
               Text(
-                '$minutes:$seconds',
+                formatDuration(state.elapsed),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ],
