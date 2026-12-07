@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
@@ -274,8 +273,6 @@ class _SongsListComponentState extends State<SongsListComponent> {
 
   void _runPresentation(BuildContext context, Song song) {
     context.read<PresentationBloc>().add(SongPresentation(song: song));
-
-    context.read<InterstitialAdService>().maybeShow();
 
     context.push(AppRoutes.presentation);
   }

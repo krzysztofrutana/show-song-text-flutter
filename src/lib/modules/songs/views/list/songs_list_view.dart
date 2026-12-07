@@ -308,8 +308,6 @@ class _SongsListState extends State<SongsList> {
       SongIdsPresentation(songIds: selectedSongs),
     );
 
-    context.read<InterstitialAdService>().maybeShow();
-
     parentContext.push(AppRoutes.presentation);
   }
 

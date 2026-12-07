@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/audio_url_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
@@ -39,6 +40,7 @@ class _PresentationViewState extends State<PresentationView> {
 
   late final PresentationBloc _presentationBloc;
   late final ServerCubit _serverCubit;
+  late final InterstitialAdService _ads;
   StreamSubscription<PresentationState>? _presentationSubscription;
   List<PresentationSongInfo> _pages = const [];
   int _currentIndex = 0;
@@ -64,6 +66,7 @@ class _PresentationViewState extends State<PresentationView> {
     _presentationBloc = context.read<PresentationBloc>();
     _recordingCubit = RecordingCubit(recordingService: context.read());
     _serverCubit = context.read<ServerCubit>();
+    _ads = context.read<InterstitialAdService>();
 
     _pages = _buildPages(_presentationBloc.state.songs);
     // The songs are usually set right before this screen is pushed; the event
@@ -110,6 +113,8 @@ class _PresentationViewState extends State<PresentationView> {
     _pageViewController.dispose();
     _clearClients();
     _presentationBloc.add(ClearPresentationStore());
+    // Never during a presentation - only when it is over.
+    _ads.maybeShow();
     super.dispose();
   }
 

@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/ads/ad_banner.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/not_found_screen.dart';
@@ -438,8 +437,6 @@ class _PlaylistEditState extends State<PlaylistEdit>
     parentContext.read<PresentationBloc>().add(
       SongIdsPresentation(songIds: selectedSongs),
     );
-
-    parentContext.read<InterstitialAdService>().maybeShow();
 
     if (parentContext.mounted) {
       parentContext.push(AppRoutes.presentation);

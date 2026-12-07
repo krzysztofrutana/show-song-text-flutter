@@ -23,6 +23,7 @@ class ClientScreenMode extends StatefulWidget {
 class _ClientScreenModeState extends State<ClientScreenMode> {
   late final ClientCubit _clientCubit;
   late final ClientScreenModeCubit _screenModeCubit;
+  late final InterstitialAdService _ads;
   StreamSubscription<dynamic>? _dataSubscription;
   String _title = "";
   int _fontSize = PrefsKeys.defaultFontSize;
@@ -37,6 +38,7 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
 
     _clientCubit = context.read<ClientCubit>();
     _screenModeCubit = context.read<ClientScreenModeCubit>();
+    _ads = context.read<InterstitialAdService>();
     _fontSize =
         context.read<SharedPreferences>().getInt(PrefsKeys.fontSize) ??
         PrefsKeys.defaultFontSize;
@@ -64,6 +66,8 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
     _screenModeCubit.clear();
     FullScreenHelper.instance.setFullScreen(false);
     WakelockHelper.instance.disable();
+    // The screen may be watched by an audience - an ad only after leaving it.
+    _ads.maybeShow();
     super.dispose();
   }
 
@@ -150,7 +154,6 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
   }
 
   void _connect(String ip) {
-    context.read<InterstitialAdService>().maybeShow();
     _clientCubit.setIp(ip);
     _clientCubit.startConnection();
   }

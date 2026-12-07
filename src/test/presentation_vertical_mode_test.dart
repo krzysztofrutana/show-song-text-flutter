@@ -6,6 +6,7 @@ import 'package:flutter_fullscreen/flutter_fullscreen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/local_storage.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
@@ -32,9 +33,15 @@ class FullScreenHelperMock extends Mock implements FullScreenHelper {}
 
 class WakelockHelperMock extends Mock implements WakelockHelper {}
 
+class InterstitialAdServiceMock extends Mock implements InterstitialAdService {}
+
+late InterstitialAdServiceMock ads;
+
 class FullScreenListenerFake extends Fake implements FullScreenListener {}
 
 void main() {
+  setUp(() => ads = InterstitialAdServiceMock());
+
   setUpAll(() async {
     registerFallbackValue(FullScreenListenerFake());
     LocalStorage.instance = SharedPreferencesMock();
@@ -91,6 +98,7 @@ void main() {
             RepositoryProvider<RecordingService>.value(
               value: RecordingServiceMock(),
             ),
+            RepositoryProvider<InterstitialAdService>.value(value: ads),
             BlocProvider.value(value: presentationBlock),
             BlocProvider.value(value: serverCubit),
           ],
@@ -132,6 +140,7 @@ void main() {
             RepositoryProvider<RecordingService>.value(
               value: RecordingServiceMock(),
             ),
+            RepositoryProvider<InterstitialAdService>.value(value: ads),
             BlocProvider.value(value: presentationBlock),
             BlocProvider.value(value: serverCubit),
           ],
@@ -201,6 +210,7 @@ void main() {
             RepositoryProvider<RecordingService>.value(
               value: RecordingServiceMock(),
             ),
+            RepositoryProvider<InterstitialAdService>.value(value: ads),
             BlocProvider.value(value: presentationBlock),
             BlocProvider.value(value: serverCubit),
           ],

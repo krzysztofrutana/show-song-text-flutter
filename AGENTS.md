@@ -78,6 +78,7 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`), l10n files (`src/lib
 ## Platform Notes
 - Android: Mobile Ads initialized in `InitializeScreen` after the consent flow
 - Ads in screens: the `AdBanner` widget (`src/lib/ads/ad_banner.dart`) and `InterstitialAdService` (DI singleton - one preloaded ad and one counter for the whole app; call `maybeShow()` at an ad opportunity, it shows every 3rd time)
+- Interstitial opportunities are only where an ad does not get in the way: leaving a presentation or the client screen, a finished recording in song edit, a downloaded audio file and a found lyrics text. Never when a presentation or the client screen starts or while it runs (an audience may see the screen), and not for recording in the presentation
 - `AdHelper` returns Google's test ad units in debug/profile builds and production units only in release (`kReleaseMode`) - never hardcode production IDs elsewhere
 - `async_preferences` is used only to read the UMP key `IABTCF_gdprApplies` from native SharedPreferences (the `shared_preferences` plugin prefixes keys with `flutter.` and cannot see it)
 - VS Code debug configs in `.vscode/launch.json`

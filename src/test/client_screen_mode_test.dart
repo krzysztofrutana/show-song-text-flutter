@@ -25,6 +25,8 @@ class MockClientScreenModeCubit extends MockCubit<ClientScreenModeState>
 
 class WakelockHelperMock extends Mock implements WakelockHelper {}
 
+class InterstitialAdServiceMock extends Mock implements InterstitialAdService {}
+
 void main() {
   group('ClientScreenMode', () {
     late MockClientCubit mockClientCubit;
@@ -297,6 +299,50 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(position().pixels, 0);
+    });
+
+    testWidgets('shows an ad only after leaving, never on connecting', (
+      tester,
+    ) async {
+      final ads = InterstitialAdServiceMock();
+      when(() => mockClientCubit.state).thenReturn(
+        const ClientState(
+          isConnected: false,
+          ip: '',
+          connectionStarted: false,
+          connectionError: false,
+        ),
+      );
+      when(() => mockClientCubit.startConnection()).thenAnswer((_) async {});
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MultiBlocProvider(
+            providers: [
+              RepositoryProvider<SharedPreferences>.value(
+                value: LocalStorage.instance,
+              ),
+              RepositoryProvider<InterstitialAdService>.value(value: ads),
+              BlocProvider<ClientCubit>.value(value: mockClientCubit),
+              BlocProvider<ClientScreenModeCubit>.value(
+                value: mockClientScreenModeCubit,
+              ),
+            ],
+            child: const ClientScreenMode(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextFormField), '192.168.1.20');
+      await tester.tap(find.text('Yes'));
+      await tester.pumpAndSettle();
+      verifyNever(() => ads.maybeShow());
+
+      await tester.pumpWidget(const SizedBox());
+      verify(() => ads.maybeShow()).called(1);
     });
   });
 

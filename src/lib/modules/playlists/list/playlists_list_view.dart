@@ -2,7 +2,6 @@ import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
@@ -361,8 +360,6 @@ class _PlaylistsListState extends State<PlaylistsList> {
       parentContext.read<PresentationBloc>().add(
         PlaylistPresentation(playlist: playlist),
       );
-
-      context.read<InterstitialAdService>().maybeShow();
 
       parentContext.push(AppRoutes.presentation);
     }
