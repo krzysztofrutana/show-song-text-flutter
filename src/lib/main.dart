@@ -58,22 +58,27 @@ class MyApp extends StatelessWidget {
                   return AppLocalizations.of(ctx)!.singersAssistant;
                 },
                 themeMode: themeState.themeMode,
-                theme: ThemeData(
-                  useMaterial3: true,
-                  brightness: Brightness.light,
-                  textTheme: _getTextTheme(),
-                ),
-                darkTheme: ThemeData(
-                  useMaterial3: true,
-                  brightness: Brightness.dark,
-                  textTheme: _getTextTheme(),
-                ),
+                theme: _buildTheme(Brightness.light),
+                darkTheme: _buildTheme(Brightness.dark),
                 home: const InitializeScreen(targetWidget: MyHomePage()),
               );
             },
           );
         },
       ),
+    );
+  }
+
+  /// Brand red from the app logo - the whole palette is derived from it.
+  static const _seedColor = Color(0xFFF22727);
+
+  ThemeData _buildTheme(Brightness brightness) {
+    return ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: _seedColor,
+        brightness: brightness,
+      ),
+      textTheme: _getTextTheme(),
     );
   }
 
