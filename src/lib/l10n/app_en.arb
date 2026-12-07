@@ -143,6 +143,8 @@
     "selectSong": "Select a song",
     "serverDown": "Server down",
     "serverSettings": "Server settings",
+    "serverStartFailed": "The server could not be started. Check the network connection and try again.",
+    "serverWaitingForNetwork": "No Wi-Fi or hotspot. The server will start by itself once the network is back.",
     "settingsHaveBeenSaved": "The settings have been saved",
     "showText": "Show text",
     "singersAssistant": "Singer assistant",

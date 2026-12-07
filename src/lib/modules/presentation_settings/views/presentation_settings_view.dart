@@ -152,7 +152,21 @@ class _PresentationSettingsState extends State<PresentationSettings>
                     ),
                   )
                 : Text(localizations.serverDown),
-            state.serverStarted
+            if (state.error case final error?) ...[
+              const SizedBox(height: 8.0),
+              Text(
+                switch (error) {
+                  ServerError.noNetwork =>
+                    localizations.serverWaitingForNetwork,
+                  ServerError.bindFailed => localizations.serverStartFailed,
+                },
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+            // While waiting for the network the server is still wanted -
+            // offer to stop waiting.
+            state.serverStarted || state.error == ServerError.noNetwork
                 ? TextButton.icon(
                     onPressed: () => context.read<ServerCubit>().stop(),
                     icon: Icon(

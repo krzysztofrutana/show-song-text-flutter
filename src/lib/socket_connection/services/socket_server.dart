@@ -5,64 +5,101 @@ import 'package:encoder/encoder.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:pomocnik_wokalisty/socket_connection/services/socket_constants.dart';
 
+/// Why the server is not running although it was started.
+enum ServerError {
+  /// The device has no Wi-Fi or hotspot address. The server starts by itself
+  /// as soon as the network is back.
+  noNetwork,
+
+  /// The address or port could not be bound.
+  bindFailed,
+}
+
 class Server {
-  Server({Duration? heartbeatInterval})
-    : _heartbeatInterval =
-          heartbeatInterval ?? SocketConstants.heartbeatInterval;
+  Server({
+    Duration? heartbeatInterval,
+    Future<String?> Function()? localIpResolver,
+  }) : _heartbeatInterval =
+           heartbeatInterval ?? SocketConstants.heartbeatInterval,
+       _resolveLocalIp = localIpResolver ?? _defaultLocalIp;
 
   ServerSocket? _server;
   Timer? _heartbeatTimer;
   final Duration _heartbeatInterval;
-  final info = NetworkInfo();
+  final Future<String?> Function() _resolveLocalIp;
   String? ip;
   String? _lastSentMessage;
   final List<Socket> _activeClients = [];
   List<Socket> get activeClients => List.unmodifiable(_activeClients);
   bool serverStarted = false;
 
+  /// Set by [start] and cleared by [stop] - the user wants the server to run.
+  /// While set, a lost network only pauses the server.
+  bool _wantRunning = false;
+  bool get wantRunning => _wantRunning;
+
+  /// Why the wanted server is not running, `null` when it runs or is stopped.
+  ServerError? error;
+
   final _connectionController = StreamController<String>.broadcast();
   Stream<String> get connectionStream => _connectionController.stream;
 
   String? _boundIp;
 
-  /// Refreshes the Wi-Fi IP. When the server is running and the address has
-  /// changed (e.g. another network), the server is re-bound to the new one -
-  /// otherwise the QR code would show an address nobody listens on.
+  /// Refreshes the local IP. While the server is wanted, it follows the
+  /// network: it moves to a new address, pauses when the network is lost and
+  /// starts again when it is back - so the QR code always shows an address
+  /// somebody listens on.
   Future<void> init() async {
-    final newIp = await info.getWifiIP();
-    if (serverStarted && newIp != _boundIp) {
-      // Keep the current text, so reconnecting clients get it right away.
-      final lastMessage = _lastSentMessage;
-      await stop();
+    final newIp = await _resolveLocalIp();
+    if (!_wantRunning) {
       ip = newIp;
-      if (newIp != null) {
-        await start();
-        _lastSentMessage = lastMessage;
-      }
       return;
     }
+    if (serverStarted && newIp == _boundIp) return;
+
+    // Keep the current text, so reconnecting clients get it right away.
+    final lastMessage = _lastSentMessage;
+    await _close();
     ip = newIp;
+    await _bind();
+    _lastSentMessage = lastMessage;
   }
 
   Future<void> start() async {
-    ip ??= await info.getWifiIP();
+    _wantRunning = true;
+    if (serverStarted) return;
+    ip ??= await _resolveLocalIp();
+    await _bind();
+  }
 
-    if (ip == null) return;
+  Future<void> _bind() async {
+    final address = ip;
+    if (address == null) {
+      error = ServerError.noNetwork;
+      _notify('error:noNetwork');
+      return;
+    }
 
     try {
-      _server = await ServerSocket.bind(ip, SocketConstants.defaultPort);
+      final server = await ServerSocket.bind(
+        address,
+        SocketConstants.defaultPort,
+      );
+      _server = server;
+      server.listen(handleConnection);
 
-      _server?.listen((client) {
-        handleConnection(client);
-      });
-
-      _boundIp = ip;
+      _boundIp = address;
       serverStarted = true;
+      error = null;
       _startHeartbeat();
+      _notify('started');
     } catch (e) {
       serverStarted = false;
-      _connectionController.add(
-        'error:Could not start server on $ip:${SocketConstants.defaultPort} - $e',
+      error = ServerError.bindFailed;
+      _notify(
+        'error:Could not start server on $address:'
+        '${SocketConstants.defaultPort} - $e',
       );
     }
   }
@@ -81,29 +118,22 @@ class Server {
     // Write errors are reported via `done`; ignore them here, the socket is
     // removed in onDone/onError below.
     client.done.catchError((_) => client);
-    _connectionController.add('connected:${client.remoteAddress.address}');
+    _notify('connected:${client.remoteAddress.address}');
 
     if (_lastSentMessage != null) {
       _write(client, _lastSentMessage!);
     }
 
-    client.listen(
-      (event) {},
-      onDone: () {
-        _activeClients.remove(client);
-        if (!_connectionController.isClosed) {
-          final address = _clientAddress(client);
-          _connectionController.add('disconnected:$address');
-        }
-      },
-      onError: (error) {
-        _activeClients.remove(client);
-        if (!_connectionController.isClosed) {
-          final address = _clientAddress(client);
-          _connectionController.add('disconnected:$address');
-        }
-      },
-    );
+    void onClosed() {
+      _activeClients.remove(client);
+      _notify('disconnected:${_clientAddress(client)}');
+    }
+
+    client.listen((event) {}, onDone: onClosed, onError: (_) => onClosed());
+  }
+
+  void _notify(String event) {
+    if (!_connectionController.isClosed) _connectionController.add(event);
   }
 
   String _clientAddress(Socket client) {
@@ -132,12 +162,20 @@ class Server {
     }
   }
 
+  /// Stops the server - it stays down until [start] is called again.
   Future<void> stop() async {
+    _wantRunning = false;
+    error = null;
+    await _close();
+  }
+
+  Future<void> _close() async {
     _heartbeatTimer?.cancel();
     _heartbeatTimer = null;
     _lastSentMessage = null;
     await _server?.close();
     _server = null;
+    _boundIp = null;
 
     await Future.wait(
       _activeClients.map((client) => client.close().catchError((_) => client)),
@@ -150,5 +188,64 @@ class Server {
   Future<void> dispose() async {
     await stop();
     await _connectionController.close();
+  }
+
+  /// The Wi-Fi address, or - when the device shares its own hotspot and has
+  /// no Wi-Fi address - the address of its hotspot / LAN interface.
+  static Future<String?> _defaultLocalIp() async {
+    try {
+      final wifiIp = await NetworkInfo().getWifiIP();
+      if (wifiIp != null && wifiIp.isNotEmpty) return wifiIp;
+    } catch (_) {
+      // Fall back to the interfaces below.
+    }
+
+    try {
+      final interfaces = await NetworkInterface.list(
+        type: InternetAddressType.IPv4,
+      );
+      return pickLanAddress({
+        for (final interface in interfaces)
+          interface.name: [for (final a in interface.addresses) a.address],
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static final _lanInterface = RegExp(r'^(wlan|swlan|ap|softap|eth)');
+  static final _mobileInterface = RegExp(
+    r'^(rmnet|v4-rmnet|ccmni|pdp|radio|clat|tun|dummy|lo)',
+  );
+
+  /// Picks the LAN address from the device's interfaces (name -> IPv4
+  /// addresses): Wi-Fi / hotspot / Ethernet interfaces first, then any other
+  /// private address that is not on a mobile data interface - carriers use
+  /// private ranges too.
+  static String? pickLanAddress(Map<String, List<String>> interfaces) {
+    String? firstPrivate(bool Function(String name) accept) {
+      for (final MapEntry(key: name, value: addresses) in interfaces.entries) {
+        if (!accept(name)) continue;
+        for (final address in addresses) {
+          if (isPrivateLanAddress(address)) return address;
+        }
+      }
+      return null;
+    }
+
+    return firstPrivate(_lanInterface.hasMatch) ??
+        firstPrivate((name) => !_mobileInterface.hasMatch(name));
+  }
+
+  /// Whether [ip] is a private IPv4 address (10/8, 172.16/12, 192.168/16) -
+  /// the ranges used by Wi-Fi networks and hotspots, never by mobile data.
+  static bool isPrivateLanAddress(String ip) {
+    final parts = ip.split('.').map(int.tryParse).toList();
+    if (parts.length != 4 || parts.any((p) => p == null)) return false;
+    final a = parts[0]!;
+    final b = parts[1]!;
+    return a == 10 ||
+        (a == 172 && b >= 16 && b <= 31) ||
+        (a == 192 && b == 168);
   }
 }

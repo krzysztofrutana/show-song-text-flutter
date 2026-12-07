@@ -5,6 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/socket_connection/services/network_monitor.dart';
 import 'package:pomocnik_wokalisty/socket_connection/services/socket_server.dart';
 
+export 'package:pomocnik_wokalisty/socket_connection/services/socket_server.dart'
+    show ServerError;
+
 part 'server_state.dart';
 
 class ServerCubit extends Cubit<ServerState> {
@@ -25,6 +28,8 @@ class ServerCubit extends Cubit<ServerState> {
 
   Future<void> start() async {
     if (_server.serverStarted) return;
+    // Pick up a network that appeared since the last refresh.
+    await refreshIp();
     await _server.start();
     _updateState();
   }
@@ -54,6 +59,7 @@ class ServerCubit extends Cubit<ServerState> {
         serverStarted: _server.serverStarted,
         activeClientsCount: _server.activeClients.length,
         ip: _server.ip,
+        error: _server.error,
       ),
     );
   }

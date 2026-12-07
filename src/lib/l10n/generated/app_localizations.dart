@@ -932,6 +932,18 @@ abstract class AppLocalizations {
   /// **'Ustawienia serwera'**
   String get serverSettings;
 
+  /// No description provided for @serverStartFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się uruchomić serwera. Sprawdź połączenie z siecią i spróbuj ponownie.'**
+  String get serverStartFailed;
+
+  /// No description provided for @serverWaitingForNetwork.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak sieci Wi-Fi ani hotspotu. Serwer uruchomi się sam po połączeniu z siecią.'**
+  String get serverWaitingForNetwork;
+
   /// No description provided for @settingsHaveBeenSaved.
   ///
   /// In pl, this message translates to:

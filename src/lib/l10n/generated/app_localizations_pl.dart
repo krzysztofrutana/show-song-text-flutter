@@ -478,6 +478,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get serverSettings => 'Ustawienia serwera';
 
   @override
+  String get serverStartFailed =>
+      'Nie udało się uruchomić serwera. Sprawdź połączenie z siecią i spróbuj ponownie.';
+
+  @override
+  String get serverWaitingForNetwork =>
+      'Brak sieci Wi-Fi ani hotspotu. Serwer uruchomi się sam po połączeniu z siecią.';
+
+  @override
   String get settingsHaveBeenSaved => 'Ustawienia zostały zapisane';
 
   @override

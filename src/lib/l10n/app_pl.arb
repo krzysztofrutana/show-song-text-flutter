@@ -143,6 +143,8 @@
     "selectSong": "Wybierz utwór",
     "serverDown": "Serwer wyłączony",
     "serverSettings": "Ustawienia serwera",
+    "serverStartFailed": "Nie udało się uruchomić serwera. Sprawdź połączenie z siecią i spróbuj ponownie.",
+    "serverWaitingForNetwork": "Brak sieci Wi-Fi ani hotspotu. Serwer uruchomi się sam po połączeniu z siecią.",
     "settingsHaveBeenSaved": "Ustawienia zostały zapisane",
     "showText": "Wyświetl tekst",
     "singersAssistant": "Pomocnik wokalisty",

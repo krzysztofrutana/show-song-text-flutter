@@ -473,6 +473,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverSettings => 'Server settings';
 
   @override
+  String get serverStartFailed =>
+      'The server could not be started. Check the network connection and try again.';
+
+  @override
+  String get serverWaitingForNetwork =>
+      'No Wi-Fi or hotspot. The server will start by itself once the network is back.';
+
+  @override
   String get settingsHaveBeenSaved => 'The settings have been saved';
 
   @override
