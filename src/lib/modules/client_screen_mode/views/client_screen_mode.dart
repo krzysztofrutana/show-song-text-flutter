@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:convert';
 
-import 'package:encoder/encoder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -124,17 +122,13 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
   }
 
   void _onDataReceived(String data) {
-    try {
-      final decodedString = Encoder.decodeString(data);
-      final Map<String, dynamic> jsonMap = jsonDecode(decodedString);
-      final model = SendToClientModel.fromJson(jsonMap);
-      _screenModeCubit.setText(model.text);
+    final model = SendToClientModel.tryDecode(data);
+    // Malformed, or a message type added by a newer app version.
+    if (model == null) return;
 
-      if (mounted) {
-        setState(() => _title = model.title);
-      }
-    } catch (e) {
-      debugPrint('Error decoding data: $e');
+    _screenModeCubit.setText(model.text);
+    if (mounted) {
+      setState(() => _title = model.title);
     }
   }
 

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -266,12 +265,9 @@ class _PresentationViewState extends State<PresentationView> {
     final page = _currentPageInfo;
     if (page == null || !_serverCubit.state.serverStarted) return;
 
-    final modelToSend = SendToClientModel(
-      text: page.pageText,
-      title: page.title,
-    ).toJson();
-
-    _serverCubit.send(jsonEncode(modelToSend));
+    _serverCubit.send(
+      SendToClientModel(text: page.pageText, title: page.title).toMessage(),
+    );
   }
 
   void _onSongChanged() {
