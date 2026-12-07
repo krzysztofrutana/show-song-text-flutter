@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/modules/client_screen_mode/cubit/client_screen_mode_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/localization/bloc/localization_cubit.dart';
@@ -42,6 +43,7 @@ class AppDependencies extends StatelessWidget {
         RepositoryProvider<SongDeletionService>.value(value: sl()),
         RepositoryProvider<AudioDownloadService>.value(value: sl()),
         RepositoryProvider<RecordingService>.value(value: sl()),
+        RepositoryProvider<InterstitialAdService>.value(value: sl()),
         RepositoryProvider<TekstowoService>.value(value: sl()),
       ],
       child: MultiBlocProvider(

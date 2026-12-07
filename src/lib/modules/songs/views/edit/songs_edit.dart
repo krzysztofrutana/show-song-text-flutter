@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/ads/ads_mixin.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
+import 'package:pomocnik_wokalisty/ads/ad_banner.dart';
+import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
@@ -33,8 +33,7 @@ class SongsEdit extends StatefulWidget {
   State<SongsEdit> createState() => _SongsEditState();
 }
 
-class _SongsEditState extends State<SongsEdit>
-    with SongEditValidator, Ads, InterstitialAds {
+class _SongsEditState extends State<SongsEdit> with SongEditValidator {
   final _formKey = GlobalKey<FormState>();
   bool _isDownloading = false;
   late final RecordingCubit _recordingCubit;
@@ -43,14 +42,10 @@ class _SongsEditState extends State<SongsEdit>
   void initState() {
     super.initState();
     _recordingCubit = RecordingCubit(recordingService: context.read());
-    initAds();
-    initializeInterstitialMobileAdsSDK();
   }
 
   @override
   void dispose() {
-    disposeAds();
-    disposeInterstitialAds();
     // Discards a recording that was not stopped.
     _recordingCubit.close();
     super.dispose();
@@ -365,7 +360,7 @@ class _SongsEditState extends State<SongsEdit>
                         ),
                       ),
                     ),
-                    getBannerWidget(),
+                    const AdBanner(),
                   ],
                 ),
               ),
@@ -590,7 +585,7 @@ class _SongsEditState extends State<SongsEdit>
       );
 
       if (searchResult != null) {
-        showInterstitialAds();
+        if (mounted) context.read<InterstitialAdService>().maybeShow();
         songEditCubit.updateText(searchResult.text);
 
         if (searchResult.author != null &&

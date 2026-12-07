@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
+import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/views/add_playlist_dialog.dart';
@@ -18,18 +18,16 @@ class PlaylistsList extends StatefulWidget {
   State<PlaylistsList> createState() => _PlaylistsListState();
 }
 
-class _PlaylistsListState extends State<PlaylistsList> with InterstitialAds {
+class _PlaylistsListState extends State<PlaylistsList> {
   bool _isAtEnd = false;
 
   @override
   void initState() {
     super.initState();
-    initializeInterstitialMobileAdsSDK();
   }
 
   @override
   void dispose() {
-    disposeInterstitialAds();
     super.dispose();
   }
 
@@ -371,7 +369,7 @@ class _PlaylistsListState extends State<PlaylistsList> with InterstitialAds {
         PlaylistPresentation(playlist: playlist),
       );
 
-      showInterstitialAds();
+      context.read<InterstitialAdService>().maybeShow();
 
       Navigator.of(parentContext).push(
         MaterialPageRoute(builder: (parentContext) => const PresentationView()),

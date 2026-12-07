@@ -1,7 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
+import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
@@ -25,19 +25,17 @@ class SongsList extends StatefulWidget {
   State<SongsList> createState() => _SongsListState();
 }
 
-class _SongsListState extends State<SongsList> with InterstitialAds {
+class _SongsListState extends State<SongsList> {
   final _quickSearchFormKey = GlobalKey<FormState>();
   bool _isAtEnd = false;
 
   @override
   void initState() {
     super.initState();
-    initializeInterstitialMobileAdsSDK();
   }
 
   @override
   void dispose() {
-    disposeInterstitialAds();
     super.dispose();
   }
 
@@ -324,7 +322,7 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
       SongsPresentation(songs: toPresentation),
     );
 
-    showInterstitialAds();
+    context.read<InterstitialAdService>().maybeShow();
 
     Navigator.of(parentContext).push(
       MaterialPageRoute(builder: (parentContext) => const PresentationView()),
@@ -451,7 +449,7 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
       );
 
       if (searchResult != null) {
-        showInterstitialAds();
+        if (mounted) context.read<InterstitialAdService>().maybeShow();
 
         if (searchResult.author != null &&
             searchResult.author!.isNotEmpty &&

@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/local_storage.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/recordings_repository.dart';
@@ -38,5 +39,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => RecordingService(recordingsRepository: sl()));
   sl.registerLazySingleton(() => TekstowoService());
   sl.registerLazySingleton(() => Server());
+  // One preloaded interstitial and one show counter for the whole app.
+  sl.registerLazySingleton(() => InterstitialAdService());
   sl.registerLazySingleton(() => Client());
 }

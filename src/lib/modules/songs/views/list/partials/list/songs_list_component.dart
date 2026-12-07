@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
+import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
@@ -24,8 +24,7 @@ class SongsListComponent extends StatefulWidget {
   State<SongsListComponent> createState() => _SongsListComponentState();
 }
 
-class _SongsListComponentState extends State<SongsListComponent>
-    with InterstitialAds {
+class _SongsListComponentState extends State<SongsListComponent> {
   final ScrollController _scrollController = ScrollController();
   bool _isAtEnd = false;
 
@@ -37,7 +36,6 @@ class _SongsListComponentState extends State<SongsListComponent>
     _listBloc = context.read<SongsListComponentBloc>();
     context.read<SongsListComponentBloc>().add(LoadSongsEvent());
     _scrollController.addListener(_onScroll);
-    initializeInterstitialMobileAdsSDK();
   }
 
   @override
@@ -45,7 +43,6 @@ class _SongsListComponentState extends State<SongsListComponent>
     _listBloc.add(ClearSelectedSongs());
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
-    disposeInterstitialAds();
     super.dispose();
   }
 
@@ -280,7 +277,7 @@ class _SongsListComponentState extends State<SongsListComponent>
   void _runPresentation(BuildContext context, Song song) {
     context.read<PresentationBloc>().add(SongPresentation(song: song));
 
-    showInterstitialAds();
+    context.read<InterstitialAdService>().maybeShow();
 
     Navigator.of(
       context,

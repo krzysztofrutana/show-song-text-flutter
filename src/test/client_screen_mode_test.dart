@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/local_storage.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
@@ -77,6 +78,9 @@ void main() {
               RepositoryProvider<SharedPreferences>.value(
                 value: LocalStorage.instance,
               ),
+              RepositoryProvider<InterstitialAdService>(
+                create: (_) => InterstitialAdService(),
+              ),
               BlocProvider<ClientCubit>.value(value: mockClientCubit),
               BlocProvider<ClientScreenModeCubit>.value(
                 value: mockClientScreenModeCubit,
@@ -111,6 +115,9 @@ void main() {
               RepositoryProvider<SharedPreferences>.value(
                 value: LocalStorage.instance,
               ),
+              RepositoryProvider<InterstitialAdService>(
+                create: (_) => InterstitialAdService(),
+              ),
               BlocProvider<ClientCubit>.value(value: mockClientCubit),
               BlocProvider<ClientScreenModeCubit>.value(
                 value: mockClientScreenModeCubit,
@@ -134,6 +141,9 @@ void main() {
             providers: [
               RepositoryProvider<SharedPreferences>.value(
                 value: LocalStorage.instance,
+              ),
+              RepositoryProvider<InterstitialAdService>(
+                create: (_) => InterstitialAdService(),
               ),
               BlocProvider<ClientCubit>.value(value: mockClientCubit),
               BlocProvider<ClientScreenModeCubit>.value(

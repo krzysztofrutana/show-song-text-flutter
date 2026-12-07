@@ -5,7 +5,7 @@ import 'package:encoder/encoder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
+import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
@@ -22,8 +22,7 @@ class ClientScreenMode extends StatefulWidget {
   State<ClientScreenMode> createState() => _ClientScreenModeState();
 }
 
-class _ClientScreenModeState extends State<ClientScreenMode>
-    with InterstitialAds {
+class _ClientScreenModeState extends State<ClientScreenMode> {
   late final ClientCubit _clientCubit;
   late final ClientScreenModeCubit _screenModeCubit;
   StreamSubscription<dynamic>? _dataSubscription;
@@ -54,8 +53,6 @@ class _ClientScreenModeState extends State<ClientScreenMode>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _checkInitialData();
     });
-
-    initializeInterstitialMobileAdsSDK();
   }
 
   @override
@@ -65,7 +62,6 @@ class _ClientScreenModeState extends State<ClientScreenMode>
     _screenModeCubit.clear();
     FullScreenHelper.instance.setFullScreen(false);
     WakelockHelper.instance.disable();
-    disposeInterstitialAds();
     super.dispose();
   }
 
@@ -154,7 +150,7 @@ class _ClientScreenModeState extends State<ClientScreenMode>
   }
 
   void _connect(String ip) {
-    showInterstitialAds();
+    context.read<InterstitialAdService>().maybeShow();
     _clientCubit.setIp(ip);
     _clientCubit.startConnection();
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/ads/ads_mixin.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
+import 'package:pomocnik_wokalisty/ads/ad_banner.dart';
+import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
@@ -23,20 +23,16 @@ class PlaylistEdit extends StatefulWidget {
 }
 
 class _PlaylistEditState extends State<PlaylistEdit>
-    with PlaylistEditValidator, Ads, InterstitialAds {
+    with PlaylistEditValidator {
   final _formKey = GlobalKey<FormState>();
 
   @override
   void initState() {
     super.initState();
-    initAds();
-    initializeInterstitialMobileAdsSDK();
   }
 
   @override
   void dispose() {
-    disposeAds();
-    disposeInterstitialAds();
     super.dispose();
   }
 
@@ -303,7 +299,7 @@ class _PlaylistEditState extends State<PlaylistEdit>
                       ),
                     ),
                   ),
-                  getBannerWidget(),
+                  const AdBanner(),
                 ],
               ),
             ),
@@ -397,7 +393,7 @@ class _PlaylistEditState extends State<PlaylistEdit>
       PlaylistPresentation(playlist: playlist),
     );
 
-    showInterstitialAds();
+    parentContext.read<InterstitialAdService>().maybeShow();
 
     if (parentContext.mounted) {
       Navigator.of(parentContext).push(
