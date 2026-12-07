@@ -11,6 +11,7 @@ import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
+import 'package:pomocnik_wokalisty/services/recording_service.dart';
 import 'package:pomocnik_wokalisty/socket_connection/cubit/server_cubit/server_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -23,6 +24,8 @@ class MockPresentationBloc
 class MockServerCubit extends MockCubit<ServerState> implements ServerCubit {}
 
 class SharedPreferencesMock extends Mock implements SharedPreferences {}
+
+class RecordingServiceMock extends Mock implements RecordingService {}
 
 class FullScreenHelperMock extends Mock implements FullScreenHelper {}
 
@@ -85,6 +88,9 @@ void main() {
         MultiBlocProvider(
           providers: [
             RepositoryProvider<SharedPreferences>.value(value: prefs),
+            RepositoryProvider<RecordingService>.value(
+              value: RecordingServiceMock(),
+            ),
             BlocProvider.value(value: presentationBlock),
             BlocProvider.value(value: serverCubit),
           ],

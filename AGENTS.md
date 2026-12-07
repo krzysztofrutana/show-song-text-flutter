@@ -28,6 +28,7 @@ flutter build apk        # Build Android APK
 - **State:** flutter_bloc (Cubits/Blocs)
 - **Storage:** Hive (local DB), SharedPreferences
 - **Reactive data:** repositories expose `watch*` streams (`Box.watchQuery` in `src/lib/helpers/box_watch.dart`); list blocs subscribe with `emit.forEach`, so screens never reload lists by hand after a write
+- **Recording:** `RecordingService` (`src/lib/services/`, a DI singleton - one recording at a time in the whole app) owns the recorder and saves takes; screens drive it through a `RecordingCubit` (`src/lib/modules/recordings/`), which discards an unfinished take when the screen closes
 - **Modules:** `src/lib/modules/` (songs, playlists, presentation, etc.)
 - **Tests:** `src/test/` (unit & widget tests)
 

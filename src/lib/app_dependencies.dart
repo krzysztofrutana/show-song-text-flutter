@@ -15,6 +15,7 @@ import 'package:pomocnik_wokalisty/modules/songs/views/common/cubit/song_search_
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/theme/bloc/theme_cubit.dart';
 import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
+import 'package:pomocnik_wokalisty/services/recording_service.dart';
 import 'package:pomocnik_wokalisty/socket_connection/cubit/client_cubit/client_cubit.dart';
 import 'package:pomocnik_wokalisty/socket_connection/cubit/server_cubit/server_cubit.dart';
 import 'package:pomocnik_wokalisty/webscraping/sources/tekstowo_service.dart';
@@ -40,6 +41,7 @@ class AppDependencies extends StatelessWidget {
         RepositoryProvider<RecordingsRepository>.value(value: sl()),
         RepositoryProvider<SongDeletionService>.value(value: sl()),
         RepositoryProvider<AudioDownloadService>.value(value: sl()),
+        RepositoryProvider<RecordingService>.value(value: sl()),
         RepositoryProvider<TekstowoService>.value(value: sl()),
       ],
       child: MultiBlocProvider(

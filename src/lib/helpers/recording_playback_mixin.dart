@@ -4,14 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:pomocnik_wokalisty/helpers/file_helper.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/widgets/audio_player_bar.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/recording_model.dart';
-import 'package:pomocnik_wokalisty/modules/songs/repositories/recordings_repository.dart';
+import 'package:pomocnik_wokalisty/services/recording_service.dart';
 
-/// Shared playback/deletion logic for lists of recordings.
+/// Playback and deletion of recordings for widgets that list them.
 mixin RecordingPlaybackMixin<T extends StatefulWidget> on State<T> {
-  RecordingsRepository get recordingsRepository => context.read();
   AudioPlayer? _playbackPlayer;
   Recording? currentRecording;
   StreamSubscription<PlayerState>? _completionSub;
@@ -57,9 +55,8 @@ mixin RecordingPlaybackMixin<T extends StatefulWidget> on State<T> {
     if (currentRecording?.uuid == recording.uuid) {
       stopPlayback(rebuild: false);
     }
-    await FileHelper.tryDelete(recording.filePath);
-    await recordingsRepository.deleteRecording(recording.uuid);
-    if (mounted) setState(() {});
+    // The lists follow the repository, so they refresh by themselves.
+    await context.read<RecordingService>().delete(recording);
   }
 
   Widget buildPlaybackBar() {

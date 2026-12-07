@@ -10,7 +10,6 @@ import 'package:just_audio/just_audio.dart';
 import 'package:pomocnik_wokalisty/helpers/audio_url_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
-import 'package:pomocnik_wokalisty/helpers/recording_mixin.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
@@ -19,6 +18,8 @@ import 'package:pomocnik_wokalisty/modules/presentation/models/presentation_song
 import 'package:pomocnik_wokalisty/modules/presentation/models/send_to_client_model.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/views/dialogs/recordings_dialog.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/widgets/audio_player_bar.dart';
+import 'package:pomocnik_wokalisty/modules/recordings/cubit/recording_cubit.dart';
+import 'package:pomocnik_wokalisty/modules/recordings/widgets/recording_widgets.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/socket_connection/cubit/server_cubit/server_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,8 +32,7 @@ class PresentationView extends StatefulWidget {
   State<PresentationView> createState() => _PresentationViewState();
 }
 
-class _PresentationViewState extends State<PresentationView>
-    with RecordingMixin {
+class _PresentationViewState extends State<PresentationView> {
   static const _pageAnimationDuration = Duration(milliseconds: 300);
 
   final Throttler _throttler = Throttler();
@@ -49,6 +49,7 @@ class _PresentationViewState extends State<PresentationView>
   String? _lastSongId;
   bool _isPlayerLoading = false;
   bool _showRecordingPanel = false;
+  late final RecordingCubit _recordingCubit;
 
   /// Incremented on every song change so that a slow audio load for a
   /// previous song cannot overwrite the player of the current one.
@@ -62,6 +63,7 @@ class _PresentationViewState extends State<PresentationView>
     super.initState();
 
     _presentationBloc = context.read<PresentationBloc>();
+    _recordingCubit = RecordingCubit(recordingService: context.read());
     _serverCubit = context.read<ServerCubit>();
 
     _pages = _buildPages(_presentationBloc.state.songs);
@@ -102,7 +104,8 @@ class _PresentationViewState extends State<PresentationView>
     _throttler.cancel();
     _audioGeneration++;
     _disposeAudioPlayer();
-    cancelRecording();
+    // Discards a recording that was not stopped.
+    _recordingCubit.close();
     FullScreenHelper.instance.setFullScreen(false);
     WakelockHelper.instance.disable();
     _pageViewController.dispose();
@@ -141,77 +144,82 @@ class _PresentationViewState extends State<PresentationView>
   Widget build(BuildContext context) {
     final currentPage = _currentPageInfo;
 
-    return Focus(
-      autofocus: true,
-      onKeyEvent: _onKeyEvent,
-      child: SafeArea(
-        child: Scaffold(
-          appBar: AppBar(
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            title: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    currentPage?.title ?? "",
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 1,
-                  ),
+    return BlocProvider.value(
+      value: _recordingCubit,
+      child: RecordingErrorListener(
+        child: Focus(
+          autofocus: true,
+          onKeyEvent: _onKeyEvent,
+          child: SafeArea(
+            child: Scaffold(
+              appBar: AppBar(
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => Navigator.of(context).pop(),
                 ),
-                if (_pages.length > 1 && currentPage != null) ...[
-                  const SizedBox(width: 8),
-                  Text(
-                    '${currentPage.songNumber}/${currentPage.totalSongsCount}',
-                    style: const TextStyle(fontSize: 18),
+                title: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        currentPage?.title ?? "",
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
+                    ),
+                    if (_pages.length > 1 && currentPage != null) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        '${currentPage.songNumber}/${currentPage.totalSongsCount}',
+                        style: const TextStyle(fontSize: 18),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              body: Column(
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+                      child: _pages.isEmpty
+                          ? Center(
+                              child: Text(
+                                AppLocalizations.of(context)!.noTextToDisplay,
+                              ),
+                            )
+                          : PageView.builder(
+                              controller: _pageViewController,
+                              itemCount: _pages.length,
+                              onPageChanged: (index) {
+                                setState(() => _currentIndex = index);
+                                _onCurrentPageChanged();
+                              },
+                              itemBuilder: (context, index) =>
+                                  _buildPage(_pages[index]),
+                            ),
+                    ),
+                  ),
+                  _buildAudioSection(),
+                ],
+              ),
+              bottomNavigationBar: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.first_page),
+                    onPressed: currentPage?.previousSongExist ?? false
+                        ? _handlePreviousSong
+                        : null,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.last_page),
+                    onPressed: currentPage?.nextSongExist ?? false
+                        ? _handleNextSong
+                        : null,
                   ),
                 ],
-              ],
+              ),
             ),
-          ),
-          body: Column(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
-                  child: _pages.isEmpty
-                      ? Center(
-                          child: Text(
-                            AppLocalizations.of(context)!.noTextToDisplay,
-                          ),
-                        )
-                      : PageView.builder(
-                          controller: _pageViewController,
-                          itemCount: _pages.length,
-                          onPageChanged: (index) {
-                            setState(() => _currentIndex = index);
-                            _onCurrentPageChanged();
-                          },
-                          itemBuilder: (context, index) =>
-                              _buildPage(_pages[index]),
-                        ),
-                ),
-              ),
-              _buildAudioSection(),
-            ],
-          ),
-          bottomNavigationBar: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.first_page),
-                onPressed: currentPage?.previousSongExist ?? false
-                    ? _handlePreviousSong
-                    : null,
-              ),
-              IconButton(
-                icon: const Icon(Icons.last_page),
-                onPressed: currentPage?.nextSongExist ?? false
-                    ? _handleNextSong
-                    : null,
-              ),
-            ],
           ),
         ),
       ),
@@ -412,17 +420,20 @@ class _PresentationViewState extends State<PresentationView>
           tooltip: loc.recordings,
         ),
         if (_showRecordingPanel) ...[
-          IconButton(
-            icon: Icon(
-              isRecording
-                  ? Icons.stop_circle_outlined
-                  : Icons.fiber_manual_record,
-              color: Colors.red,
+          BlocBuilder<RecordingCubit, RecordingState>(
+            bloc: _recordingCubit,
+            buildWhen: (previous, current) =>
+                previous.isRecording != current.isRecording,
+            builder: (context, state) => IconButton(
+              icon: Icon(
+                state.isRecording
+                    ? Icons.stop_circle_outlined
+                    : Icons.fiber_manual_record,
+                color: Colors.red,
+              ),
+              onPressed: () => _recordingCubit.toggle(song.uuid),
+              tooltip: state.isRecording ? loc.stopRecording : loc.record,
             ),
-            onPressed: isRecording
-                ? () => stopRecording(song.uuid)
-                : () => startRecording(song.uuid),
-            tooltip: isRecording ? loc.stopRecording : loc.record,
           ),
           IconButton(
             icon: const Icon(Icons.list),

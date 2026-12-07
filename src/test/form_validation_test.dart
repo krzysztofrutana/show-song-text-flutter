@@ -11,7 +11,6 @@ import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/pla
     as playlists_bloc;
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
-
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/recordings_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
@@ -22,6 +21,7 @@ import 'package:pomocnik_wokalisty/modules/songs/views/edit/cubit/songs_edit_cub
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/songs_edit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart'
     as songs_bloc;
+import 'package:pomocnik_wokalisty/services/recording_service.dart';
 
 class MockAddPlaylistBloc extends MockBloc<AddPlaylistEvent, AddPlaylistState>
     implements AddPlaylistBloc {}
@@ -56,6 +56,8 @@ class MockRecordingsRepository extends Mock implements RecordingsRepository {}
 
 class MockSongDeletionService extends Mock implements SongDeletionService {}
 
+class MockRecordingService extends Mock implements RecordingService {}
+
 class SongFake extends Fake implements Song {}
 
 class PlaylistFake extends Fake implements Playlist {}
@@ -77,6 +79,7 @@ void main() {
     RepositoryProvider<SongDeletionService>.value(
       value: MockSongDeletionService(),
     ),
+    RepositoryProvider<RecordingService>.value(value: MockRecordingService()),
   ];
 
   setUpAll(() {
@@ -88,7 +91,9 @@ void main() {
     when(
       () => mockPlaylistsRepository.watchBySongId(any()),
     ).thenAnswer((_) => Stream.value(const []));
-    when(() => mockRecordingsRepository.getBySongUuid(any())).thenReturn([]);
+    when(
+      () => mockRecordingsRepository.watchBySongUuid(any()),
+    ).thenAnswer((_) => Stream.value(const []));
     when(() => mockSongsRepository.getAllSongs()).thenReturn([]);
   });
 
