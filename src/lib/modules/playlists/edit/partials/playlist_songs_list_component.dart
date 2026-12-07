@@ -117,7 +117,7 @@ class _PlaylistSongsListComponentState
                                   context,
                                 );
                               },
-                              color: Colors.red,
+                              color: Theme.of(context).colorScheme.error,
                               icon: const Icon(
                                 Icons.highlight_remove_outlined,
                                 size: 20,

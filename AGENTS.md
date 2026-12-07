@@ -62,6 +62,10 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`), l10n files (`src/lib
 - SharedPreferences keys live in `src/lib/helpers/prefs_keys.dart`
 - IDs are generated with `Uuid().v8()` (keep it - stored data uses this format). Sort by creation with `UuidTimestampHelper.compareByCreation` (decodes the time from v8 IDs to the millisecond), not by plain string comparison
 
+## UI
+- Theme lives in `src/lib/modules/theme/app_theme.dart` (`AppTheme.light()/dark()`, seeded from the logo red). Do not hardcode `Colors.*`: use `colorScheme` roles (e.g. `error` for delete/stop) or `AppColors.of(context)` (`brand`, `accent`, `success`). The QR code keeps a white background on purpose
+- Wrap list/form screen bodies in `ReadableWidth` so they do not stretch on tablets; presentation screens use the full width
+
 ## Presentation
 - Only vertical scrolling exists (one page per song). The horizontal "fit to screen" mode was removed on purpose - do not reintroduce it
 - Font size from settings is applied once; the system text scale is applied by `Text` itself (same on presenter and client)

@@ -304,9 +304,9 @@ class _ServerIpDialogState extends State<_ServerIpDialog> {
                 Text(
                   widget.errorMessage!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: Colors.red,
+                    color: Theme.of(context).colorScheme.error,
                   ),
                 ),
               ],

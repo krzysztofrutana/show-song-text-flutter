@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/ads/ad_banner.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
+import 'package:pomocnik_wokalisty/helpers/readable_width.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/cubit/playlist_edit_cubit.dart';
@@ -85,100 +86,200 @@ class _PlaylistEditState extends State<PlaylistEdit>
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              body: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Flexible(
-                    child: SingleChildScrollView(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-                        child: Column(
-                          children: [
-                            IntrinsicHeight(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Expanded(
-                                    child: ElevatedButton(
-                                      onPressed: () => _showSongSelectionDialog(
-                                        context,
-                                        cubit,
-                                      ),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Theme.of(
-                                          context,
-                                        ).scaffoldBackgroundColor,
-                                        foregroundColor: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
-                                        elevation: 0,
-                                        shape: const RoundedRectangleBorder(),
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 12,
-                                        ),
-                                      ),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(Icons.queue_music),
-                                          const SizedBox(height: 4),
-                                          FittedBox(
-                                            child: Text(
-                                              localizations.addSong,
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.labelMedium,
+              body: ReadableWidth(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                          child: Column(
+                            children: [
+                              IntrinsicHeight(
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Expanded(
+                                      child: ElevatedButton(
+                                        onPressed: () =>
+                                            _showSongSelectionDialog(
+                                              context,
+                                              cubit,
                                             ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: ElevatedButton(
-                                      onPressed: () =>
-                                          _runPresentationForSelected(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Theme.of(
                                             context,
-                                            cubit,
+                                          ).scaffoldBackgroundColor,
+                                          foregroundColor: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurface,
+                                          elevation: 0,
+                                          shape: const RoundedRectangleBorder(),
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 12,
                                           ),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Theme.of(
-                                          context,
-                                        ).scaffoldBackgroundColor,
-                                        foregroundColor: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
-                                        elevation: 0,
-                                        shape: const RoundedRectangleBorder(),
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 12,
+                                        ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(Icons.queue_music),
+                                            const SizedBox(height: 4),
+                                            FittedBox(
+                                              child: Text(
+                                                localizations.addSong,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.labelMedium,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const ImageIcon(
-                                            AssetImage(
-                                              'assets/images/icons/presentation.png',
+                                    ),
+                                    Expanded(
+                                      child: ElevatedButton(
+                                        onPressed: () =>
+                                            _runPresentationForSelected(
+                                              context,
+                                              cubit,
                                             ),
-                                            size: 18,
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Theme.of(
+                                            context,
+                                          ).scaffoldBackgroundColor,
+                                          foregroundColor: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurface,
+                                          elevation: 0,
+                                          shape: const RoundedRectangleBorder(),
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 12,
                                           ),
-                                          const SizedBox(height: 4),
-                                          FittedBox(
-                                            child: Text(
-                                              localizations.presentationScreen,
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.labelMedium,
+                                        ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const ImageIcon(
+                                              AssetImage(
+                                                'assets/images/icons/presentation.png',
+                                              ),
+                                              size: 18,
                                             ),
-                                          ),
-                                        ],
+                                            const SizedBox(height: 4),
+                                            FittedBox(
+                                              child: Text(
+                                                localizations
+                                                    .presentationScreen,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.labelMedium,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  Expanded(
-                                    child: ElevatedButton(
-                                      onPressed: () {
+                                    Expanded(
+                                      child: ElevatedButton(
+                                        onPressed: () {
+                                          if (_formKey.currentState!
+                                              .validate()) {
+                                            _savePlaylist(context, cubit);
+                                          } else {
+                                            cubit.updateAutovalidateMode(
+                                              AutovalidateMode.always,
+                                            );
+                                          }
+                                        },
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Theme.of(
+                                            context,
+                                          ).scaffoldBackgroundColor,
+                                          foregroundColor: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurface,
+                                          elevation: 0,
+                                          shape: const RoundedRectangleBorder(),
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 12,
+                                          ),
+                                        ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(Icons.save),
+                                            const SizedBox(height: 4),
+                                            FittedBox(
+                                              child: Text(
+                                                localizations.save,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.labelMedium,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: ElevatedButton(
+                                        onPressed: () =>
+                                            _confirmDelete(context, cubit),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Theme.of(
+                                            context,
+                                          ).scaffoldBackgroundColor,
+                                          foregroundColor: Theme.of(
+                                            context,
+                                          ).colorScheme.error,
+                                          elevation: 0,
+                                          shape: const RoundedRectangleBorder(),
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 12,
+                                          ),
+                                        ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(Icons.delete),
+                                            const SizedBox(height: 4),
+                                            FittedBox(
+                                              child: Text(
+                                                localizations.delete,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.labelMedium,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 16.0),
+                              Form(
+                                key: _formKey,
+                                autovalidateMode: state.autovalidateMode,
+                                child: Column(
+                                  children: [
+                                    BlocTextFormField<
+                                      PlaylistEditCubit,
+                                      PlaylistEditState
+                                    >(
+                                      bloc: cubit,
+                                      selector: (state) => state.name,
+                                      validator: (value) => validateName(
+                                        value,
+                                        localizations,
+                                        isNameTaken: cubit.isNameTaken,
+                                      ),
+                                      onChanged: cubit.updateName,
+                                      textInputAction: TextInputAction.done,
+                                      onFieldSubmitted: (_) {
                                         if (_formKey.currentState!.validate()) {
                                           _savePlaylist(context, cubit);
                                         } else {
@@ -187,119 +288,27 @@ class _PlaylistEditState extends State<PlaylistEdit>
                                           );
                                         }
                                       },
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Theme.of(
-                                          context,
-                                        ).scaffoldBackgroundColor,
-                                        foregroundColor: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
-                                        elevation: 0,
-                                        shape: const RoundedRectangleBorder(),
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 12,
-                                        ),
-                                      ),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(Icons.save),
-                                          const SizedBox(height: 4),
-                                          FittedBox(
-                                            child: Text(
-                                              localizations.save,
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.labelMedium,
-                                            ),
-                                          ),
-                                        ],
+                                      decoration: InputDecoration(
+                                        labelText: localizations.name,
+                                        border: const OutlineInputBorder(),
                                       ),
                                     ),
-                                  ),
-                                  Expanded(
-                                    child: ElevatedButton(
-                                      onPressed: () =>
-                                          _confirmDelete(context, cubit),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Theme.of(
-                                          context,
-                                        ).scaffoldBackgroundColor,
-                                        foregroundColor: Colors.red,
-                                        elevation: 0,
-                                        shape: const RoundedRectangleBorder(),
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 12,
-                                        ),
-                                      ),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(Icons.delete),
-                                          const SizedBox(height: 4),
-                                          FittedBox(
-                                            child: Text(
-                                              localizations.delete,
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.labelMedium,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                                    const SizedBox(height: 8.0),
+                                  ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 16.0),
-                            Form(
-                              key: _formKey,
-                              autovalidateMode: state.autovalidateMode,
-                              child: Column(
-                                children: [
-                                  BlocTextFormField<
-                                    PlaylistEditCubit,
-                                    PlaylistEditState
-                                  >(
-                                    bloc: cubit,
-                                    selector: (state) => state.name,
-                                    validator: (value) => validateName(
-                                      value,
-                                      localizations,
-                                      isNameTaken: cubit.isNameTaken,
-                                    ),
-                                    onChanged: cubit.updateName,
-                                    textInputAction: TextInputAction.done,
-                                    onFieldSubmitted: (_) {
-                                      if (_formKey.currentState!.validate()) {
-                                        _savePlaylist(context, cubit);
-                                      } else {
-                                        cubit.updateAutovalidateMode(
-                                          AutovalidateMode.always,
-                                        );
-                                      }
-                                    },
-                                    decoration: InputDecoration(
-                                      labelText: localizations.name,
-                                      border: const OutlineInputBorder(),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8.0),
-                                ],
+                              const SizedBox(height: 8.0),
+                              PlaylistSongsListComponent(
+                                playlistEditCubit: cubit,
                               ),
-                            ),
-                            const SizedBox(height: 8.0),
-                            PlaylistSongsListComponent(
-                              playlistEditCubit: cubit,
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const AdBanner(),
-                ],
+                    const AdBanner(),
+                  ],
+                ),
               ),
             ),
           );

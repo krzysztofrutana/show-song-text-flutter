@@ -12,6 +12,7 @@ import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/home.dart';
 import 'package:pomocnik_wokalisty/modules/initialize_screen.dart';
 import 'package:pomocnik_wokalisty/modules/localization/bloc/localization_cubit.dart';
+import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
 import 'package:pomocnik_wokalisty/modules/theme/bloc/theme_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/theme/bloc/theme_state.dart';
 
@@ -50,40 +51,14 @@ class MyApp extends StatelessWidget {
                   return AppLocalizations.of(ctx)!.singersAssistant;
                 },
                 themeMode: themeState.themeMode,
-                theme: _buildTheme(Brightness.light),
-                darkTheme: _buildTheme(Brightness.dark),
+                theme: AppTheme.light(),
+                darkTheme: AppTheme.dark(),
                 home: const InitializeScreen(targetWidget: MyHomePage()),
               );
             },
           );
         },
       ),
-    );
-  }
-
-  /// Brand red from the app logo - the whole palette is derived from it.
-  static const _seedColor = Color(0xFFF22727);
-
-  ThemeData _buildTheme(Brightness brightness) {
-    return ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: _seedColor,
-        brightness: brightness,
-      ),
-      textTheme: _getTextTheme(),
-    );
-  }
-
-  TextTheme _getTextTheme() {
-    return const TextTheme(
-      headlineSmall: TextStyle(fontSize: 24, fontWeight: FontWeight.w400),
-      titleLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
-      titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-      bodyLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w400),
-      bodyMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
-      labelLarge: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-      labelMedium: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-      labelSmall: TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
     );
   }
 }

@@ -75,7 +75,6 @@ class SongSelectionDialog extends StatelessWidget {
                                   : song.title;
 
                               return CheckboxListTile(
-                                activeColor: Colors.red,
                                 value: state.selectedSongs.contains(song.uuid),
                                 onChanged: (newValue) {
                                   if (newValue == true) {

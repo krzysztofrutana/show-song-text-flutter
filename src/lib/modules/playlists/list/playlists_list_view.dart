@@ -42,8 +42,6 @@ class _PlaylistsListState extends State<PlaylistsList> {
         visible: !_isAtEnd,
         child: FloatingActionButton(
           heroTag: "add",
-          backgroundColor: Colors.red,
-          foregroundColor: Colors.white,
           child: const Icon(Icons.add, size: 30),
           onPressed: () => _showCreatePlaylistModal(context),
         ),
@@ -103,7 +101,9 @@ class _PlaylistsListState extends State<PlaylistsList> {
                             backgroundColor: Theme.of(
                               context,
                             ).scaffoldBackgroundColor,
-                            foregroundColor: Colors.red,
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.error,
                             elevation: 0,
                             shape: const RoundedRectangleBorder(),
                             padding: const EdgeInsets.symmetric(vertical: 15),

@@ -8,6 +8,7 @@ import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
+import 'package:pomocnik_wokalisty/helpers/readable_width.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/recordings/cubit/recording_cubit.dart';
@@ -20,6 +21,7 @@ import 'package:pomocnik_wokalisty/modules/songs/views/edit/cubit/songs_edit_cub
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/helpers/song_edit_validator.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/playlistsList/song_playlists_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/recordingsList/song_recordings_list_component.dart';
+import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
 import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
 
 class SongsEdit extends StatefulWidget {
@@ -113,254 +115,268 @@ class _SongsEditState extends State<SongsEdit> with SongEditValidator {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
-                body: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: SingleChildScrollView(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-                          child: Column(
-                            children: [
-                              const RecordingProgressIndicator(
-                                padding: EdgeInsets.only(bottom: 8),
-                              ),
-                              IntrinsicHeight(
-                                child: Row(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Expanded(
-                                      child: ElevatedButton(
-                                        onPressed: () =>
-                                            _onSearchClick(context, cubit),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Theme.of(
-                                            context,
-                                          ).scaffoldBackgroundColor,
-                                          foregroundColor: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurface,
-                                          elevation: 0,
-                                          shape: const RoundedRectangleBorder(),
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 12,
-                                          ),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            const Icon(Icons.search),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              localizations.search,
-                                              textAlign: TextAlign.center,
-                                              overflow: TextOverflow.visible,
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.labelMedium,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: ElevatedButton(
-                                        onPressed: () =>
-                                            _showAddToPlaylistModal(
+                body: ReadableWidth(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                            child: Column(
+                              children: [
+                                const RecordingProgressIndicator(
+                                  padding: EdgeInsets.only(bottom: 8),
+                                ),
+                                IntrinsicHeight(
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Expanded(
+                                        child: ElevatedButton(
+                                          onPressed: () =>
+                                              _onSearchClick(context, cubit),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Theme.of(
                                               context,
-                                              cubit,
-                                              state.uuid,
+                                            ).scaffoldBackgroundColor,
+                                            foregroundColor: Theme.of(
+                                              context,
+                                            ).colorScheme.onSurface,
+                                            elevation: 0,
+                                            shape:
+                                                const RoundedRectangleBorder(),
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 12,
                                             ),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Theme.of(
-                                            context,
-                                          ).scaffoldBackgroundColor,
-                                          foregroundColor: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurface,
-                                          elevation: 0,
-                                          shape: const RoundedRectangleBorder(),
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 12,
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              const Icon(Icons.search),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                localizations.search,
+                                                textAlign: TextAlign.center,
+                                                overflow: TextOverflow.visible,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.labelMedium,
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                        child: Column(
-                                          children: [
-                                            const Icon(Icons.playlist_add),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              localizations
-                                                  .addToPlaylistSentence,
-                                              textAlign: TextAlign.center,
-                                              overflow: TextOverflow.visible,
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.labelMedium,
-                                            ),
-                                          ],
-                                        ),
                                       ),
-                                    ),
-                                    Expanded(
-                                      child: _RecordButton(songId: state.uuid),
-                                    ),
-                                    Expanded(
-                                      child: ElevatedButton(
-                                        onPressed: () {
-                                          if (_formKey.currentState!
-                                              .validate()) {
-                                            _saveSong(context, cubit);
-                                          } else {
-                                            cubit.updateAutovalidateMode(
-                                              AutovalidateMode.always,
-                                            );
-                                          }
-                                        },
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Theme.of(
-                                            context,
-                                          ).scaffoldBackgroundColor,
-                                          foregroundColor: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurface,
-                                          elevation: 0,
-                                          shape: const RoundedRectangleBorder(),
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 12,
+                                      Expanded(
+                                        child: ElevatedButton(
+                                          onPressed: () =>
+                                              _showAddToPlaylistModal(
+                                                context,
+                                                cubit,
+                                                state.uuid,
+                                              ),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Theme.of(
+                                              context,
+                                            ).scaffoldBackgroundColor,
+                                            foregroundColor: Theme.of(
+                                              context,
+                                            ).colorScheme.onSurface,
+                                            elevation: 0,
+                                            shape:
+                                                const RoundedRectangleBorder(),
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 12,
+                                            ),
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              const Icon(Icons.playlist_add),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                localizations
+                                                    .addToPlaylistSentence,
+                                                textAlign: TextAlign.center,
+                                                overflow: TextOverflow.visible,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.labelMedium,
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                        child: Column(
-                                          children: [
-                                            const Icon(Icons.save),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              localizations.save,
-                                              textAlign: TextAlign.center,
-                                              overflow: TextOverflow.visible,
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.labelMedium,
-                                            ),
-                                          ],
+                                      ),
+                                      Expanded(
+                                        child: _RecordButton(
+                                          songId: state.uuid,
                                         ),
                                       ),
-                                    ),
-                                    Expanded(
-                                      child: ElevatedButton(
-                                        onPressed: () =>
-                                            _confirmDelete(context, cubit),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Theme.of(
-                                            context,
-                                          ).scaffoldBackgroundColor,
-                                          foregroundColor: Colors.red,
-                                          elevation: 0,
-                                          shape: const RoundedRectangleBorder(),
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 12,
+                                      Expanded(
+                                        child: ElevatedButton(
+                                          onPressed: () {
+                                            if (_formKey.currentState!
+                                                .validate()) {
+                                              _saveSong(context, cubit);
+                                            } else {
+                                              cubit.updateAutovalidateMode(
+                                                AutovalidateMode.always,
+                                              );
+                                            }
+                                          },
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Theme.of(
+                                              context,
+                                            ).scaffoldBackgroundColor,
+                                            foregroundColor: Theme.of(
+                                              context,
+                                            ).colorScheme.onSurface,
+                                            elevation: 0,
+                                            shape:
+                                                const RoundedRectangleBorder(),
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 12,
+                                            ),
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              const Icon(Icons.save),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                localizations.save,
+                                                textAlign: TextAlign.center,
+                                                overflow: TextOverflow.visible,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.labelMedium,
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                        child: Column(
-                                          children: [
-                                            const Icon(Icons.delete),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              localizations.delete,
-                                              textAlign: TextAlign.center,
-                                              overflow: TextOverflow.visible,
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.labelMedium,
+                                      ),
+                                      Expanded(
+                                        child: ElevatedButton(
+                                          onPressed: () =>
+                                              _confirmDelete(context, cubit),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Theme.of(
+                                              context,
+                                            ).scaffoldBackgroundColor,
+                                            foregroundColor: Theme.of(
+                                              context,
+                                            ).colorScheme.error,
+                                            elevation: 0,
+                                            shape:
+                                                const RoundedRectangleBorder(),
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 12,
                                             ),
-                                          ],
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              const Icon(Icons.delete),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                localizations.delete,
+                                                textAlign: TextAlign.center,
+                                                overflow: TextOverflow.visible,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.labelMedium,
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 16.0),
-                              Form(
-                                key: _formKey,
-                                autovalidateMode: state.autovalidateMode,
-                                child: Column(
-                                  children: [
-                                    BlocTextFormField<
-                                      SongsEditCubit,
-                                      SongsEditState
-                                    >(
-                                      bloc: cubit,
-                                      selector: (state) => state.author,
-                                      validator: (value) =>
-                                          validateAuthor(value, localizations),
-                                      onChanged: cubit.updateAuthor,
-                                      textInputAction: TextInputAction.next,
-                                      decoration: InputDecoration(
-                                        labelText: localizations.author,
-                                        border: const OutlineInputBorder(),
+                                const SizedBox(height: 16.0),
+                                Form(
+                                  key: _formKey,
+                                  autovalidateMode: state.autovalidateMode,
+                                  child: Column(
+                                    children: [
+                                      BlocTextFormField<
+                                        SongsEditCubit,
+                                        SongsEditState
+                                      >(
+                                        bloc: cubit,
+                                        selector: (state) => state.author,
+                                        validator: (value) => validateAuthor(
+                                          value,
+                                          localizations,
+                                        ),
+                                        onChanged: cubit.updateAuthor,
+                                        textInputAction: TextInputAction.next,
+                                        decoration: InputDecoration(
+                                          labelText: localizations.author,
+                                          border: const OutlineInputBorder(),
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 8.0),
-                                    BlocTextFormField<
-                                      SongsEditCubit,
-                                      SongsEditState
-                                    >(
-                                      bloc: cubit,
-                                      selector: (state) => state.title,
-                                      validator: (value) =>
-                                          validateTitle(value, localizations),
-                                      onChanged: cubit.updateTitle,
-                                      textInputAction: TextInputAction.next,
-                                      decoration: InputDecoration(
-                                        labelText: localizations.title,
-                                        border: const OutlineInputBorder(),
+                                      const SizedBox(height: 8.0),
+                                      BlocTextFormField<
+                                        SongsEditCubit,
+                                        SongsEditState
+                                      >(
+                                        bloc: cubit,
+                                        selector: (state) => state.title,
+                                        validator: (value) =>
+                                            validateTitle(value, localizations),
+                                        onChanged: cubit.updateTitle,
+                                        textInputAction: TextInputAction.next,
+                                        decoration: InputDecoration(
+                                          labelText: localizations.title,
+                                          border: const OutlineInputBorder(),
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 8.0),
-                                    BlocTextFormField<
-                                      SongsEditCubit,
-                                      SongsEditState
-                                    >(
-                                      bloc: cubit,
-                                      selector: (state) => state.text,
-                                      validator: (value) =>
-                                          validateText(value, localizations),
-                                      onChanged: cubit.updateText,
-                                      minLines: 12,
-                                      maxLines: null,
-                                      textInputAction: TextInputAction.newline,
-                                      decoration: InputDecoration(
-                                        labelText: localizations.text,
-                                        alignLabelWithHint: true,
-                                        border: const OutlineInputBorder(),
+                                      const SizedBox(height: 8.0),
+                                      BlocTextFormField<
+                                        SongsEditCubit,
+                                        SongsEditState
+                                      >(
+                                        bloc: cubit,
+                                        selector: (state) => state.text,
+                                        validator: (value) =>
+                                            validateText(value, localizations),
+                                        onChanged: cubit.updateText,
+                                        minLines: 12,
+                                        maxLines: null,
+                                        textInputAction:
+                                            TextInputAction.newline,
+                                        decoration: InputDecoration(
+                                          labelText: localizations.text,
+                                          alignLabelWithHint: true,
+                                          border: const OutlineInputBorder(),
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 16.0),
-                              _buildAudioSection(cubit, localizations),
-                              const SizedBox(height: 8.0),
-                              SongPlaylistsListComponent(
-                                songId: widget.songId,
-                                onAddToPlaylist: () => _showAddToPlaylistModal(
-                                  context,
-                                  cubit,
-                                  state.uuid,
+                                const SizedBox(height: 16.0),
+                                _buildAudioSection(cubit, localizations),
+                                const SizedBox(height: 8.0),
+                                SongPlaylistsListComponent(
+                                  songId: widget.songId,
+                                  onAddToPlaylist: () =>
+                                      _showAddToPlaylistModal(
+                                        context,
+                                        cubit,
+                                        state.uuid,
+                                      ),
                                 ),
-                              ),
-                              const SizedBox(height: 8.0),
-                              SongRecordingsListComponent(
-                                songId: widget.songId,
-                              ),
-                              const SizedBox(height: 8.0),
-                            ],
+                                const SizedBox(height: 8.0),
+                                SongRecordingsListComponent(
+                                  songId: widget.songId,
+                                ),
+                                const SizedBox(height: 8.0),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const AdBanner(),
-                  ],
+                      const AdBanner(),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -410,7 +426,10 @@ class _SongsEditState extends State<SongsEdit> with SongEditValidator {
                     Padding(
                       padding: const EdgeInsets.only(left: 8),
                       child: state.isAudioCached
-                          ? const Icon(Icons.check_circle, color: Colors.green)
+                          ? Icon(
+                              Icons.check_circle,
+                              color: AppColors.of(context).success,
+                            )
                           : IconButton(
                               icon: state.isDownloadingAudio
                                   ? const SizedBox(
@@ -451,7 +470,10 @@ class _SongsEditState extends State<SongsEdit> with SongEditValidator {
                   ),
                   if (hasFile)
                     IconButton(
-                      icon: const Icon(Icons.clear, color: Colors.red),
+                      icon: Icon(
+                        Icons.clear,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                       onPressed: () => cubit.updateAudioFilePath(null),
                     ),
                 ],

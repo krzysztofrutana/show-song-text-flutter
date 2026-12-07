@@ -96,7 +96,7 @@ class _SongPlaylistsListComponentState
                       onPressed: () {
                         _removeSongFromPlaylist(playlistModel, context);
                       },
-                      color: Colors.red,
+                      color: Theme.of(context).colorScheme.error,
                       icon: const Icon(Icons.highlight_remove_outlined),
                     ),
                   );

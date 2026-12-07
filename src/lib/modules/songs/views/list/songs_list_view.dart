@@ -14,6 +14,7 @@ import 'package:pomocnik_wokalisty/modules/songs/views/common/models/search_dial
 import 'package:pomocnik_wokalisty/modules/songs/views/common/views/dialogs/search_dialog.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/songs_list_component.dart';
+import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
 import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
 import 'package:uuid/uuid.dart';
 
@@ -56,8 +57,8 @@ class _SongsListState extends State<SongsList> {
                 children: [
                   FloatingActionButton(
                     heroTag: "quickSearch",
-                    backgroundColor: Colors.orange,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.of(context).accent,
+                    foregroundColor: AppColors.of(context).onAccent,
                     child: const Icon(Icons.manage_search, size: 30),
                     onPressed: () => _showQuickAddModal(context),
                   ),
@@ -65,8 +66,6 @@ class _SongsListState extends State<SongsList> {
                     visible: state.data.isNotEmpty,
                     child: FloatingActionButton(
                       heroTag: "add",
-                      backgroundColor: Colors.red,
-                      foregroundColor: Colors.white,
                       child: const Icon(Icons.add, size: 30),
                       onPressed: () => _redirectToSongsAdd(context),
                     ),
@@ -130,7 +129,9 @@ class _SongsListState extends State<SongsList> {
                             backgroundColor: Theme.of(
                               context,
                             ).scaffoldBackgroundColor,
-                            foregroundColor: Colors.red,
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.error,
                             elevation: 0,
                             shape: const RoundedRectangleBorder(),
                             padding: const EdgeInsets.symmetric(vertical: 15),

@@ -5,6 +5,7 @@ import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation_settings/cubit/presentation_settings_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/presentation_settings/helpers/presentation_settings_validator.dart';
+import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
 import 'package:pomocnik_wokalisty/socket_connection/cubit/server_cubit/server_cubit.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -130,6 +131,8 @@ class _PresentationSettingsState extends State<PresentationSettings>
               QrImageView(
                 data: state.ip!,
                 size: 200.0,
+                // QR scanners need dark modules on a light background,
+                // also in the dark theme.
                 backgroundColor: Colors.white,
               ),
               const SizedBox(height: 10.0),
@@ -152,26 +155,28 @@ class _PresentationSettingsState extends State<PresentationSettings>
             state.serverStarted
                 ? TextButton.icon(
                     onPressed: () => context.read<ServerCubit>().stop(),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.stop_circle_outlined,
-                      color: Colors.red,
+                      color: Theme.of(context).colorScheme.error,
                       size: 40,
                     ),
                     label: Text(
                       localizations.stopServer,
-                      style: const TextStyle(color: Colors.red),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                     ),
                   )
                 : TextButton.icon(
                     onPressed: () => context.read<ServerCubit>().start(),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.play_arrow_outlined,
-                      color: Colors.green,
+                      color: AppColors.of(context).success,
                       size: 40,
                     ),
                     label: Text(
                       localizations.startServer,
-                      style: const TextStyle(color: Colors.green),
+                      style: TextStyle(color: AppColors.of(context).success),
                     ),
                   ),
           ],

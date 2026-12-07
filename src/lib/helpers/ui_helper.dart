@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
+import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
 
 enum ExitAction { saveAndExit, exitWithoutSaving, cancel }
 
@@ -11,14 +12,26 @@ class UIHelper {
   static void showSuccessSnackBar(BuildContext context, String message) {
     _show(
       context,
-      SnackBar(content: Text(message), backgroundColor: Colors.green),
+      SnackBar(
+        content: Text(
+          message,
+          style: TextStyle(color: AppColors.of(context).onSuccess),
+        ),
+        backgroundColor: AppColors.of(context).success,
+      ),
     );
   }
 
   static void showErrorSnackBar(BuildContext context, String message) {
     _show(
       context,
-      SnackBar(content: Text(message), backgroundColor: Colors.red),
+      SnackBar(
+        content: Text(
+          message,
+          style: TextStyle(color: Theme.of(context).colorScheme.onError),
+        ),
+        backgroundColor: Theme.of(context).colorScheme.error,
+      ),
     );
   }
 

@@ -425,7 +425,7 @@ class _PresentationViewState extends State<PresentationView> {
                 state.isRecording
                     ? Icons.stop_circle_outlined
                     : Icons.fiber_manual_record,
-                color: Colors.red,
+                color: Theme.of(context).colorScheme.error,
               ),
               onPressed: () => _recordingCubit.toggle(song.uuid),
               tooltip: state.isRecording ? loc.stopRecording : loc.record,

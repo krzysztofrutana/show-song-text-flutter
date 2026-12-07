@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pomocnik_wokalisty/helpers/readable_width.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/help/views/help_view.dart';
 import 'package:pomocnik_wokalisty/modules/navigations/drawer/bloc/navigation_drawer_bloc.dart';
@@ -27,7 +28,7 @@ class _HomeState extends State<Home> {
           appBar: AppBar(
             title: Text(_getTextForItem(state.navigationPage, localizations)),
           ),
-          body: _bodyForState(state),
+          body: ReadableWidth(child: _bodyForState(state)),
         ),
       ),
     );

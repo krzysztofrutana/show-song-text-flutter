@@ -83,7 +83,11 @@ class _RecordingsDialogState extends State<RecordingsDialog>
                     style: const TextStyle(fontSize: 11),
                   ),
                   trailing: IconButton(
-                    icon: const Icon(Icons.delete, color: Colors.red, size: 20),
+                    icon: Icon(
+                      Icons.delete,
+                      color: Theme.of(context).colorScheme.error,
+                      size: 20,
+                    ),
                     onPressed: () => deleteRecording(rec),
                     visualDensity: VisualDensity.compact,
                   ),

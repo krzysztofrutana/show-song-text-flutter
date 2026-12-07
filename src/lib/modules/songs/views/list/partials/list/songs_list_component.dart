@@ -8,6 +8,7 @@ import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/songs_edit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/sort_menu.dart';
+import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
 
 class SongsListComponent extends StatefulWidget {
   const SongsListComponent({
@@ -115,8 +116,6 @@ class _SongsListComponentState extends State<SongsListComponent> {
                                   ),
                                   child: FloatingActionButton(
                                     heroTag: "addEmpty",
-                                    backgroundColor: Colors.red,
-                                    foregroundColor: Colors.white,
                                     onPressed: widget.onAddPressed,
                                     child: const Icon(Icons.add, size: 30),
                                   ),
@@ -152,8 +151,12 @@ class _SongsListComponentState extends State<SongsListComponent> {
                                         height: 56,
                                         child: FloatingActionButton(
                                           heroTag: "quickSearchEnd",
-                                          backgroundColor: Colors.orange,
-                                          foregroundColor: Colors.white,
+                                          backgroundColor: AppColors.of(
+                                            context,
+                                          ).accent,
+                                          foregroundColor: AppColors.of(
+                                            context,
+                                          ).onAccent,
                                           onPressed:
                                               widget.onQuickSearchPressed,
                                           child: const Icon(
@@ -167,8 +170,6 @@ class _SongsListComponentState extends State<SongsListComponent> {
                                         height: 56,
                                         child: FloatingActionButton(
                                           heroTag: "addEnd",
-                                          backgroundColor: Colors.red,
-                                          foregroundColor: Colors.white,
                                           onPressed: widget.onAddPressed,
                                           child: const Icon(
                                             Icons.add,
@@ -193,7 +194,6 @@ class _SongsListComponentState extends State<SongsListComponent> {
 
                           if (state.chooseSongs) {
                             return CheckboxListTile(
-                              activeColor: Colors.red,
                               value: state.selectedSongs.contains(song.uuid),
                               onChanged: (newValue) =>
                                   _onSongCheckboxClick(song, newValue),

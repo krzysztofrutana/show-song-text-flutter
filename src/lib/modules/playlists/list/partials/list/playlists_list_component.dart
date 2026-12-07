@@ -127,8 +127,6 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent> {
                                     height: 56,
                                     child: FloatingActionButton(
                                       heroTag: "addEnd",
-                                      backgroundColor: Colors.red,
-                                      foregroundColor: Colors.white,
                                       onPressed: widget.onAddPressed,
                                       child: const Icon(Icons.add, size: 30),
                                     ),
@@ -142,7 +140,6 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent> {
 
                           if (state.choosePlaylists) {
                             return CheckboxListTile(
-                              activeColor: Colors.red,
                               value: state.selectedPlaylists.contains(
                                 playlist.uuid,
                               ),
