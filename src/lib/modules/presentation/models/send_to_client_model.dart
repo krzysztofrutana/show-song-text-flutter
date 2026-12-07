@@ -10,8 +10,5 @@ class SendToClientModel {
   String text;
   String title;
 
-  Map<String, dynamic> toJson() => {
-        'text': text,
-        'title': title,
-      };
+  Map<String, dynamic> toJson() => {'text': text, 'title': title};
 }

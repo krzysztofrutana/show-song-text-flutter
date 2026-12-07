@@ -22,11 +22,7 @@ class _InitializeScreenState extends State<InitializeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: CircularProgressIndicator(),
-      ),
-    );
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 
   Future<void> _initialize() async {
@@ -35,7 +31,8 @@ class _InitializeScreenState extends State<InitializeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _initializationHelper.initialize();
       navigator.pushReplacement(
-          MaterialPageRoute(builder: (context) => widget.targetWidget));
+        MaterialPageRoute(builder: (context) => widget.targetWidget),
+      );
     });
   }
 }

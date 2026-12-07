@@ -46,9 +46,7 @@ void main() {
       LocalStorage.instance = SharedPreferencesMock();
       await di.init();
       when(() => sl<SharedPreferences>().getInt(any())).thenReturn(15);
-      when(
-        () => sl<SharedPreferences>().getString(any()),
-      ).thenReturn(null);
+      when(() => sl<SharedPreferences>().getString(any())).thenReturn(null);
       FullScreenHelper.instance = FullScreenHelperMock();
       WakelockHelper.instance = WakelockHelperMock();
       presentationBlock = MockPresentationBloc();

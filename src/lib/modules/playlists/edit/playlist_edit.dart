@@ -105,20 +105,17 @@ class _PlaylistEditState extends State<PlaylistEdit>
                                 children: [
                                   Expanded(
                                     child: ElevatedButton(
-                                      onPressed:
-                                          () => _showSongSelectionDialog(
-                                            context,
-                                            cubit,
-                                          ),
+                                      onPressed: () => _showSongSelectionDialog(
+                                        context,
+                                        cubit,
+                                      ),
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor:
-                                            Theme.of(
-                                              context,
-                                            ).scaffoldBackgroundColor,
-                                        foregroundColor:
-                                            Theme.of(
-                                              context,
-                                            ).colorScheme.onSurface,
+                                        backgroundColor: Theme.of(
+                                          context,
+                                        ).scaffoldBackgroundColor,
+                                        foregroundColor: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
                                         elevation: 0,
                                         shape: const RoundedRectangleBorder(),
                                         padding: const EdgeInsets.symmetric(
@@ -133,10 +130,9 @@ class _PlaylistEditState extends State<PlaylistEdit>
                                           FittedBox(
                                             child: Text(
                                               localizations.addSong,
-                                              style:
-                                                  Theme.of(
-                                                    context,
-                                                  ).textTheme.labelMedium,
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.labelMedium,
                                             ),
                                           ),
                                         ],
@@ -145,20 +141,18 @@ class _PlaylistEditState extends State<PlaylistEdit>
                                   ),
                                   Expanded(
                                     child: ElevatedButton(
-                                      onPressed:
-                                          () => _runPresentationForSelected(
+                                      onPressed: () =>
+                                          _runPresentationForSelected(
                                             context,
                                             cubit,
                                           ),
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor:
-                                            Theme.of(
-                                              context,
-                                            ).scaffoldBackgroundColor,
-                                        foregroundColor:
-                                            Theme.of(
-                                              context,
-                                            ).colorScheme.onSurface,
+                                        backgroundColor: Theme.of(
+                                          context,
+                                        ).scaffoldBackgroundColor,
+                                        foregroundColor: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
                                         elevation: 0,
                                         shape: const RoundedRectangleBorder(),
                                         padding: const EdgeInsets.symmetric(
@@ -178,10 +172,9 @@ class _PlaylistEditState extends State<PlaylistEdit>
                                           FittedBox(
                                             child: Text(
                                               localizations.presentationScreen,
-                                              style:
-                                                  Theme.of(
-                                                    context,
-                                                  ).textTheme.labelMedium,
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.labelMedium,
                                             ),
                                           ),
                                         ],
@@ -200,14 +193,12 @@ class _PlaylistEditState extends State<PlaylistEdit>
                                         }
                                       },
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor:
-                                            Theme.of(
-                                              context,
-                                            ).scaffoldBackgroundColor,
-                                        foregroundColor:
-                                            Theme.of(
-                                              context,
-                                            ).colorScheme.onSurface,
+                                        backgroundColor: Theme.of(
+                                          context,
+                                        ).scaffoldBackgroundColor,
+                                        foregroundColor: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
                                         elevation: 0,
                                         shape: const RoundedRectangleBorder(),
                                         padding: const EdgeInsets.symmetric(
@@ -222,10 +213,9 @@ class _PlaylistEditState extends State<PlaylistEdit>
                                           FittedBox(
                                             child: Text(
                                               localizations.save,
-                                              style:
-                                                  Theme.of(
-                                                    context,
-                                                  ).textTheme.labelMedium,
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.labelMedium,
                                             ),
                                           ),
                                         ],
@@ -234,13 +224,12 @@ class _PlaylistEditState extends State<PlaylistEdit>
                                   ),
                                   Expanded(
                                     child: ElevatedButton(
-                                      onPressed:
-                                          () => _confirmDelete(context, cubit),
+                                      onPressed: () =>
+                                          _confirmDelete(context, cubit),
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor:
-                                            Theme.of(
-                                              context,
-                                            ).scaffoldBackgroundColor,
+                                        backgroundColor: Theme.of(
+                                          context,
+                                        ).scaffoldBackgroundColor,
                                         foregroundColor: Colors.red,
                                         elevation: 0,
                                         shape: const RoundedRectangleBorder(),
@@ -256,10 +245,9 @@ class _PlaylistEditState extends State<PlaylistEdit>
                                           FittedBox(
                                             child: Text(
                                               localizations.delete,
-                                              style:
-                                                  Theme.of(
-                                                    context,
-                                                  ).textTheme.labelMedium,
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.labelMedium,
                                             ),
                                           ),
                                         ],
@@ -281,12 +269,11 @@ class _PlaylistEditState extends State<PlaylistEdit>
                                   >(
                                     bloc: cubit,
                                     selector: (state) => state.name,
-                                    validator:
-                                        (value) => validateName(
-                                          value,
-                                          state.uuid,
-                                          localizations,
-                                        ),
+                                    validator: (value) => validateName(
+                                      value,
+                                      state.uuid,
+                                      localizations,
+                                    ),
                                     onChanged: cubit.updateName,
                                     textInputAction: TextInputAction.done,
                                     onFieldSubmitted: (_) {

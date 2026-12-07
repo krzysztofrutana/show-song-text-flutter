@@ -20,10 +20,11 @@ class PlaylistEditState extends Equatable {
     List<String>? songsIds,
   }) {
     return PlaylistEditState(
-        autovalidateMode: autovalidateMode ?? this.autovalidateMode,
-        uuid: uuid ?? this.uuid,
-        name: name ?? this.name,
-        songsIds: songsIds ?? this.songsIds);
+      autovalidateMode: autovalidateMode ?? this.autovalidateMode,
+      uuid: uuid ?? this.uuid,
+      name: name ?? this.name,
+      songsIds: songsIds ?? this.songsIds,
+    );
   }
 
   @override
@@ -32,9 +33,10 @@ class PlaylistEditState extends Equatable {
 
 final class PlaylistEditInitial extends PlaylistEditState {
   const PlaylistEditInitial()
-      : super(
-            autovalidateMode: AutovalidateMode.disabled,
-            uuid: '',
-            name: '',
-            songsIds: const []);
+    : super(
+        autovalidateMode: AutovalidateMode.disabled,
+        uuid: '',
+        name: '',
+        songsIds: const [],
+      );
 }

@@ -11,11 +11,9 @@ class SongSelectionDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
     return BlocProvider(
-      create:
-          (context) =>
-              SongsListComponentBloc()
-                ..add(LoadSongsEvent())
-                ..add(ChooseSongChangeEvent(value: true)),
+      create: (context) => SongsListComponentBloc()
+        ..add(LoadSongsEvent())
+        ..add(ChooseSongChangeEvent(value: true)),
       child: BlocBuilder<SongsListComponentBloc, SongsListComponentState>(
         builder: (context, state) {
           return AlertDialog(
@@ -32,10 +30,9 @@ class SongSelectionDialog extends StatelessWidget {
                       children: [
                         Expanded(
                           child: TextField(
-                            onChanged:
-                                (value) => context
-                                    .read<SongsListComponentBloc>()
-                                    .add(SearchSongsEvent(value)),
+                            onChanged: (value) => context
+                                .read<SongsListComponentBloc>()
+                                .add(SearchSongsEvent(value)),
                             decoration: InputDecoration(
                               labelText: localizations.search,
                               border: const OutlineInputBorder(
@@ -54,55 +51,52 @@ class SongSelectionDialog extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Expanded(
-                    child:
-                        state.status == SongsListStatus.loading
-                            ? const Center(child: CircularProgressIndicator())
-                            : state.data.isEmpty
-                            ? Center(child: Text(localizations.noSongs))
-                            : ListView.separated(
-                              shrinkWrap: true,
-                              itemCount: state.data.length,
-                              separatorBuilder:
-                                  (context, index) => const Divider(),
-                              itemBuilder: (context, index) {
-                                final song = state.data[index];
-                                final songAuthor =
-                                    song.author.isEmpty ? "-" : song.author;
-                                final songTitle =
-                                    song.title.isEmpty ? "-" : song.title;
+                    child: state.status == SongsListStatus.loading
+                        ? const Center(child: CircularProgressIndicator())
+                        : state.data.isEmpty
+                        ? Center(child: Text(localizations.noSongs))
+                        : ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: state.data.length,
+                            separatorBuilder: (context, index) =>
+                                const Divider(),
+                            itemBuilder: (context, index) {
+                              final song = state.data[index];
+                              final songAuthor = song.author.isEmpty
+                                  ? "-"
+                                  : song.author;
+                              final songTitle = song.title.isEmpty
+                                  ? "-"
+                                  : song.title;
 
-                                return CheckboxListTile(
-                                  activeColor: Colors.red,
-                                  value: state.selectedSongs.contains(
-                                    song.uuid,
-                                  ),
-                                  onChanged: (newValue) {
-                                    if (newValue == true) {
-                                      context
-                                          .read<SongsListComponentBloc>()
-                                          .add(SelectSongEvent(song: song));
-                                    } else {
-                                      context
-                                          .read<SongsListComponentBloc>()
-                                          .add(UnselectSongEvent(song: song));
-                                    }
-                                  },
-                                  title: Text(
-                                    songTitle,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color:
-                                          Theme.of(
-                                            context,
-                                          ).colorScheme.onSurface,
-                                    ),
-                                  ),
-                                  subtitle: Text(songAuthor),
-                                );
-                              },
-                            ),
+                              return CheckboxListTile(
+                                activeColor: Colors.red,
+                                value: state.selectedSongs.contains(song.uuid),
+                                onChanged: (newValue) {
+                                  if (newValue == true) {
+                                    context.read<SongsListComponentBloc>().add(
+                                      SelectSongEvent(song: song),
+                                    );
+                                  } else {
+                                    context.read<SongsListComponentBloc>().add(
+                                      UnselectSongEvent(song: song),
+                                    );
+                                  }
+                                },
+                                title: Text(
+                                  songTitle,
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
+                                      ),
+                                ),
+                                subtitle: Text(songAuthor),
+                              );
+                            },
+                          ),
                   ),
                 ],
               ),
@@ -113,12 +107,11 @@ class SongSelectionDialog extends StatelessWidget {
                 child: Text(localizations.cancel),
               ),
               TextButton(
-                onPressed:
-                    state.selectedSongs.isEmpty
-                        ? null
-                        : () {
-                          Navigator.of(context).pop(state.selectedSongs);
-                        },
+                onPressed: state.selectedSongs.isEmpty
+                    ? null
+                    : () {
+                        Navigator.of(context).pop(state.selectedSongs);
+                      },
                 child: Text(localizations.confirm),
               ),
             ],

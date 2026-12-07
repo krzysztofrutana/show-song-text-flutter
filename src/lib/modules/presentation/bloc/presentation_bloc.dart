@@ -14,9 +14,9 @@ class PresentationBloc extends Bloc<PresentationEvent, PresentationState> {
   PresentationBloc({
     SongsRepository? songsRepository,
     PlaylistsRepository? playlistsRepository,
-  })  : _songsRepository = songsRepository ?? sl<SongsRepository>(),
-        _playlistsRepository = playlistsRepository ?? sl<PlaylistsRepository>(),
-        super(PresentationInitial()) {
+  }) : _songsRepository = songsRepository ?? sl<SongsRepository>(),
+       _playlistsRepository = playlistsRepository ?? sl<PlaylistsRepository>(),
+       super(PresentationInitial()) {
     on<PresentationEvent>((event, emit) {
       if (event is ClearPresentationStore) {
         emit(PresentationInitial());
@@ -35,8 +35,9 @@ class PresentationBloc extends Bloc<PresentationEvent, PresentationState> {
         final songs = List<Song>.empty(growable: true);
 
         for (var songUuid in playlist.songsIds) {
-          final song =
-              songsFromPlaylist.firstWhereOrNull((x) => x.uuid == songUuid);
+          final song = songsFromPlaylist.firstWhereOrNull(
+            (x) => x.uuid == songUuid,
+          );
           if (song != null) {
             songs.add(song);
           }

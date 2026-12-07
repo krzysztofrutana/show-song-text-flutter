@@ -25,11 +25,11 @@ class AddPlaylistState extends Equatable {
 
 final class AddPlaylistInitial extends AddPlaylistState {
   AddPlaylistInitial()
-      : super(
-          playlist: Playlist(
-            uuid: const Uuid().v8(),
-            name: '',
-            songsIds: const [],
-          ),
-        );
+    : super(
+        playlist: Playlist(
+          uuid: const Uuid().v8(),
+          name: '',
+          songsIds: const [],
+        ),
+      );
 }

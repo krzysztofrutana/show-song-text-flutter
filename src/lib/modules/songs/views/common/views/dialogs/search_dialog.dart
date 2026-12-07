@@ -38,71 +38,68 @@ class _SearchDialogState extends State<SearchDialog> {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
     return BlocBuilder<SongSearchCubit, SongSearchState>(
-      builder:
-          (context, state) => AlertDialog(
-            title: Text(
-              state.status != ResultState.textFinded
-                  ? localizations.searching
-                  : localizations.textFound,
-            ),
-            content: SingleChildScrollView(
-              child: Column(
-                children: [
-                  Visibility(
-                    visible: state.status != ResultState.textFinded,
-                    child: Text(_getTextByStatus(state.status, localizations)),
-                  ),
-                  Visibility(
-                    visible: state.status == ResultState.textFinded,
-                    child: SingleChildScrollView(
-                      child: Text(state.findedText ?? ''),
-                    ),
-                  ),
-                ],
+      builder: (context, state) => AlertDialog(
+        title: Text(
+          state.status != ResultState.textFinded
+              ? localizations.searching
+              : localizations.textFound,
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            children: [
+              Visibility(
+                visible: state.status != ResultState.textFinded,
+                child: Text(_getTextByStatus(state.status, localizations)),
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                child: Text(localizations.cancel),
-              ),
-              BlocBuilder<SongSearchCubit, SongSearchState>(
-                builder:
-                    (context, state) => Visibility(
-                      visible:
-                          state.status == ResultState.textFinded &&
-                          state.songsToChoose.isNotEmpty,
-                      child: TextButton(
-                        onPressed: () {
-                          context.read<SongSearchCubit>().backToSongsList();
-                          _showChooseDialog(context);
-                        },
-                        child: Text(localizations.backToList),
-                      ),
-                    ),
-              ),
-              BlocBuilder<SongSearchCubit, SongSearchState>(
-                builder:
-                    (context, state) => Visibility(
-                      visible: state.status == ResultState.textFinded,
-                      child: TextButton(
-                        onPressed: () {
-                          Navigator.of(context).pop(
-                            SearchDialogResultModel(
-                              text: state.findedText,
-                              author: state.choosenSong?.artist,
-                              title: state.choosenSong?.title,
-                            ),
-                          );
-                        },
-                        child: Text(localizations.confirm),
-                      ),
-                    ),
+              Visibility(
+                visible: state.status == ResultState.textFinded,
+                child: SingleChildScrollView(
+                  child: Text(state.findedText ?? ''),
+                ),
               ),
             ],
           ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            child: Text(localizations.cancel),
+          ),
+          BlocBuilder<SongSearchCubit, SongSearchState>(
+            builder: (context, state) => Visibility(
+              visible:
+                  state.status == ResultState.textFinded &&
+                  state.songsToChoose.isNotEmpty,
+              child: TextButton(
+                onPressed: () {
+                  context.read<SongSearchCubit>().backToSongsList();
+                  _showChooseDialog(context);
+                },
+                child: Text(localizations.backToList),
+              ),
+            ),
+          ),
+          BlocBuilder<SongSearchCubit, SongSearchState>(
+            builder: (context, state) => Visibility(
+              visible: state.status == ResultState.textFinded,
+              child: TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop(
+                    SearchDialogResultModel(
+                      text: state.findedText,
+                      author: state.choosenSong?.artist,
+                      title: state.choosenSong?.title,
+                    ),
+                  );
+                },
+                child: Text(localizations.confirm),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -158,12 +155,11 @@ class _SearchDialogState extends State<SearchDialog> {
 
   void _getChooseDialog(BuildContext parentContext, Future<bool> future) {
     future.then(
-      (data) async =>
-          parentContext.mounted
-              ? data == true
-                  ? _showChooseDialog(parentContext)
-                  : {}
-              : {},
+      (data) async => parentContext.mounted
+          ? data == true
+                ? _showChooseDialog(parentContext)
+                : {}
+          : {},
     );
   }
 
@@ -217,8 +213,9 @@ class _SearchDialogState extends State<SearchDialog> {
 
   Future<void> _getSearchByChoosenSongDialog(BuildContext parentContext) async {
     final localizations = AppLocalizations.of(parentContext)!;
-    final searchFuture =
-        parentContext.read<SongSearchCubit>().searchByChoosenSong();
+    final searchFuture = parentContext
+        .read<SongSearchCubit>()
+        .searchByChoosenSong();
 
     await showDialog<void>(
       context: parentContext,

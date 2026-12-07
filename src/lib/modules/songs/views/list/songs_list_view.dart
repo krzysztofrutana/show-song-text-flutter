@@ -52,188 +52,194 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
       ),
       floatingActionButton:
           BlocBuilder<SongsListComponentBloc, SongsListComponentState>(
-            builder:
-                (context, state) => Visibility(
-                  visible: state.chooseSongs == false && !_isAtEnd,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    spacing: 10,
-                    children: [
-                      FloatingActionButton(
-                        heroTag: "quickSearch",
-                        backgroundColor: Colors.orange,
-                        foregroundColor: Colors.white,
-                        child: const Icon(Icons.manage_search, size: 30),
-                        onPressed: () => _showQuickAddModal(context),
-                      ),
-                      Visibility(
-                        visible: state.data.isNotEmpty,
-                        child: FloatingActionButton(
-                          heroTag: "add",
-                          backgroundColor: Colors.red,
-                          foregroundColor: Colors.white,
-                          child: const Icon(Icons.add, size: 30),
-                          onPressed: () => _redirectToSongsAdd(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-          ),
-      bottomNavigationBar: BlocBuilder<
-        SongsListComponentBloc,
-        SongsListComponentState
-      >(
-        builder: (internalContext, state) {
-          final localizations = AppLocalizations.of(context)!;
-          const double iconSize = 18;
-
-          return Visibility(
-            visible: state.chooseSongs == true,
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+            builder: (context, state) => Visibility(
+              visible: state.chooseSongs == false && !_isAtEnd,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: 10,
                 children: [
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        internalContext.read<SongsListComponentBloc>().add(
-                          ClearSelectedSongs(),
-                        );
-
-                        internalContext.read<SongsListComponentBloc>().add(
-                          ChooseSongChangeEvent(value: false),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        foregroundColor:
-                            Theme.of(context).colorScheme.onSurface,
-                        elevation: 0,
-                        shape: const RoundedRectangleBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                      child: Column(
-                        children: [
-                          const Icon(Icons.cancel_outlined, size: iconSize),
-                          const SizedBox(height: 5),
-                          Text(
-                            localizations.cancel,
-                            style: Theme.of(context).textTheme.labelMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
+                  FloatingActionButton(
+                    heroTag: "quickSearch",
+                    backgroundColor: Colors.orange,
+                    foregroundColor: Colors.white,
+                    child: const Icon(Icons.manage_search, size: 30),
+                    onPressed: () => _showQuickAddModal(context),
                   ),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () => _showDeleteConfirmModal(internalContext),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        foregroundColor: Colors.red,
-                        elevation: 0,
-                        shape: const RoundedRectangleBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                      child: Column(
-                        children: [
-                          const ImageIcon(
-                            AssetImage('assets/images/icons/delete.png'),
-                            size: iconSize,
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            localizations.delete,
-                            style: Theme.of(context).textTheme.labelMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        SongsUIHelper.showAddSongsToPlaylistModal(
-                          context: context,
-                          selectedSongsIds:
-                              internalContext
-                                  .read<SongsListComponentBloc>()
-                                  .state
-                                  .selectedSongs,
-                          onSuccess: () {
-                            internalContext.read<SongsListComponentBloc>().add(
-                              ClearSelectedSongs(),
-                            );
-                            internalContext.read<SongsListComponentBloc>().add(
-                              ChooseSongChangeEvent(value: false),
-                            );
-                          },
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        foregroundColor:
-                            Theme.of(context).colorScheme.onSurface,
-                        elevation: 0,
-                        shape: const RoundedRectangleBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                      child: Column(
-                        children: [
-                          const ImageIcon(
-                            AssetImage('assets/images/icons/playlist.png'),
-                            size: iconSize,
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            localizations.addToPlaylistSentence,
-                            style: Theme.of(context).textTheme.labelMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed:
-                          () => _runPresentationForSelected(internalContext),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        foregroundColor:
-                            Theme.of(context).colorScheme.onSurface,
-                        elevation: 0,
-                        shape: const RoundedRectangleBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                      child: Column(
-                        children: [
-                          const ImageIcon(
-                            AssetImage('assets/images/icons/presentation.png'),
-                            size: iconSize,
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            localizations.presentationScreen,
-                            style: Theme.of(context).textTheme.labelMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
+                  Visibility(
+                    visible: state.data.isNotEmpty,
+                    child: FloatingActionButton(
+                      heroTag: "add",
+                      backgroundColor: Colors.red,
+                      foregroundColor: Colors.white,
+                      child: const Icon(Icons.add, size: 30),
+                      onPressed: () => _redirectToSongsAdd(context),
                     ),
                   ),
                 ],
               ),
             ),
-          );
-        },
-      ),
+          ),
+      bottomNavigationBar:
+          BlocBuilder<SongsListComponentBloc, SongsListComponentState>(
+            builder: (internalContext, state) {
+              final localizations = AppLocalizations.of(context)!;
+              const double iconSize = 18;
+
+              return Visibility(
+                visible: state.chooseSongs == true,
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            internalContext.read<SongsListComponentBloc>().add(
+                              ClearSelectedSongs(),
+                            );
+
+                            internalContext.read<SongsListComponentBloc>().add(
+                              ChooseSongChangeEvent(value: false),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Theme.of(
+                              context,
+                            ).scaffoldBackgroundColor,
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.onSurface,
+                            elevation: 0,
+                            shape: const RoundedRectangleBorder(),
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                          ),
+                          child: Column(
+                            children: [
+                              const Icon(Icons.cancel_outlined, size: iconSize),
+                              const SizedBox(height: 5),
+                              Text(
+                                localizations.cancel,
+                                style: Theme.of(context).textTheme.labelMedium,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () =>
+                              _showDeleteConfirmModal(internalContext),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Theme.of(
+                              context,
+                            ).scaffoldBackgroundColor,
+                            foregroundColor: Colors.red,
+                            elevation: 0,
+                            shape: const RoundedRectangleBorder(),
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                          ),
+                          child: Column(
+                            children: [
+                              const ImageIcon(
+                                AssetImage('assets/images/icons/delete.png'),
+                                size: iconSize,
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                localizations.delete,
+                                style: Theme.of(context).textTheme.labelMedium,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            SongsUIHelper.showAddSongsToPlaylistModal(
+                              context: context,
+                              selectedSongsIds: internalContext
+                                  .read<SongsListComponentBloc>()
+                                  .state
+                                  .selectedSongs,
+                              onSuccess: () {
+                                internalContext
+                                    .read<SongsListComponentBloc>()
+                                    .add(ClearSelectedSongs());
+                                internalContext
+                                    .read<SongsListComponentBloc>()
+                                    .add(ChooseSongChangeEvent(value: false));
+                              },
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Theme.of(
+                              context,
+                            ).scaffoldBackgroundColor,
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.onSurface,
+                            elevation: 0,
+                            shape: const RoundedRectangleBorder(),
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                          ),
+                          child: Column(
+                            children: [
+                              const ImageIcon(
+                                AssetImage('assets/images/icons/playlist.png'),
+                                size: iconSize,
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                localizations.addToPlaylistSentence,
+                                style: Theme.of(context).textTheme.labelMedium,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () =>
+                              _runPresentationForSelected(internalContext),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Theme.of(
+                              context,
+                            ).scaffoldBackgroundColor,
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.onSurface,
+                            elevation: 0,
+                            shape: const RoundedRectangleBorder(),
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                          ),
+                          child: Column(
+                            children: [
+                              const ImageIcon(
+                                AssetImage(
+                                  'assets/images/icons/presentation.png',
+                                ),
+                                size: iconSize,
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                localizations.presentationScreen,
+                                style: Theme.of(context).textTheme.labelMedium,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
     );
   }
 
@@ -249,8 +255,11 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
 
   Future<void> _showDeleteConfirmModal(BuildContext parentContext) async {
     final localizations = AppLocalizations.of(context)!;
-    final selectedSongsLength =
-        parentContext.read<SongsListComponentBloc>().state.selectedSongs.length;
+    final selectedSongsLength = parentContext
+        .read<SongsListComponentBloc>()
+        .state
+        .selectedSongs
+        .length;
 
     if (selectedSongsLength == 0) {
       return SongsUIHelper.showNoSongsSelectedDialog(context);
@@ -296,8 +305,10 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
   }
 
   void _runPresentationForSelected(BuildContext parentContext) async {
-    final selectedSongs =
-        parentContext.read<SongsListComponentBloc>().state.selectedSongs;
+    final selectedSongs = parentContext
+        .read<SongsListComponentBloc>()
+        .state
+        .selectedSongs;
 
     if (selectedSongs.isEmpty) {
       return SongsUIHelper.showNoSongsSelectedDialog(context);
@@ -514,9 +525,8 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
                           }
                           return null;
                         },
-                        onChanged:
-                            (value) =>
-                                newSong = newSong.copyWith(author: value),
+                        onChanged: (value) =>
+                            newSong = newSong.copyWith(author: value),
                       ),
                       TextFormField(
                         initialValue: newSong.title,
@@ -530,8 +540,8 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
                           }
                           return null;
                         },
-                        onChanged:
-                            (value) => newSong = newSong.copyWith(title: value),
+                        onChanged: (value) =>
+                            newSong = newSong.copyWith(title: value),
                       ),
                       const SizedBox(height: 10),
                       TextFormField(
@@ -549,8 +559,8 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
                           }
                           return null;
                         },
-                        onChanged:
-                            (value) => newSong = newSong.copyWith(text: value),
+                        onChanged: (value) =>
+                            newSong = newSong.copyWith(text: value),
                       ),
                     ],
                   ),

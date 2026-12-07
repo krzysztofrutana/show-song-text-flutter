@@ -32,9 +32,7 @@ void main() {
 
     setUp(() {
       mockSongsRepository = MockSongsRepository();
-      bloc = SongsListComponentBloc(
-        songsRepository: mockSongsRepository,
-      );
+      bloc = SongsListComponentBloc(songsRepository: mockSongsRepository);
     });
 
     tearDown(() {
@@ -54,21 +52,20 @@ void main() {
       },
       build: () => bloc,
       act: (bloc) => bloc.add(LoadSongsEvent()),
-      expect:
-          () => [
-            const SongsListComponentState(
-              status: SongsListStatus.loading,
-              data: [],
-              chooseSongs: false,
-              selectedSongs: [],
-            ),
-            SongsListComponentState(
-              status: SongsListStatus.success,
-              data: [testSong],
-              chooseSongs: false,
-              selectedSongs: const [],
-            ),
-          ],
+      expect: () => [
+        const SongsListComponentState(
+          status: SongsListStatus.loading,
+          data: [],
+          chooseSongs: false,
+          selectedSongs: [],
+        ),
+        SongsListComponentState(
+          status: SongsListStatus.success,
+          data: [testSong],
+          chooseSongs: false,
+          selectedSongs: const [],
+        ),
+      ],
     );
 
     blocTest<SongsListComponentBloc, SongsListComponentState>(
@@ -82,69 +79,63 @@ void main() {
       build: () => bloc,
       act: (bloc) => bloc.add(SearchSongsEvent('Test')),
       wait: const Duration(milliseconds: 400), // debounce
-      expect:
-          () => [
-            SongsListComponentState(
-              searchQuery: 'Test',
-              data: [testSong],
-              chooseSongs: false,
-              selectedSongs: const [],
-            ),
-          ],
+      expect: () => [
+        SongsListComponentState(
+          searchQuery: 'Test',
+          data: [testSong],
+          chooseSongs: false,
+          selectedSongs: const [],
+        ),
+      ],
     );
 
     blocTest<SongsListComponentBloc, SongsListComponentState>(
       'adds song to selected when SelectSongEvent is added',
       build: () => bloc,
       act: (bloc) => bloc.add(SelectSongEvent(song: testSong)),
-      expect:
-          () => [
-            const SongsListComponentState(
-              selectedSongs: ['1'],
-              data: [],
-              chooseSongs: false,
-            ),
-          ],
+      expect: () => [
+        const SongsListComponentState(
+          selectedSongs: ['1'],
+          data: [],
+          chooseSongs: false,
+        ),
+      ],
     );
 
     blocTest<SongsListComponentBloc, SongsListComponentState>(
       'removes song from selected when UnselectSongEvent is added',
-      seed:
-          () => const SongsListComponentState(
-            selectedSongs: ['1'],
-            data: [],
-            chooseSongs: false,
-          ),
+      seed: () => const SongsListComponentState(
+        selectedSongs: ['1'],
+        data: [],
+        chooseSongs: false,
+      ),
       build: () => bloc,
       act: (bloc) => bloc.add(UnselectSongEvent(song: testSong)),
-      expect:
-          () => [
-            const SongsListComponentState(
-              selectedSongs: [],
-              data: [],
-              chooseSongs: false,
-            ),
-          ],
+      expect: () => [
+        const SongsListComponentState(
+          selectedSongs: [],
+          data: [],
+          chooseSongs: false,
+        ),
+      ],
     );
 
     blocTest<SongsListComponentBloc, SongsListComponentState>(
       'clears selected songs when ClearSelectedSongs is added',
-      seed:
-          () => const SongsListComponentState(
-            selectedSongs: ['1'],
-            chooseSongs: true,
-            data: [],
-          ),
+      seed: () => const SongsListComponentState(
+        selectedSongs: ['1'],
+        chooseSongs: true,
+        data: [],
+      ),
       build: () => bloc,
       act: (bloc) => bloc.add(ClearSelectedSongs()),
-      expect:
-          () => [
-            const SongsListComponentState(
-              selectedSongs: [],
-              chooseSongs: false,
-              data: [],
-            ),
-          ],
+      expect: () => [
+        const SongsListComponentState(
+          selectedSongs: [],
+          chooseSongs: false,
+          data: [],
+        ),
+      ],
     );
   });
 }

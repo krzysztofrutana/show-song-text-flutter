@@ -50,8 +50,9 @@ void main() {
       const testMessage = '{"test": "message"}';
       server.send(testMessage);
 
-      final receivedMessage =
-          await completer.future.timeout(const Duration(seconds: 2));
+      final receivedMessage = await completer.future.timeout(
+        const Duration(seconds: 2),
+      );
       expect(receivedMessage, contains(testMessage));
     });
 

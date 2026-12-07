@@ -520,10 +520,7 @@ class _SongsEditState extends State<SongsEdit>
         if (success) {
           UIHelper.showSuccessSnackBar(context, loc.audioDownloadedToCache);
         } else {
-          UIHelper.showErrorSnackBar(
-            context,
-            loc.audioDownloadFailed,
-          );
+          UIHelper.showErrorSnackBar(context, loc.audioDownloadFailed);
         }
       }
     } catch (e) {

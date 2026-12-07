@@ -107,21 +107,18 @@ class _SongsAddState extends State<SongsAdd>
                                   children: [
                                     Expanded(
                                       child: ElevatedButton(
-                                        onPressed:
-                                            () => _onSearchClick(
-                                              context,
-                                              cubit,
-                                              localizations,
-                                            ),
+                                        onPressed: () => _onSearchClick(
+                                          context,
+                                          cubit,
+                                          localizations,
+                                        ),
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor:
-                                              Theme.of(
-                                                context,
-                                              ).scaffoldBackgroundColor,
-                                          foregroundColor:
-                                              Theme.of(
-                                                context,
-                                              ).colorScheme.onSurface,
+                                          backgroundColor: Theme.of(
+                                            context,
+                                          ).scaffoldBackgroundColor,
+                                          foregroundColor: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurface,
                                           elevation: 0,
                                           shape: const RoundedRectangleBorder(),
                                           padding: const EdgeInsets.symmetric(
@@ -136,10 +133,9 @@ class _SongsAddState extends State<SongsAdd>
                                             FittedBox(
                                               child: Text(
                                                 localizations.search,
-                                                style:
-                                                    Theme.of(
-                                                      context,
-                                                    ).textTheme.labelMedium,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.labelMedium,
                                               ),
                                             ),
                                           ],
@@ -159,14 +155,12 @@ class _SongsAddState extends State<SongsAdd>
                                           }
                                         },
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor:
-                                              Theme.of(
-                                                context,
-                                              ).scaffoldBackgroundColor,
-                                          foregroundColor:
-                                              Theme.of(
-                                                context,
-                                              ).colorScheme.onSurface,
+                                          backgroundColor: Theme.of(
+                                            context,
+                                          ).scaffoldBackgroundColor,
+                                          foregroundColor: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurface,
                                           elevation: 0,
                                           shape: const RoundedRectangleBorder(),
                                           padding: const EdgeInsets.symmetric(
@@ -181,10 +175,9 @@ class _SongsAddState extends State<SongsAdd>
                                             FittedBox(
                                               child: Text(
                                                 localizations.save,
-                                                style:
-                                                    Theme.of(
-                                                      context,
-                                                    ).textTheme.labelMedium,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.labelMedium,
                                               ),
                                             ),
                                           ],
@@ -193,13 +186,12 @@ class _SongsAddState extends State<SongsAdd>
                                     ),
                                     Expanded(
                                       child: ElevatedButton(
-                                        onPressed:
-                                            () => Navigator.of(context).pop(),
+                                        onPressed: () =>
+                                            Navigator.of(context).pop(),
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor:
-                                              Theme.of(
-                                                context,
-                                              ).scaffoldBackgroundColor,
+                                          backgroundColor: Theme.of(
+                                            context,
+                                          ).scaffoldBackgroundColor,
                                           foregroundColor: Colors.red,
                                           elevation: 0,
                                           shape: const RoundedRectangleBorder(),
@@ -215,10 +207,9 @@ class _SongsAddState extends State<SongsAdd>
                                             FittedBox(
                                               child: Text(
                                                 localizations.cancel,
-                                                style:
-                                                    Theme.of(
-                                                      context,
-                                                    ).textTheme.labelMedium,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.labelMedium,
                                               ),
                                             ),
                                           ],
@@ -240,11 +231,8 @@ class _SongsAddState extends State<SongsAdd>
                                     >(
                                       bloc: cubit,
                                       selector: (state) => state.author,
-                                      validator:
-                                          (value) => validateAuthor(
-                                            value,
-                                            localizations,
-                                          ),
+                                      validator: (value) =>
+                                          validateAuthor(value, localizations),
                                       onChanged: cubit.updateAuthor,
                                       textInputAction: TextInputAction.next,
                                       decoration: InputDecoration(
@@ -259,11 +247,8 @@ class _SongsAddState extends State<SongsAdd>
                                     >(
                                       bloc: cubit,
                                       selector: (state) => state.title,
-                                      validator:
-                                          (value) => validateTitle(
-                                            value,
-                                            localizations,
-                                          ),
+                                      validator: (value) =>
+                                          validateTitle(value, localizations),
                                       onChanged: cubit.updateTitle,
                                       textInputAction: TextInputAction.next,
                                       decoration: InputDecoration(
@@ -278,11 +263,8 @@ class _SongsAddState extends State<SongsAdd>
                                     >(
                                       bloc: cubit,
                                       selector: (state) => state.text,
-                                      validator:
-                                          (value) => validateText(
-                                            value,
-                                            localizations,
-                                          ),
+                                      validator: (value) =>
+                                          validateText(value, localizations),
                                       onChanged: cubit.updateText,
                                       minLines: 12,
                                       maxLines: null,

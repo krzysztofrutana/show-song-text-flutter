@@ -34,13 +34,14 @@ void main() {
 
       const windowManagerChannel = MethodChannel('window_manager');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(windowManagerChannel,
-              (MethodCall methodCall) async {
-        if (methodCall.method == 'isFullScreen') {
-          return false;
-        }
-        return null;
-      });
+          .setMockMethodCallHandler(windowManagerChannel, (
+            MethodCall methodCall,
+          ) async {
+            if (methodCall.method == 'isFullScreen') {
+              return false;
+            }
+            return null;
+          });
 
       await di.init();
 
@@ -52,16 +53,21 @@ void main() {
       mockClientCubit = MockClientCubit();
       mockClientScreenModeCubit = MockClientScreenModeCubit();
 
-      when(() => mockClientCubit.state).thenReturn(const ClientState(
+      when(() => mockClientCubit.state).thenReturn(
+        const ClientState(
           isConnected: true,
           ip: '127.0.0.1',
           connectionStarted: false,
-          connectionError: false));
-      when(() => mockClientCubit.dataStream)
-          .thenAnswer((_) => const Stream.empty());
+          connectionError: false,
+        ),
+      );
+      when(
+        () => mockClientCubit.dataStream,
+      ).thenAnswer((_) => const Stream.empty());
       when(() => mockClientCubit.stop()).thenAnswer((_) async {});
-      when(() => mockClientScreenModeCubit.state)
-          .thenReturn(const ClientScreenModeState(text: 'Test Song Text'));
+      when(
+        () => mockClientScreenModeCubit.state,
+      ).thenReturn(const ClientScreenModeState(text: 'Test Song Text'));
     });
 
     testWidgets('shows song text when connected', (tester) async {
@@ -73,7 +79,8 @@ void main() {
             providers: [
               BlocProvider<ClientCubit>.value(value: mockClientCubit),
               BlocProvider<ClientScreenModeCubit>.value(
-                  value: mockClientScreenModeCubit),
+                value: mockClientScreenModeCubit,
+              ),
             ],
             child: const ClientScreenMode(),
           ),
@@ -86,11 +93,14 @@ void main() {
     });
 
     testWidgets('shows connection dialog when disconnected', (tester) async {
-      when(() => mockClientCubit.state).thenReturn(const ClientState(
+      when(() => mockClientCubit.state).thenReturn(
+        const ClientState(
           isConnected: false,
           ip: '',
           connectionStarted: false,
-          connectionError: false));
+          connectionError: false,
+        ),
+      );
 
       await tester.pumpWidget(
         MaterialApp(
@@ -100,7 +110,8 @@ void main() {
             providers: [
               BlocProvider<ClientCubit>.value(value: mockClientCubit),
               BlocProvider<ClientScreenModeCubit>.value(
-                  value: mockClientScreenModeCubit),
+                value: mockClientScreenModeCubit,
+              ),
             ],
             child: const ClientScreenMode(),
           ),
@@ -120,7 +131,8 @@ void main() {
             providers: [
               BlocProvider<ClientCubit>.value(value: mockClientCubit),
               BlocProvider<ClientScreenModeCubit>.value(
-                  value: mockClientScreenModeCubit),
+                value: mockClientScreenModeCubit,
+              ),
             ],
             child: const ClientScreenMode(),
           ),
@@ -129,8 +141,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('keeps the screen awake for any connection path',
-        (tester) async {
+    testWidgets('keeps the screen awake for any connection path', (
+      tester,
+    ) async {
       clearInteractions(WakelockHelper.instance);
 
       await pumpScreen(tester);
@@ -138,13 +151,17 @@ void main() {
       verify(() => WakelockHelper.instance.enable()).called(1);
     });
 
-    testWidgets('cancel in the IP dialog discards the typed address',
-        (tester) async {
-      when(() => mockClientCubit.state).thenReturn(const ClientState(
+    testWidgets('cancel in the IP dialog discards the typed address', (
+      tester,
+    ) async {
+      when(() => mockClientCubit.state).thenReturn(
+        const ClientState(
           isConnected: false,
           ip: '',
           connectionStarted: false,
-          connectionError: false));
+          connectionError: false,
+        ),
+      );
 
       await pumpScreen(tester);
 
@@ -161,13 +178,17 @@ void main() {
       expect(find.text('192.168.1.20'), findsNothing);
     });
 
-    testWidgets('confirming the IP dialog connects to the typed address',
-        (tester) async {
-      when(() => mockClientCubit.state).thenReturn(const ClientState(
+    testWidgets('confirming the IP dialog connects to the typed address', (
+      tester,
+    ) async {
+      when(() => mockClientCubit.state).thenReturn(
+        const ClientState(
           isConnected: false,
           ip: '',
           connectionStarted: false,
-          connectionError: false));
+          connectionError: false,
+        ),
+      );
       when(() => mockClientCubit.startConnection()).thenAnswer((_) async {});
 
       await pumpScreen(tester);
@@ -180,8 +201,9 @@ void main() {
       verify(() => mockClientCubit.startConnection()).called(1);
     });
 
-    testWidgets('does not ask for the IP when already connected',
-        (tester) async {
+    testWidgets('does not ask for the IP when already connected', (
+      tester,
+    ) async {
       await pumpScreen(tester);
 
       expect(find.byType(AlertDialog), findsNothing);

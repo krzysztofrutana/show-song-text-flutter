@@ -17,18 +17,17 @@ class SortMenu extends StatelessWidget {
           onSelected: (SongsSortOption result) {
             context.read<SongsListComponentBloc>().add(ChangeSortEvent(result));
           },
-          itemBuilder:
-              (BuildContext context) => <PopupMenuEntry<SongsSortOption>>[
+          itemBuilder: (BuildContext context) =>
+              <PopupMenuEntry<SongsSortOption>>[
                 PopupMenuItem<SongsSortOption>(
                   value: SongsSortOption.latest,
                   child: Row(
                     children: [
                       Icon(
                         Icons.check,
-                        color:
-                            state.sortOption == SongsSortOption.latest
-                                ? Colors.red
-                                : Colors.transparent,
+                        color: state.sortOption == SongsSortOption.latest
+                            ? Colors.red
+                            : Colors.transparent,
                       ),
                       const SizedBox(width: 8),
                       Text(localizations.latest),
@@ -41,10 +40,9 @@ class SortMenu extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.check,
-                        color:
-                            state.sortOption == SongsSortOption.oldest
-                                ? Colors.red
-                                : Colors.transparent,
+                        color: state.sortOption == SongsSortOption.oldest
+                            ? Colors.red
+                            : Colors.transparent,
                       ),
                       const SizedBox(width: 8),
                       Text(localizations.oldest),
@@ -59,8 +57,8 @@ class SortMenu extends StatelessWidget {
                         Icons.check,
                         color:
                             state.sortOption == SongsSortOption.artistAndTitle
-                                ? Colors.red
-                                : Colors.transparent,
+                            ? Colors.red
+                            : Colors.transparent,
                       ),
                       const SizedBox(width: 8),
                       Text(localizations.byArtistAndTitle),
@@ -73,10 +71,9 @@ class SortMenu extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.check,
-                        color:
-                            state.sortOption == SongsSortOption.title
-                                ? Colors.red
-                                : Colors.transparent,
+                        color: state.sortOption == SongsSortOption.title
+                            ? Colors.red
+                            : Colors.transparent,
                       ),
                       const SizedBox(width: 8),
                       Text(localizations.byTitle),

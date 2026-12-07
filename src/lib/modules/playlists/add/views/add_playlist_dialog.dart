@@ -38,10 +38,9 @@ class AddPlaylistDialog extends StatelessWidget {
                       }
                       return null;
                     },
-                    onChanged:
-                        (value) => context.read<AddPlaylistBloc>().add(
-                          PlaylistAddNameChange(value),
-                        ),
+                    onChanged: (value) => context.read<AddPlaylistBloc>().add(
+                      PlaylistAddNameChange(value),
+                    ),
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) => _onSave(context),
                     autofocus: true,

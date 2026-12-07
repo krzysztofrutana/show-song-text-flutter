@@ -4,15 +4,18 @@ import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repo
 
 mixin PlaylistEditValidator {
   String? validateName(
-      String? value, String playlistId, AppLocalizations localizations) {
+    String? value,
+    String playlistId,
+    AppLocalizations localizations,
+  ) {
     if (value == null || value.isEmpty) {
       return localizations.nameIsRequired;
     }
 
     final playlistsRepository = sl<PlaylistsRepository>();
-    if (playlistsRepository
-        .getAllPlaylists()
-        .any((s) => s.name == value && s.uuid != playlistId)) {
+    if (playlistsRepository.getAllPlaylists().any(
+      (s) => s.name == value && s.uuid != playlistId,
+    )) {
       return localizations.thereIsAlreadyPlaylistWithThisName;
     }
 

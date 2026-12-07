@@ -39,22 +39,22 @@ class PlaylistsListComponentState extends Equatable {
 
   @override
   List<Object?> get props => [
-        data,
-        choosePlaylists,
-        selectedPlaylists,
-        status,
-        errorMessage,
-        searchQuery
-      ];
+    data,
+    choosePlaylists,
+    selectedPlaylists,
+    status,
+    errorMessage,
+    searchQuery,
+  ];
 }
 
 final class PlaylistsListComponentInitialState
     extends PlaylistsListComponentState {
   const PlaylistsListComponentInitialState()
-      : super(
-          data: const [],
-          choosePlaylists: false,
-          selectedPlaylists: const [],
-          status: PlaylistsListStatus.initial,
-        );
+    : super(
+        data: const [],
+        choosePlaylists: false,
+        selectedPlaylists: const [],
+        status: PlaylistsListStatus.initial,
+      );
 }

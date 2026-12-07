@@ -57,8 +57,9 @@ void main() {
           state: ResultState.artistsToChooseFinded,
         );
         result.songsToChoose = [findedSong];
-        when(() => mockService.searchByArtist(any()))
-            .thenAnswer((_) async => result);
+        when(
+          () => mockService.searchByArtist(any()),
+        ).thenAnswer((_) async => result);
       },
       build: () => cubit,
       seed: () => cubit.state.copyWith(song: songToFind),
@@ -78,8 +79,9 @@ void main() {
           state: ResultState.songsToChooseFinded,
         );
         result.songsToChoose = [findedSong];
-        when(() => mockService.searchByTitle(any()))
-            .thenAnswer((_) async => result);
+        when(
+          () => mockService.searchByTitle(any()),
+        ).thenAnswer((_) async => result);
       },
       build: () => cubit,
       seed: () => cubit.state.copyWith(song: songToFind),
@@ -99,8 +101,9 @@ void main() {
           state: ResultState.artistsToChooseFinded,
         );
         result.songsToChoose = [findedSong];
-        when(() => mockService.searchByArtistAndTitle(any(), any()))
-            .thenAnswer((_) async => result);
+        when(
+          () => mockService.searchByArtistAndTitle(any(), any()),
+        ).thenAnswer((_) async => result);
       },
       build: () => cubit,
       seed: () => cubit.state.copyWith(song: songToFind),
@@ -120,19 +123,22 @@ void main() {
           state: ResultState.textFinded,
         );
         result.text = 'Przykładowy tekst piosenki';
-        when(() => mockService.searchTextByLink(any(), any()))
-            .thenAnswer((_) async => result);
+        when(
+          () => mockService.searchTextByLink(any(), any()),
+        ).thenAnswer((_) async => result);
       },
       build: () => cubit,
-      seed: () => cubit.state.copyWith(
-        song: songToFind,
-        choosenSong: findedSong,
-      ),
+      seed: () =>
+          cubit.state.copyWith(song: songToFind, choosenSong: findedSong),
       act: (cubit) => cubit.searchByChoosenSong(),
       expect: () => [
         isA<SongSearchState>()
             .having((s) => s.status, 'status', ResultState.textFinded)
-            .having((s) => s.findedText, 'findedText', 'Przykładowy tekst piosenki'),
+            .having(
+              (s) => s.findedText,
+              'findedText',
+              'Przykładowy tekst piosenki',
+            ),
       ],
     );
 
@@ -143,8 +149,9 @@ void main() {
           song: songToFind,
           state: ResultState.cannotFindAnyArtists,
         );
-        when(() => mockService.searchByArtist(any()))
-            .thenAnswer((_) async => result);
+        when(
+          () => mockService.searchByArtist(any()),
+        ).thenAnswer((_) async => result);
       },
       build: () => cubit,
       seed: () => cubit.state.copyWith(song: songToFind),

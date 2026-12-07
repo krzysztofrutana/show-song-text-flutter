@@ -59,8 +59,9 @@ void main() {
     blocTest<PresentationBloc, PresentationState>(
       'emits PresentationActive with songs from playlist when PlaylistPresentation is added',
       setUp: () {
-        when(() => mockPlaylistsRepository.getPlaylist('p1'))
-            .thenReturn(testPlaylist);
+        when(
+          () => mockPlaylistsRepository.getPlaylist('p1'),
+        ).thenReturn(testPlaylist);
         when(() => mockSongsRepository.getAllSongs()).thenReturn([testSong]);
       },
       build: () => bloc,
@@ -75,9 +76,7 @@ void main() {
       seed: () => PresentationActive(songs: [testSong]),
       build: () => bloc,
       act: (bloc) => bloc.add(ClearPresentationStore()),
-      expect: () => [
-        isA<PresentationInitial>(),
-      ],
+      expect: () => [isA<PresentationInitial>()],
     );
   });
 }

@@ -26,71 +26,68 @@ class _SongPlaylistsListComponentState
 
     return InputDecorator(
       decoration: InputDecoration(
-        labelText:
-            AppLocalizations.of(context)!.playlistsToWhichSongHasBeenAdded,
+        labelText: AppLocalizations.of(
+          context,
+        )!.playlistsToWhichSongHasBeenAdded,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(0)),
       ),
-      child:
-          playlists.isEmpty
-              ? Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: widget.onAddToPlaylist,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                          Theme.of(context).scaffoldBackgroundColor,
-                      foregroundColor:
-                          Theme.of(context).colorScheme.onSurface,
-                      elevation: 0,
-                      shape: const RoundedRectangleBorder(),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    child: Column(
-                      children: [
-                        const Icon(Icons.playlist_add),
-                        const SizedBox(height: 4),
-                        Text(AppLocalizations.of(context)!.addToFirstPlaylist),
-                      ],
-                    ),
+      child: playlists.isEmpty
+          ? Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: widget.onAddToPlaylist,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                    foregroundColor: Theme.of(context).colorScheme.onSurface,
+                    elevation: 0,
+                    shape: const RoundedRectangleBorder(),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  child: Column(
+                    children: [
+                      const Icon(Icons.playlist_add),
+                      const SizedBox(height: 4),
+                      Text(AppLocalizations.of(context)!.addToFirstPlaylist),
+                    ],
                   ),
                 ),
-              )
-              : Container(
-                padding: const EdgeInsets.all(4),
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: playlists.length,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemBuilder: (context, index) {
-                    final playlistModel = playlists[index];
-                    return ListTile(
-                      title: Text(playlistModel.playlist.name),
-                      subtitle: Text(
-                        AppLocalizations.of(
-                          context,
-                        )!.position(playlistModel.position + 1),
-                      ),
-                      titleTextStyle: Theme.of(
-                        context,
-                      ).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                      contentPadding: const EdgeInsets.only(),
-                      trailing: IconButton(
-                        onPressed: () {
-                          _removeSongFromPlaylist(playlistModel, context);
-                        },
-                        color: Colors.red,
-                        icon: const Icon(Icons.highlight_remove_outlined),
-                      ),
-                    );
-                  },
-                ),
               ),
+            )
+          : Container(
+              padding: const EdgeInsets.all(4),
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: playlists.length,
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (context, index) {
+                  final playlistModel = playlists[index];
+                  return ListTile(
+                    title: Text(playlistModel.playlist.name),
+                    subtitle: Text(
+                      AppLocalizations.of(
+                        context,
+                      )!.position(playlistModel.position + 1),
+                    ),
+                    titleTextStyle: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                    contentPadding: const EdgeInsets.only(),
+                    trailing: IconButton(
+                      onPressed: () {
+                        _removeSongFromPlaylist(playlistModel, context);
+                      },
+                      color: Colors.red,
+                      icon: const Icon(Icons.highlight_remove_outlined),
+                    ),
+                  );
+                },
+              ),
+            ),
     );
   }
 

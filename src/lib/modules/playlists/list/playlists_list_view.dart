@@ -51,126 +51,131 @@ class _PlaylistsListState extends State<PlaylistsList> with InterstitialAds {
           onPressed: () => _showCreatePlaylistModal(context),
         ),
       ),
-      bottomNavigationBar: BlocBuilder<
-        PlaylistsListComponentBloc,
-        PlaylistsListComponentState
-      >(
-        builder: (internalContext, state) {
-          final localizations = AppLocalizations.of(context)!;
-          const double iconSize = 18;
+      bottomNavigationBar:
+          BlocBuilder<PlaylistsListComponentBloc, PlaylistsListComponentState>(
+            builder: (internalContext, state) {
+              final localizations = AppLocalizations.of(context)!;
+              const double iconSize = 18;
 
-          return Visibility(
-            visible: state.choosePlaylists == true,
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        internalContext.read<PlaylistsListComponentBloc>().add(
-                          ClearSelectedPlaylists(),
-                        );
+              return Visibility(
+                visible: state.choosePlaylists == true,
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            internalContext
+                                .read<PlaylistsListComponentBloc>()
+                                .add(ClearSelectedPlaylists());
 
-                        internalContext.read<PlaylistsListComponentBloc>().add(
-                          ChoosePlaylistChangeEvent(value: false),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        foregroundColor:
-                            Theme.of(context).colorScheme.onSurface,
-                        elevation: 0,
-                        shape: const RoundedRectangleBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                      child: Column(
-                        children: [
-                          const Icon(Icons.cancel_outlined, size: iconSize),
-                          const SizedBox(height: 5),
-                          Text(
-                            localizations.cancel,
-                            style: Theme.of(context).textTheme.labelMedium,
-                            textAlign: TextAlign.center,
+                            internalContext
+                                .read<PlaylistsListComponentBloc>()
+                                .add(ChoosePlaylistChangeEvent(value: false));
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Theme.of(
+                              context,
+                            ).scaffoldBackgroundColor,
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.onSurface,
+                            elevation: 0,
+                            shape: const RoundedRectangleBorder(),
+                            padding: const EdgeInsets.symmetric(vertical: 15),
                           ),
-                        ],
+                          child: Column(
+                            children: [
+                              const Icon(Icons.cancel_outlined, size: iconSize),
+                              const SizedBox(height: 5),
+                              Text(
+                                localizations.cancel,
+                                style: Theme.of(context).textTheme.labelMedium,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () =>
+                              _showDeleteConfirmModal(internalContext),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Theme.of(
+                              context,
+                            ).scaffoldBackgroundColor,
+                            foregroundColor: Colors.red,
+                            elevation: 0,
+                            shape: const RoundedRectangleBorder(),
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                          ),
+                          child: Column(
+                            children: [
+                              const ImageIcon(
+                                AssetImage('assets/images/icons/delete.png'),
+                                size: iconSize,
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                localizations.delete,
+                                style: Theme.of(context).textTheme.labelMedium,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () =>
+                              _runPresentationForSelected(internalContext),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Theme.of(
+                              context,
+                            ).scaffoldBackgroundColor,
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.onSurface,
+                            elevation: 0,
+                            shape: const RoundedRectangleBorder(),
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                          ),
+                          child: Column(
+                            children: [
+                              const ImageIcon(
+                                AssetImage(
+                                  'assets/images/icons/presentation.png',
+                                ),
+                                size: iconSize,
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                localizations.presentationScreen,
+                                style: Theme.of(context).textTheme.labelMedium,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () => _showDeleteConfirmModal(internalContext),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        foregroundColor: Colors.red,
-                        elevation: 0,
-                        shape: const RoundedRectangleBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                      child: Column(
-                        children: [
-                          const ImageIcon(
-                            AssetImage('assets/images/icons/delete.png'),
-                            size: iconSize,
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            localizations.delete,
-                            style: Theme.of(context).textTheme.labelMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed:
-                          () => _runPresentationForSelected(internalContext),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        foregroundColor:
-                            Theme.of(context).colorScheme.onSurface,
-                        elevation: 0,
-                        shape: const RoundedRectangleBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                      child: Column(
-                        children: [
-                          const ImageIcon(
-                            AssetImage('assets/images/icons/presentation.png'),
-                            size: iconSize,
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            localizations.presentationScreen,
-                            style: Theme.of(context).textTheme.labelMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
+                ),
+              );
+            },
+          ),
     );
   }
 
   Future<void> _showDeleteConfirmModal(BuildContext parentContext) async {
     final localizations = AppLocalizations.of(context)!;
-    final selectedPlaylistsLength =
-        parentContext
-            .read<PlaylistsListComponentBloc>()
-            .state
-            .selectedPlaylists
-            .length;
+    final selectedPlaylistsLength = parentContext
+        .read<PlaylistsListComponentBloc>()
+        .state
+        .selectedPlaylists
+        .length;
 
     if (selectedPlaylistsLength == 0) {
       return showDialog<void>(
@@ -274,12 +279,11 @@ class _PlaylistsListState extends State<PlaylistsList> with InterstitialAds {
 
   void _runPresentationForSelected(BuildContext parentContext) async {
     final localizations = AppLocalizations.of(parentContext)!;
-    final selectedPlaylistsLength =
-        parentContext
-            .read<PlaylistsListComponentBloc>()
-            .state
-            .selectedPlaylists
-            .length;
+    final selectedPlaylistsLength = parentContext
+        .read<PlaylistsListComponentBloc>()
+        .state
+        .selectedPlaylists
+        .length;
 
     if (selectedPlaylistsLength == 0) {
       return showDialog<void>(
@@ -334,11 +338,10 @@ class _PlaylistsListState extends State<PlaylistsList> with InterstitialAds {
         },
       );
     } else {
-      final selectedPlaylists =
-          parentContext
-              .read<PlaylistsListComponentBloc>()
-              .state
-              .selectedPlaylists;
+      final selectedPlaylists = parentContext
+          .read<PlaylistsListComponentBloc>()
+          .state
+          .selectedPlaylists;
 
       final playlist = sl<PlaylistsRepository>().getPlaylist(
         selectedPlaylists[0],

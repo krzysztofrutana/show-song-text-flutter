@@ -288,7 +288,10 @@ class SearchAppBar extends StatelessWidget {
       // The bar is rebuilt after every reload - start from the active query,
       // otherwise the list stays filtered by an invisible text.
       child: TextFormField(
-        initialValue: context.read<PlaylistsListComponentBloc>().state.searchQuery,
+        initialValue: context
+            .read<PlaylistsListComponentBloc>()
+            .state
+            .searchQuery,
         onChanged: (value) => context.read<PlaylistsListComponentBloc>().add(
           SearchPlaylistsEvent(value),
         ),
