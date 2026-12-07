@@ -232,5 +232,69 @@ void main() {
       tester.view.resetPhysicalSize();
       debugDefaultTargetPlatformOverride = null;
     });
+
+    testWidgets('a pedal scrolls the song, then moves to the next one', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            RepositoryProvider<SharedPreferences>.value(
+              value: LocalStorage.instance,
+            ),
+            RepositoryProvider<RecordingService>.value(
+              value: RecordingServiceMock(),
+            ),
+            RepositoryProvider<InterstitialAdService>.value(value: ads),
+            BlocProvider.value(value: presentationBlock),
+            BlocProvider.value(value: serverCubit),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: PresentationView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      ScrollPosition songPosition() => tester
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byType(PageView),
+                  matching: find.byType(Scrollable),
+                )
+                .at(1),
+          )
+          .position;
+
+      expect(songPosition().maxScrollExtent, greaterThan(0));
+      expect(songPosition().pixels, 0);
+
+      // Down scrolls within the song, the title stays.
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+      await tester.pumpAndSettle(const Duration(milliseconds: 300));
+      expect(songPosition().pixels, greaterThan(0));
+      expect(find.text('1/2'), findsOneWidget);
+
+      // Up at the beginning of the first song stays on it.
+      for (var i = 0; i < 3; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+        await tester.pumpAndSettle(const Duration(milliseconds: 300));
+      }
+      expect(songPosition().pixels, 0);
+      expect(find.text('1/2'), findsOneWidget);
+
+      // Pressing down until the end moves to the next song.
+      for (var i = 0; i < 30 && find.text('1/2').evaluate().isNotEmpty; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle(const Duration(milliseconds: 300));
+      }
+      expect(find.text('2/2'), findsOneWidget);
+    });
   });
 }

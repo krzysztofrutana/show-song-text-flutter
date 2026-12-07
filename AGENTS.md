@@ -74,6 +74,7 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`), l10n files (`src/lib
 ## Presentation
 - Only vertical scrolling exists (one page per song). The horizontal "fit to screen" mode was removed on purpose - do not reintroduce it
 - Font size from settings is applied once; the system text scale is applied by `Text` itself (same on presenter and client)
+- Keys / page turner pedals: Down, PageDown and Space scroll the song by 80 % of the screen and move to the next song at its end; Up and PageUp scroll back and move to the previous song at its beginning; Left / Right switch songs
 
 ## Platform Notes
 - Android: Mobile Ads initialized in `InitializeScreen` after the consent flow

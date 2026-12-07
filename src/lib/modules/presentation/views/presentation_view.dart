@@ -111,6 +111,9 @@ class _PresentationViewState extends State<PresentationView> {
     FullScreenHelper.instance.setFullScreen(false);
     WakelockHelper.instance.disable();
     _pageViewController.dispose();
+    for (final controller in _songScrollControllers.values) {
+      controller.dispose();
+    }
     _clearClients();
     _presentationBloc.add(ClearPresentationStore());
     // Never during a presentation - only when it is over.
@@ -118,10 +121,35 @@ class _PresentationViewState extends State<PresentationView> {
     super.dispose();
   }
 
+  /// Keys sent by page turner pedals (and keyboards): down / page down /
+  /// space scroll the song forward and move to the next song at its end; up /
+  /// page up scroll back and move to the previous song at its beginning.
+  static final _forwardKeys = {
+    LogicalKeyboardKey.pageDown,
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.space,
+  };
+  static final _backKeys = {
+    LogicalKeyboardKey.pageUp,
+    LogicalKeyboardKey.arrowUp,
+  };
+
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    // Holding a pedal repeats the key - keep scrolling.
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
 
     final key = event.logicalKey;
+    if (_forwardKeys.contains(key)) {
+      _throttle(() => _scrollSong(forward: true));
+      return KeyEventResult.handled;
+    }
+    if (_backKeys.contains(key)) {
+      _throttle(() => _scrollSong(forward: false));
+      return KeyEventResult.handled;
+    }
+    if (event is KeyRepeatEvent) return KeyEventResult.ignored;
     if (key == LogicalKeyboardKey.arrowRight) {
       _throttle(_handleNextSong);
       return KeyEventResult.handled;
@@ -200,7 +228,7 @@ class _PresentationViewState extends State<PresentationView> {
                                 _onCurrentPageChanged();
                               },
                               itemBuilder: (context, index) =>
-                                  _buildPage(_pages[index]),
+                                  _buildPage(index),
                             ),
                     ),
                   ),
@@ -231,10 +259,50 @@ class _PresentationViewState extends State<PresentationView> {
     );
   }
 
-  Widget _buildPage(PresentationSongInfo page) {
+  /// Part of the visible text a pedal press scrolls by - the last lines stay
+  /// visible, so the singer does not lose the place.
+  static const _pedalScrollFraction = 0.8;
+
+  /// Scroll controllers of the songs, by page index.
+  final Map<int, ScrollController> _songScrollControllers = {};
+
+  ScrollController _songScrollController(int index) =>
+      _songScrollControllers.putIfAbsent(index, ScrollController.new);
+
+  void _scrollSong({required bool forward}) {
+    final controller = _songScrollControllers[_currentIndex];
+    if (controller == null || !controller.hasClients) {
+      forward ? _handleNextSong() : _handlePreviousSong();
+      return;
+    }
+
+    final position = controller.position;
+    final atEdge = forward
+        ? position.pixels >= position.maxScrollExtent - 1
+        : position.pixels <= position.minScrollExtent + 1;
+    if (atEdge) {
+      forward ? _handleNextSong() : _handlePreviousSong();
+      return;
+    }
+
+    final step = position.viewportDimension * _pedalScrollFraction;
+    final target = (position.pixels + (forward ? step : -step)).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    controller.animateTo(
+      target,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
+  }
+
+  Widget _buildPage(int index) {
+    final page = _pages[index];
     // Only the user's font size is set here - the system text scale is
     // applied once by [Text] itself (the same way as on the client screen).
     return SingleChildScrollView(
+      controller: _songScrollController(index),
       child: SizedBox(
         width: double.infinity,
         child: Text(
