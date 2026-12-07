@@ -140,15 +140,16 @@ class SongsUIHelper {
     VoidCallback? onSuccess,
   }) async {
     final localizations = AppLocalizations.of(context)!;
-    context.read<AddPlaylistBloc>().add(
-      PlaylistSetSelectedSongs(selectedSongsIds),
-    );
-
     final result = await showDialog<String?>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) {
-        return AddPlaylistDialog();
+        return BlocProvider(
+          create: (_) =>
+              AddPlaylistBloc(playlistsRepository: context.read())
+                ..add(PlaylistSetSelectedSongs(selectedSongsIds)),
+          child: AddPlaylistDialog(),
+        );
       },
     );
 

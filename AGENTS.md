@@ -24,7 +24,7 @@ flutter build apk        # Build Android APK
 ## Architecture
 - **Entry point:** `src/lib/main.dart`
 - **Init order:** `DataCollections.initCollections()` (Hive) → `LocalStorage.init()` (SharedPrefs) → `di.init()` (GetIt) → `FullScreenHelper.init()` → `WakelockHelper.init()`. The Mobile Ads SDK is initialized later in `InitializeScreen` via `AdMobInitializationHelper`, only after the UMP consent flow (Android only)
-- **DI:** GetIt container (`src/lib/injection_container.dart`) holds services and repositories only. It is read solely by the composition root `AppDependencies` (`src/lib/app_dependencies.dart`), which exposes them with `RepositoryProvider` and creates the app-wide blocs. Blocs, cubits and services take dependencies as required constructor parameters; widgets use `context.read<T>()`. Do not call `sl` anywhere else
+- **DI:** GetIt container (`src/lib/injection_container.dart`) holds services and repositories only. It is read solely by the composition root `AppDependencies` (`src/lib/app_dependencies.dart`), which exposes them with `RepositoryProvider` and creates the app-wide blocs. Blocs used by one screen or dialog (search, add playlist, client screen, edit forms) are created by that screen, not globally. Blocs, cubits and services take dependencies as required constructor parameters; widgets use `context.read<T>()`. Do not call `sl` anywhere else
 - **State:** flutter_bloc (Cubits/Blocs)
 - **Storage:** Hive (local DB), SharedPreferences
 - **Reactive data:** repositories expose `watch*` streams (`Box.watchQuery` in `src/lib/helpers/box_watch.dart`); list blocs subscribe with `emit.forEach`, so screens never reload lists by hand after a write

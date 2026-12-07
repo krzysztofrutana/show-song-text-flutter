@@ -248,8 +248,9 @@ class _PlaylistsListState extends State<PlaylistsList> {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
-        return BlocProvider.value(
-          value: parentContext.read<AddPlaylistBloc>(),
+        return BlocProvider(
+          create: (_) =>
+              AddPlaylistBloc(playlistsRepository: parentContext.read()),
           child: AddPlaylistDialog(),
         );
       },

@@ -2,17 +2,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/injection_container.dart';
-import 'package:pomocnik_wokalisty/modules/client_screen_mode/cubit/client_screen_mode_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/localization/bloc/localization_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/navigations/drawer/bloc/navigation_drawer_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/recordings_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/common/cubit/song_search_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/theme/bloc/theme_cubit.dart';
 import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
@@ -62,9 +59,6 @@ class AppDependencies extends StatelessWidget {
             create: (_) =>
                 PlaylistsListComponentBloc(playlistsRepository: sl()),
           ),
-          BlocProvider(
-            create: (_) => AddPlaylistBloc(playlistsRepository: sl()),
-          ),
           BlocProvider(create: (_) => ServerCubit(server: sl())),
           BlocProvider(
             create: (_) => ClientCubit(client: sl(), prefs: sl()),
@@ -75,8 +69,6 @@ class AppDependencies extends StatelessWidget {
               playlistsRepository: sl(),
             ),
           ),
-          BlocProvider(create: (_) => ClientScreenModeCubit()),
-          BlocProvider(create: (_) => SongSearchCubit(tekstowoService: sl())),
         ],
         child: child,
       ),

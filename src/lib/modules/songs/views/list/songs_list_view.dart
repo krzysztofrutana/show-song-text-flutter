@@ -425,8 +425,10 @@ class _SongsListState extends State<SongsList> {
       final searchResult = await showDialog<SearchDialogResultModel>(
         context: builderContext,
         builder: (_) {
-          return BlocProvider.value(
-            value: builderContext.read<SongSearchCubit>(),
+          // A fresh search for every dialog.
+          return BlocProvider(
+            create: (_) =>
+                SongSearchCubit(tekstowoService: builderContext.read()),
             child: SearchDialog(
               songToFind: songToFind,
               sourceView: SearchSourceViewEnum.songAddForm,

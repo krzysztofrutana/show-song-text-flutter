@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pomocnik_wokalisty/helpers/initialization_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
+import 'package:pomocnik_wokalisty/modules/client_screen_mode/cubit/client_screen_mode_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/client_screen_mode/views/client_screen_mode.dart';
 import 'package:pomocnik_wokalisty/modules/dialogs/policy_dialog.dart';
 import 'package:pomocnik_wokalisty/modules/localization/bloc/localization_cubit.dart';
@@ -457,7 +458,12 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
     final page = item.page;
     if (page == null) {
       navigator.push(
-        MaterialPageRoute(builder: (_) => const ClientScreenMode()),
+        MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => ClientScreenModeCubit(),
+            child: const ClientScreenMode(),
+          ),
+        ),
       );
     } else {
       context.read<NavigationDrawerBloc>().add(NavigateToEvent(page));
