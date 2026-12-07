@@ -28,10 +28,12 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        minSdkVersion flutter.minSdkVersion
     }
 
     signingConfigs {
+        if (!keystorePropertiesFile.exists()) {
+            logger.warn("key.properties not found - release build will be signed with the debug key.")
+        }
         create("release") {
             keyAlias = keystoreProperties["keyAlias"] as String
             keyPassword = keystoreProperties["keyPassword"] as String
@@ -42,7 +44,9 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = keystorePropertiesFile.exists()
+                ? signingConfigs.getByName("release")
+                : signingConfigs.getByName("debug")
         }
     }
 }
