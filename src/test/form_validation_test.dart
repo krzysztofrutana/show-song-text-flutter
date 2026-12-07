@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:nested/nested.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/views/add_playlist_dialog.dart';
@@ -72,7 +71,7 @@ void main() {
   final mockRecordingsRepository = MockRecordingsRepository();
 
   /// Screens read repositories from the widget tree.
-  List<SingleChildWidget> repositories() => [
+  List<RepositoryProvider<Object>> repositories() => [
     RepositoryProvider<SongsRepository>.value(value: mockSongsRepository),
     RepositoryProvider<PlaylistsRepository>.value(
       value: mockPlaylistsRepository,
