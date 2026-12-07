@@ -45,10 +45,11 @@ class PlaylistsListComponentBloc
           data: _filterPlaylists(playlists, state.searchQuery),
         );
       },
-      onError: (error, _) => state.copyWith(
-        status: PlaylistsListStatus.error,
-        errorMessage: error.toString(),
-      ),
+      onError: (error, stackTrace) {
+        // Reaches the BlocObserver, which reports it.
+        addError(error, stackTrace);
+        return state.copyWith(status: PlaylistsListStatus.error);
+      },
     );
   }
 

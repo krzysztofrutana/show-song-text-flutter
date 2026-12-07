@@ -10,7 +10,6 @@ class SongsListComponentState extends Equatable {
     required this.chooseSongs,
     required this.selectedSongs,
     this.status = SongsListStatus.initial,
-    this.errorMessage = '',
     this.searchQuery = '',
     this.sortOption = SongsSortOption.latest,
   });
@@ -19,7 +18,6 @@ class SongsListComponentState extends Equatable {
   final bool chooseSongs;
   final List<Song> data;
   final SongsListStatus status;
-  final String errorMessage;
   final String searchQuery;
   final SongsSortOption sortOption;
 
@@ -28,7 +26,6 @@ class SongsListComponentState extends Equatable {
     bool? chooseSongs,
     List<Song>? data,
     SongsListStatus? status,
-    String? errorMessage,
     String? searchQuery,
     SongsSortOption? sortOption,
   }) {
@@ -37,7 +34,6 @@ class SongsListComponentState extends Equatable {
       chooseSongs: chooseSongs ?? this.chooseSongs,
       selectedSongs: selectedSongs ?? this.selectedSongs,
       status: status ?? this.status,
-      errorMessage: errorMessage ?? this.errorMessage,
       searchQuery: searchQuery ?? this.searchQuery,
       sortOption: sortOption ?? this.sortOption,
     );
@@ -49,7 +45,6 @@ class SongsListComponentState extends Equatable {
     chooseSongs,
     selectedSongs,
     status,
-    errorMessage,
     searchQuery,
     sortOption,
   ];

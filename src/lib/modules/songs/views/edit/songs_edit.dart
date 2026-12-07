@@ -7,6 +7,7 @@ import 'package:pomocnik_wokalisty/ads/ad_banner.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
+import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/recordings/cubit/recording_cubit.dart';
@@ -475,9 +476,11 @@ class _SongsEditState extends State<SongsEdit> with SongEditValidator {
           UIHelper.showErrorSnackBar(context, loc.audioDownloadFailed);
         }
       }
-    } catch (e) {
+    } catch (error, stackTrace) {
+      // Network or YouTube errors are not meaningful to the user.
+      ErrorReporting.report(error, stackTrace);
       if (mounted) {
-        UIHelper.showErrorSnackBar(context, loc.errorWithMessage('$e'));
+        UIHelper.showErrorSnackBar(context, loc.audioDownloadFailed);
       }
     }
   }

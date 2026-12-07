@@ -75,10 +75,11 @@ class SongsListComponentBloc
           data: _visibleSongs(state.searchQuery, state.sortOption),
         );
       },
-      onError: (error, _) => state.copyWith(
-        status: SongsListStatus.error,
-        errorMessage: error.toString(),
-      ),
+      onError: (error, stackTrace) {
+        // Reaches the BlocObserver, which reports it.
+        addError(error, stackTrace);
+        return state.copyWith(status: SongsListStatus.error);
+      },
     );
   }
 
