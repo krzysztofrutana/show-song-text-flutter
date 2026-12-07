@@ -14,18 +14,36 @@ class InterstitialAdService {
   InterstitialAdService({
     AdMobInitializationHelper? consent,
     this.showEvery = 3,
-  }) : _consent = consent ?? AdMobInitializationHelper();
+    this.maxAdAge = const Duration(hours: 1),
+    DateTime Function()? now,
+  }) : _consent = consent ?? AdMobInitializationHelper(),
+       _now = now ?? DateTime.now;
 
   final AdMobInitializationHelper _consent;
   final int showEvery;
 
+  /// A preloaded ad older than this is replaced instead of shown - an ad
+  /// that waited too long may no longer be served.
+  final Duration maxAdAge;
+  final DateTime Function() _now;
+
   int _counter = 0;
   InterstitialAd? _ad;
+  DateTime? _loadedAt;
   bool _loading = false;
 
-  /// Loads an ad in the background if none is ready. Safe to call often.
+  bool get _hasFreshAd {
+    final loadedAt = _loadedAt;
+    return _ad != null &&
+        loadedAt != null &&
+        _now().difference(loadedAt) < maxAdAge;
+  }
+
+  /// Loads an ad in the background if no fresh one is ready. Safe to call
+  /// often.
   Future<void> preload() async {
-    if (!Platform.isAndroid || _ad != null || _loading) return;
+    if (!Platform.isAndroid || _hasFreshAd || _loading) return;
+    _discardAd();
     _loading = true;
 
     try {
@@ -57,6 +75,7 @@ class InterstitialAdService {
             },
           );
           _ad = ad;
+          _loadedAt = _now();
         },
         onAdFailedToLoad: (error) {
           _loading = false;
@@ -71,7 +90,7 @@ class InterstitialAdService {
   void maybeShow() {
     _counter++;
     final ad = _ad;
-    if (_counter < showEvery || ad == null) {
+    if (_counter < showEvery || ad == null || !_hasFreshAd) {
       preload();
       return;
     }
@@ -79,6 +98,7 @@ class InterstitialAdService {
     _counter = 0;
     // An ad can be shown only once - forget it so it is never reused.
     _ad = null;
+    _loadedAt = null;
     try {
       ad.show();
     } catch (e) {
@@ -88,8 +108,11 @@ class InterstitialAdService {
     }
   }
 
-  void dispose() {
+  void _discardAd() {
     _ad?.dispose();
     _ad = null;
+    _loadedAt = null;
   }
+
+  void dispose() => _discardAd();
 }
