@@ -109,6 +109,7 @@ void main() {
 
     setUp(() {
       mockAddPlaylistBloc = MockAddPlaylistBloc();
+      when(() => mockAddPlaylistBloc.isNameTaken(any())).thenReturn(false);
       mockPlaylistsListComponentBloc = MockPlaylistsListComponentBloc();
 
       when(() => mockAddPlaylistBloc.state).thenReturn(
@@ -236,6 +237,7 @@ void main() {
         ),
       );
       when(() => mockSongsEditCubit.initForm(any())).thenReturn(null);
+      when(() => mockSongsEditCubit.isTitleTaken(any())).thenReturn(false);
     });
 
     testWidgets(
@@ -430,6 +432,7 @@ void main() {
         ),
       );
       when(() => mockSongsEditCubit.initForm(any())).thenReturn(null);
+      when(() => mockSongsEditCubit.isTitleTaken(any())).thenReturn(false);
     });
 
     testWidgets(

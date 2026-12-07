@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/name_compare.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:uuid/uuid.dart';
@@ -46,8 +47,8 @@ class SongsAddCubit extends Cubit<SongsAddState> {
     await _songsRepository.addSong(
       Song(
         uuid: songId,
-        title: state.title,
-        author: state.author,
+        title: state.title.trim(),
+        author: state.author.trim(),
         text: state.text,
       ),
     );
@@ -56,8 +57,9 @@ class SongsAddCubit extends Cubit<SongsAddState> {
   }
 
   /// Song titles must be unique.
-  bool isTitleTaken(String title) =>
-      _songsRepository.getAllSongs().any((song) => song.title == title);
+  bool isTitleTaken(String title) => _songsRepository.getAllSongs().any(
+    (song) => isSameName(song.title, title),
+  );
 
   bool get isModified =>
       state.author.isNotEmpty ||

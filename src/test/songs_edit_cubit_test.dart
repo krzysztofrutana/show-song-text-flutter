@@ -240,4 +240,24 @@ void main() {
 
     verifyNever(() => fileStorage.deleteIfStored(any()));
   });
+
+  test('isTitleTaken ignores the edited song and letter case', () {
+    when(() => repository.getAllSongs()).thenReturn([
+      songWithUrl,
+      const Song(uuid: '2', title: 'Other', author: 'A', text: 'x'),
+    ]);
+
+    expect(cubit.isTitleTaken('title'), isFalse);
+    expect(cubit.isTitleTaken(' other '), isTrue);
+  });
+
+  test('save trims the title and author', () async {
+    cubit.updateTitle('  Title ');
+    cubit.updateAuthor(' Author  ');
+    await cubit.save();
+
+    final song = savedSong();
+    expect(song.title, 'Title');
+    expect(song.author, 'Author');
+  });
 }

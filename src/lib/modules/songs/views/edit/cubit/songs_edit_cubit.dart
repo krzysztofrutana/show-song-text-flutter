@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/file_helper.dart';
+import 'package:pomocnik_wokalisty/helpers/name_compare.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
@@ -118,8 +119,8 @@ class SongsEditCubit extends Cubit<SongsEditState> {
 
     final song = Song(
       uuid: state.uuid,
-      title: state.title,
-      author: state.author,
+      title: state.title.trim(),
+      author: state.author.trim(),
       text: state.text,
       audioUrl: state.audioUrl,
       audioFilePath: audioFilePath,
@@ -176,6 +177,11 @@ class SongsEditCubit extends Cubit<SongsEditState> {
         cachePath != null &&
         _fileExists(cachePath);
   }
+
+  /// Song titles must be unique - the edited song itself excluded.
+  bool isTitleTaken(String title) => _songsRepository.getAllSongs().any(
+    (song) => song.uuid != state.uuid && isSameName(song.title, title),
+  );
 
   Future<void> delete() async {
     await _songDeletionService.deleteSong(state.uuid);

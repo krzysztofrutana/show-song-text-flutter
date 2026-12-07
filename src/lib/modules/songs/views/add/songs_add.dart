@@ -9,8 +9,8 @@ import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/readable_width.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
+import 'package:pomocnik_wokalisty/modules/songs/helpers/song_validator.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/add/cubit/songs_add_cubit.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/add/helpers/song_add_validator.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/cubit/song_search_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/models/search_dialog_result_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/views/dialogs/search_dialog.dart';
@@ -25,7 +25,7 @@ class SongsAdd extends StatefulWidget {
   State<SongsAdd> createState() => _SongsAddState();
 }
 
-class _SongsAddState extends State<SongsAdd> with SongAddValidator {
+class _SongsAddState extends State<SongsAdd> with SongValidator {
   final _formKey = GlobalKey<FormState>();
 
   @override

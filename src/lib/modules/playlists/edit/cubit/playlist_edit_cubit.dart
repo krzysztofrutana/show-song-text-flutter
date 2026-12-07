@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/name_compare.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 
@@ -53,7 +54,7 @@ class PlaylistEditCubit extends Cubit<PlaylistEditState> {
   Future<void> save() async {
     final playlist = Playlist(
       uuid: state.uuid,
-      name: state.name,
+      name: state.name.trim(),
       songsIds: state.songsIds,
     );
     await _playlistsRepository.updatePlaylist(playlist);
@@ -66,7 +67,8 @@ class PlaylistEditCubit extends Cubit<PlaylistEditState> {
 
   /// Playlist names must be unique - the edited playlist itself excluded.
   bool isNameTaken(String name) => _playlistsRepository.getAllPlaylists().any(
-    (playlist) => playlist.name == name && playlist.uuid != state.uuid,
+    (playlist) =>
+        playlist.uuid != state.uuid && isSameName(playlist.name, name),
   );
 
   bool get isModified {

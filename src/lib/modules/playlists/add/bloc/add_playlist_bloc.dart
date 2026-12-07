@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pomocnik_wokalisty/helpers/name_compare.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:uuid/uuid.dart';
@@ -49,8 +50,16 @@ class AddPlaylistBloc extends Bloc<AddPlaylistEvent, AddPlaylistState> {
     AddPlaylistSave event,
     Emitter<AddPlaylistState> emit,
   ) async {
-    await _playlistsRepository.addPlaylist(state.playlist);
+    final playlist = state.playlist;
+    await _playlistsRepository.addPlaylist(
+      playlist.copyWith(name: playlist.name.trim()),
+    );
   }
+
+  /// Playlist names must be unique.
+  bool isNameTaken(String name) => _playlistsRepository.getAllPlaylists().any(
+    (playlist) => isSameName(playlist.name, name),
+  );
 
   void _onReset(AddPlaylistReset event, Emitter<AddPlaylistState> emit) {
     emit(AddPlaylistInitial());

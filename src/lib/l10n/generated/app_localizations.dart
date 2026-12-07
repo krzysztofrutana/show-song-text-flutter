@@ -782,6 +782,12 @@ abstract class AppLocalizations {
   /// **'Ładowanie odtwarzacza...'**
   String get playerLoading;
 
+  /// No description provided for @playlistNotFound.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ta playlista nie istnieje - mogła zostać usunięta.'**
+  String get playlistNotFound;
+
   /// No description provided for @playlists.
   ///
   /// In pl, this message translates to:
@@ -973,6 +979,12 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Pomocnik wokalisty'**
   String get singersAssistant;
+
+  /// No description provided for @songNotFound.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ten utwór nie istnieje - mógł zostać usunięty.'**
+  String get songNotFound;
 
   /// No description provided for @songSelection.
   ///

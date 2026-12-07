@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
+import 'package:pomocnik_wokalisty/modules/playlists/edit/helpers/playlist_edit_validator.dart';
 
-class AddPlaylistDialog extends StatelessWidget {
+class AddPlaylistDialog extends StatelessWidget with PlaylistEditValidator {
   AddPlaylistDialog({super.key});
 
   final _formKey = GlobalKey<FormState>();
@@ -31,12 +32,11 @@ class AddPlaylistDialog extends StatelessWidget {
                       hintText: localizations.enterName,
                       labelText: localizations.name,
                     ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return localizations.nameIsRequired;
-                      }
-                      return null;
-                    },
+                    validator: (value) => validateName(
+                      value,
+                      localizations,
+                      isNameTaken: context.read<AddPlaylistBloc>().isNameTaken,
+                    ),
                     onChanged: (value) => context.read<AddPlaylistBloc>().add(
                       PlaylistAddNameChange(value),
                     ),

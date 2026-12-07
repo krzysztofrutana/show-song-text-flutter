@@ -8,17 +8,18 @@ import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
+import 'package:pomocnik_wokalisty/helpers/not_found_screen.dart';
 import 'package:pomocnik_wokalisty/helpers/readable_width.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/recordings/cubit/recording_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/recordings/widgets/recording_widgets.dart';
+import 'package:pomocnik_wokalisty/modules/songs/helpers/song_validator.dart';
 import 'package:pomocnik_wokalisty/modules/songs/helpers/songs_ui_helper.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/cubit/song_search_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/models/search_dialog_result_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/views/dialogs/search_dialog.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/cubit/songs_edit_cubit.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/edit/helpers/song_edit_validator.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/playlistsList/song_playlists_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/recordingsList/song_recordings_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
@@ -35,7 +36,7 @@ class SongsEdit extends StatefulWidget {
   State<SongsEdit> createState() => _SongsEditState();
 }
 
-class _SongsEditState extends State<SongsEdit> with SongEditValidator {
+class _SongsEditState extends State<SongsEdit> with SongValidator {
   final _formKey = GlobalKey<FormState>();
   late final RecordingCubit _recordingCubit;
 
@@ -77,6 +78,9 @@ class _SongsEditState extends State<SongsEdit> with SongEditValidator {
       child: BlocBuilder<SongsEditCubit, SongsEditState>(
         builder: (context, state) {
           final cubit = context.read<SongsEditCubit>();
+          if (state.uuid.isEmpty) {
+            return NotFoundScreen(message: localizations.songNotFound);
+          }
           return PopScope(
             canPop: false,
             onPopInvokedWithResult: (bool didPop, dynamic result) async {
@@ -322,8 +326,11 @@ class _SongsEditState extends State<SongsEdit> with SongEditValidator {
                                       >(
                                         bloc: cubit,
                                         selector: (state) => state.title,
-                                        validator: (value) =>
-                                            validateTitle(value, localizations),
+                                        validator: (value) => validateTitle(
+                                          value,
+                                          localizations,
+                                          isTitleTaken: cubit.isTitleTaken,
+                                        ),
                                         onChanged: cubit.updateTitle,
                                         textInputAction: TextInputAction.next,
                                         decoration: InputDecoration(

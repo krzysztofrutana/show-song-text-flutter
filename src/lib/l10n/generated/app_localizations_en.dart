@@ -394,6 +394,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerLoading => 'Loading player...';
 
   @override
+  String get playlistNotFound =>
+      'This playlist does not exist - it may have been deleted.';
+
+  @override
   String get playlists => 'Playlists';
 
   @override
@@ -496,6 +500,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get singersAssistant => 'Singer assistant';
+
+  @override
+  String get songNotFound =>
+      'This song does not exist - it may have been deleted.';
 
   @override
   String get songSelection => 'Song selection';

@@ -30,6 +30,11 @@ void main() {
     expect(cubit.isNameTaken('Rock'), isFalse);
   });
 
+  test('isNameTaken ignores letter case and spaces', () {
+    expect(cubit.isNameTaken(' pop '), isTrue);
+    expect(cubit.isNameTaken('ROCK'), isFalse);
+  });
+
   test('isNameTaken is false for a free name', () {
     expect(cubit.isNameTaken('Jazz'), isFalse);
   });
