@@ -272,15 +272,9 @@ class _SongsListComponentState extends State<SongsListComponent>
   }
 
   void _redirectToSongsEdit(BuildContext context, Song song) {
-    Navigator.of(context)
-        .push(
-          MaterialPageRoute(builder: (context) => SongsEdit(songId: song.uuid)),
-        )
-        .then((_) {
-          if (context.mounted) {
-            context.read<SongsListComponentBloc>().add(LoadSongsEvent());
-          }
-        });
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => SongsEdit(songId: song.uuid)),
+    );
   }
 
   void _runPresentation(BuildContext context, Song song) {

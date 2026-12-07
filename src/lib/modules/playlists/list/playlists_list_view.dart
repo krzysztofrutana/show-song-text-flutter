@@ -232,10 +232,6 @@ class _PlaylistsListState extends State<PlaylistsList> with InterstitialAds {
                     RemoveSelectedPlaylistsEvent(),
                   );
 
-                  parentContext.read<PlaylistsListComponentBloc>().add(
-                    ReloadListEvent(),
-                  );
-
                   Navigator.of(context).pop();
 
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -263,17 +259,11 @@ class _PlaylistsListState extends State<PlaylistsList> with InterstitialAds {
     );
 
     if (playlistId != null && parentContext.mounted) {
-      final bloc = parentContext.read<PlaylistsListComponentBloc>();
-      final navigator = Navigator.of(parentContext);
-      navigator
-          .push(
-            MaterialPageRoute(
-              builder: (context) => PlaylistEdit(playlistId: playlistId),
-            ),
-          )
-          .then((_) {
-            bloc.add(LoadPlaylistsEvent());
-          });
+      Navigator.of(parentContext).push(
+        MaterialPageRoute(
+          builder: (context) => PlaylistEdit(playlistId: playlistId),
+        ),
+      );
     }
   }
 

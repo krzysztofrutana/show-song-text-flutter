@@ -20,7 +20,6 @@ import 'package:pomocnik_wokalisty/modules/songs/views/edit/cubit/songs_edit_cub
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/helpers/song_edit_validator.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/playlistsList/song_playlists_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/recordingsList/song_recordings_list_component.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
 import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
 
@@ -548,7 +547,6 @@ class _SongsEditState extends State<SongsEdit>
     await songAddCubit.save();
 
     if (context.mounted) {
-      context.read<SongsListComponentBloc>().add(ReloadListEvent());
       UIHelper.showSuccessSnackBar(
         context,
         AppLocalizations.of(context)!.savedSuccessfully,
@@ -568,7 +566,6 @@ class _SongsEditState extends State<SongsEdit>
     if (confirmed == true && context.mounted) {
       await cubit.delete();
       if (context.mounted) {
-        context.read<SongsListComponentBloc>().add(ReloadListEvent());
         Navigator.of(context).pop();
       }
     }
@@ -668,9 +665,6 @@ class _SongsEditState extends State<SongsEdit>
           return;
         }
         await cubit.save();
-        if (context.mounted) {
-          context.read<SongsListComponentBloc>().add(ReloadListEvent());
-        }
       } else {
         return;
       }
@@ -683,9 +677,6 @@ class _SongsEditState extends State<SongsEdit>
         context: context,
         selectedSongsIds: [songId],
         successMessage: AppLocalizations.of(context)!.addedToPlaylist,
-        onSuccess: () {
-          if (mounted) setState(() {});
-        },
       );
     }
   }

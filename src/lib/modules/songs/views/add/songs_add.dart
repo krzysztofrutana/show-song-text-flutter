@@ -12,7 +12,6 @@ import 'package:pomocnik_wokalisty/modules/songs/views/common/cubit/song_search_
 import 'package:pomocnik_wokalisty/modules/songs/views/common/models/search_dialog_result_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/views/dialogs/search_dialog.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/songs_edit.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
 
 class SongsAdd extends StatefulWidget {
@@ -301,8 +300,6 @@ class _SongsAddState extends State<SongsAdd>
     final songId = await songAddCubit.save();
 
     if (context.mounted) {
-      context.read<SongsListComponentBloc>().add(ReloadListEvent());
-
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (context) => SongsEdit(songId: songId)),
       );

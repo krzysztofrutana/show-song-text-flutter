@@ -77,6 +77,9 @@ void main() {
 
     when(() => mockPlaylistsRepository.getAllPlaylists()).thenReturn([]);
     when(() => mockPlaylistsRepository.getBySongId(any())).thenReturn([]);
+    when(
+      () => mockPlaylistsRepository.watchBySongId(any()),
+    ).thenAnswer((_) => Stream.value(const []));
     when(() => mockRecordingsRepository.getBySongUuid(any())).thenReturn([]);
     when(() => mockSongsRepository.getAllSongs()).thenReturn([]);
     when(() => mockSongsEditCubit.state).thenReturn(
@@ -287,9 +290,6 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => mockSongsAddCubit.save()).called(1);
-      verify(
-        () => mockSongsListComponentBloc.add(songs_bloc.ReloadListEvent()),
-      ).called(1);
     });
     testWidgets('"save and exit" does not save an invalid form', (
       tester,
@@ -421,9 +421,6 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => mockSongsEditCubit.save()).called(1);
-      verify(
-        () => mockSongsListComponentBloc.add(songs_bloc.ReloadListEvent()),
-      ).called(1);
     });
   });
 }

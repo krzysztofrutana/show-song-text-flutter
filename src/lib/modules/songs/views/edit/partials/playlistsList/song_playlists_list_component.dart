@@ -20,10 +20,24 @@ class SongPlaylistsListComponent extends StatefulWidget {
 
 class _SongPlaylistsListComponentState
     extends State<SongPlaylistsListComponent> {
+  // Created once - a new stream on every rebuild would resubscribe and
+  // flash an empty list.
+  late final Stream<List<PlaylistIncludeSongModel>> _playlists =
+      sl<PlaylistsRepository>().watchBySongId(widget.songId);
+
   @override
   Widget build(BuildContext context) {
-    final playlists = sl<PlaylistsRepository>().getBySongId(widget.songId);
+    return StreamBuilder<List<PlaylistIncludeSongModel>>(
+      stream: _playlists,
+      builder: (context, snapshot) =>
+          _buildList(context, snapshot.data ?? const []),
+    );
+  }
 
+  Widget _buildList(
+    BuildContext context,
+    List<PlaylistIncludeSongModel> playlists,
+  ) {
     return InputDecorator(
       decoration: InputDecoration(
         labelText: AppLocalizations.of(
@@ -123,14 +137,10 @@ class _SongPlaylistsListComponentState
             TextButton(
               child: Text(localizations.yes),
               onPressed: () async {
-                final repository = sl<PlaylistsRepository>();
-                final updated = playlistModel.playlist.copyWith(
-                  songsIds: List<String>.from(playlistModel.playlist.songsIds)
-                    ..removeAt(playlistModel.position),
+                await sl<PlaylistsRepository>().removeSongAt(
+                  playlistModel.playlist.uuid,
+                  playlistModel.position,
                 );
-                await repository.updatePlaylist(updated);
-
-                if (mounted) setState(() {});
 
                 if (context.mounted) {
                   Navigator.of(context).pop();

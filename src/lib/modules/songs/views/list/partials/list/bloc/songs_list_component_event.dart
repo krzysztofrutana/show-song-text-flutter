@@ -45,8 +45,6 @@ class UnselectSongEvent extends SongsListComponentEvent {
 
 class RemoveSelectedSongsEvent extends SongsListComponentEvent {}
 
-class ReloadListEvent extends SongsListComponentEvent {}
-
 class ClearSelectedSongs extends SongsListComponentEvent {}
 
 class ChangeSortEvent extends SongsListComponentEvent {

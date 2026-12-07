@@ -26,8 +26,11 @@ class SongsListComponentBloc
            sortOption: _getSavedSortOption(),
          ),
        ) {
-    on<LoadSongsEvent>(_onLoadSongs);
-    on<ReloadListEvent>(_onLoadSongs);
+    // Restartable: a repeated load replaces the previous subscription.
+    on<LoadSongsEvent>(
+      _onLoadSongs,
+      transformer: (events, mapper) => events.switchMap(mapper),
+    );
     on<SearchSongsEvent>(
       _onSearchSongs,
       transformer: (events, mapper) =>
@@ -44,6 +47,9 @@ class SongsListComponentBloc
   final SongsRepository _songsRepository;
   final SongDeletionService? _songDeletionService;
 
+  /// Latest snapshot of all stored songs - search and sort work on it.
+  List<Song> _allSongs = const [];
+
   static SongsSortOption _getSavedSortOption() {
     final sortOptionIndex =
         sl<SharedPreferences>().getInt(PrefsKeys.songsSortOption) ?? 0;
@@ -54,44 +60,43 @@ class SongsListComponentBloc
     return SongsSortOption.latest;
   }
 
-  void _onLoadSongs(
-    SongsListComponentEvent event,
+  /// Subscribes to the stored songs - the list follows every change in the
+  /// repository, so no manual reload is needed after a write.
+  Future<void> _onLoadSongs(
+    LoadSongsEvent event,
     Emitter<SongsListComponentState> emit,
-  ) {
+  ) async {
     emit(state.copyWith(status: SongsListStatus.loading));
-    try {
-      final allSongs = _songsRepository.getAllSongs();
-      final filteredSongs = _filterSongs(allSongs, state.searchQuery);
-      final sortedSongs = _sortSongs(filteredSongs, state.sortOption);
-      emit(state.copyWith(status: SongsListStatus.success, data: sortedSongs));
-    } catch (e) {
-      emit(
-        state.copyWith(
-          status: SongsListStatus.error,
-          errorMessage: e.toString(),
-        ),
-      );
-    }
+    await emit.forEach<List<Song>>(
+      _songsRepository.watchAllSongs(),
+      onData: (songs) {
+        _allSongs = songs;
+        return state.copyWith(
+          status: SongsListStatus.success,
+          data: _visibleSongs(state.searchQuery, state.sortOption),
+        );
+      },
+      onError: (error, _) => state.copyWith(
+        status: SongsListStatus.error,
+        errorMessage: error.toString(),
+      ),
+    );
   }
 
   void _onSearchSongs(
     SearchSongsEvent event,
     Emitter<SongsListComponentState> emit,
   ) {
-    try {
-      final allSongs = _songsRepository.getAllSongs();
-      final filteredSongs = _filterSongs(allSongs, event.query);
-      final sortedSongs = _sortSongs(filteredSongs, state.sortOption);
-      emit(state.copyWith(searchQuery: event.query, data: sortedSongs));
-    } catch (e) {
-      emit(
-        state.copyWith(
-          status: SongsListStatus.error,
-          errorMessage: e.toString(),
-        ),
-      );
-    }
+    emit(
+      state.copyWith(
+        searchQuery: event.query,
+        data: _visibleSongs(event.query, state.sortOption),
+      ),
+    );
   }
+
+  List<Song> _visibleSongs(String query, SongsSortOption sortOption) =>
+      _sortSongs(_filterSongs(_allSongs, query), sortOption);
 
   List<Song> _filterSongs(List<Song> songs, String query) {
     if (query.isEmpty) return songs;
@@ -185,8 +190,7 @@ class SongsListComponentBloc
   ) async {
     final deletionService = _songDeletionService ?? sl<SongDeletionService>();
     await deletionService.deleteSongs(state.selectedSongs);
-    add(LoadSongsEvent());
-    add(ClearSelectedSongs());
+    emit(state.copyWith(selectedSongs: [], chooseSongs: false));
   }
 
   void _onClearSelectedSongs(

@@ -42,6 +42,4 @@ class UnselectPlaylistEvent extends PlaylistsListComponentEvent {
 
 class RemoveSelectedPlaylistsEvent extends PlaylistsListComponentEvent {}
 
-class ReloadListEvent extends PlaylistsListComponentEvent {}
-
 class ClearSelectedPlaylists extends PlaylistsListComponentEvent {}

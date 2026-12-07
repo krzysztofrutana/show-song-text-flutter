@@ -48,7 +48,9 @@ void main() {
     blocTest<SongsListComponentBloc, SongsListComponentState>(
       'emits success status and songs when LoadSongsEvent is added',
       setUp: () {
-        when(() => mockSongsRepository.getAllSongs()).thenReturn([testSong]);
+        when(
+          () => mockSongsRepository.watchAllSongs(),
+        ).thenAnswer((_) => Stream.value([testSong]));
       },
       build: () => bloc,
       act: (bloc) => bloc.add(LoadSongsEvent()),
@@ -71,17 +73,54 @@ void main() {
     blocTest<SongsListComponentBloc, SongsListComponentState>(
       'filters songs when SearchSongsEvent is added',
       setUp: () {
-        when(() => mockSongsRepository.getAllSongs()).thenReturn([
-          testSong,
-          const Song(uuid: '2', title: 'Other', author: 'Author', text: ''),
-        ]);
+        when(() => mockSongsRepository.watchAllSongs()).thenAnswer(
+          (_) => Stream.value([
+            testSong,
+            const Song(uuid: '2', title: 'Other', author: 'Author', text: ''),
+          ]),
+        );
       },
       build: () => bloc,
-      act: (bloc) => bloc.add(SearchSongsEvent('Test')),
+      act: (bloc) async {
+        bloc.add(LoadSongsEvent());
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(SearchSongsEvent('Test'));
+      },
       wait: const Duration(milliseconds: 400), // debounce
+      skip: 2, // loading + loaded
       expect: () => [
         SongsListComponentState(
+          status: SongsListStatus.success,
           searchQuery: 'Test',
+          data: [testSong],
+          chooseSongs: false,
+          selectedSongs: const [],
+        ),
+      ],
+    );
+
+    blocTest<SongsListComponentBloc, SongsListComponentState>(
+      'follows repository changes without a manual reload',
+      setUp: () {
+        when(() => mockSongsRepository.watchAllSongs()).thenAnswer(
+          (_) => Stream.fromIterable([
+            const [],
+            [testSong],
+          ]),
+        );
+      },
+      build: () => bloc,
+      act: (bloc) => bloc.add(LoadSongsEvent()),
+      skip: 1, // loading
+      expect: () => [
+        const SongsListComponentState(
+          status: SongsListStatus.success,
+          data: [],
+          chooseSongs: false,
+          selectedSongs: [],
+        ),
+        SongsListComponentState(
+          status: SongsListStatus.success,
           data: [testSong],
           chooseSongs: false,
           selectedSongs: const [],

@@ -230,19 +230,11 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent>
   }
 
   void _redirectToPlaylistEdit(BuildContext context, Playlist playlist) {
-    Navigator.of(context)
-        .push(
-          MaterialPageRoute(
-            builder: (context) => PlaylistEdit(playlistId: playlist.uuid),
-          ),
-        )
-        .then((_) {
-          if (context.mounted) {
-            context.read<PlaylistsListComponentBloc>().add(
-              LoadPlaylistsEvent(),
-            );
-          }
-        });
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => PlaylistEdit(playlistId: playlist.uuid),
+      ),
+    );
   }
 
   void _runPresentation(BuildContext context, Playlist playlist) {

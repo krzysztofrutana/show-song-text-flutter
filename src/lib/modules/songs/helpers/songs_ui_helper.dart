@@ -110,7 +110,10 @@ class SongsUIHelper {
             child: Text(playlist.name),
             onPressed: () async {
               Navigator.of(dialogContext).pop();
-              await _addSongsToPlaylist(playlist.uuid, selectedSongsIds);
+              await sl<PlaylistsRepository>().addSongs(
+                playlist.uuid,
+                selectedSongsIds,
+              );
 
               if (context.mounted) {
                 UIHelper.showSnackBar(
@@ -129,20 +132,6 @@ class SongsUIHelper {
     }
 
     return options;
-  }
-
-  static Future<void> _addSongsToPlaylist(
-    String playlistId,
-    List<String> songIds,
-  ) async {
-    final playlistsRepository = sl<PlaylistsRepository>();
-    final playlist = playlistsRepository.getPlaylist(playlistId);
-    if (playlist == null) return;
-
-    // A song may appear in a playlist more than once (e.g. an encore).
-    await playlistsRepository.updatePlaylist(
-      playlist.copyWith(songsIds: [...playlist.songsIds, ...songIds]),
-    );
   }
 
   static Future<void> showCreatePlaylistModal({

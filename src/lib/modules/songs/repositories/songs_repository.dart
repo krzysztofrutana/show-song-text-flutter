@@ -1,4 +1,5 @@
 import 'package:hive_ce_flutter/adapters.dart';
+import 'package:pomocnik_wokalisty/helpers/box_watch.dart';
 import 'package:pomocnik_wokalisty/helpers/data_collections.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 
@@ -10,6 +11,9 @@ class SongsRepository {
   List<Song> getAllSongs() {
     return _box.values.toList();
   }
+
+  /// All songs, re-emitted after every change.
+  Stream<List<Song>> watchAllSongs() => _box.watchQuery(getAllSongs);
 
   Future<void> addSong(Song song) async {
     await _box.put(song.uuid, song);

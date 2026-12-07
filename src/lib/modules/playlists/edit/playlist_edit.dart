@@ -10,7 +10,6 @@ import 'package:pomocnik_wokalisty/modules/playlists/edit/cubit/playlist_edit_cu
 import 'package:pomocnik_wokalisty/modules/playlists/edit/helpers/playlist_edit_validator.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/partials/playlist_songs_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/views/dialogs/song_selection_dialog.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
@@ -325,7 +324,6 @@ class _PlaylistEditState extends State<PlaylistEdit>
     if (confirmed == true && context.mounted) {
       await cubit.delete();
       if (context.mounted) {
-        context.read<PlaylistsListComponentBloc>().add(ReloadListEvent());
         Navigator.of(context).pop();
       }
     }
@@ -338,7 +336,6 @@ class _PlaylistEditState extends State<PlaylistEdit>
     await playlistEditCubit.save();
 
     if (context.mounted) {
-      context.read<PlaylistsListComponentBloc>().add(ReloadListEvent());
       UIHelper.showSuccessSnackBar(
         context,
         AppLocalizations.of(context)!.savedSuccessfully,
@@ -362,11 +359,6 @@ class _PlaylistEditState extends State<PlaylistEdit>
           return;
         }
         await cubit.save();
-        if (parentContext.mounted) {
-          parentContext.read<PlaylistsListComponentBloc>().add(
-            ReloadListEvent(),
-          );
-        }
       } else {
         return;
       }

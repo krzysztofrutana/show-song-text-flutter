@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
+import 'package:stream_transform/stream_transform.dart';
 
 part 'playlists_list_component_event.dart';
 part 'playlists_list_component_state.dart';
@@ -12,8 +13,11 @@ class PlaylistsListComponentBloc
   PlaylistsListComponentBloc({PlaylistsRepository? playlistsRepository})
     : _playlistsRepository = playlistsRepository ?? sl<PlaylistsRepository>(),
       super(const PlaylistsListComponentInitialState()) {
-    on<LoadPlaylistsEvent>(_onLoadPlaylists);
-    on<ReloadListEvent>(_onLoadPlaylists);
+    // Restartable: a repeated load replaces the previous subscription.
+    on<LoadPlaylistsEvent>(
+      _onLoadPlaylists,
+      transformer: (events, mapper) => events.switchMap(mapper),
+    );
     on<SearchPlaylistsEvent>(_onSearchPlaylists);
     on<ChoosePlaylistChangeEvent>(_onChoosePlaylistChange);
     on<SelectPlaylistEvent>(_onSelectPlaylist);
@@ -24,49 +28,42 @@ class PlaylistsListComponentBloc
 
   final PlaylistsRepository _playlistsRepository;
 
-  void _onLoadPlaylists(
-    PlaylistsListComponentEvent event,
+  /// Latest snapshot of all stored playlists - search works on it.
+  List<Playlist> _allPlaylists = const [];
+
+  /// Subscribes to the stored playlists - the list follows every change in
+  /// the repository, so no manual reload is needed after a write.
+  Future<void> _onLoadPlaylists(
+    LoadPlaylistsEvent event,
     Emitter<PlaylistsListComponentState> emit,
-  ) {
+  ) async {
     emit(state.copyWith(status: PlaylistsListStatus.loading));
-    try {
-      final allPlaylists = _playlistsRepository.getAllPlaylists();
-      final filteredPlaylists = _filterPlaylists(
-        allPlaylists,
-        state.searchQuery,
-      );
-      emit(
-        state.copyWith(
+    await emit.forEach<List<Playlist>>(
+      _playlistsRepository.watchAllPlaylists(),
+      onData: (playlists) {
+        _allPlaylists = playlists;
+        return state.copyWith(
           status: PlaylistsListStatus.success,
-          data: filteredPlaylists,
-        ),
-      );
-    } catch (e) {
-      emit(
-        state.copyWith(
-          status: PlaylistsListStatus.error,
-          errorMessage: e.toString(),
-        ),
-      );
-    }
+          data: _filterPlaylists(playlists, state.searchQuery),
+        );
+      },
+      onError: (error, _) => state.copyWith(
+        status: PlaylistsListStatus.error,
+        errorMessage: error.toString(),
+      ),
+    );
   }
 
   void _onSearchPlaylists(
     SearchPlaylistsEvent event,
     Emitter<PlaylistsListComponentState> emit,
   ) {
-    try {
-      final allPlaylists = _playlistsRepository.getAllPlaylists();
-      final filteredPlaylists = _filterPlaylists(allPlaylists, event.query);
-      emit(state.copyWith(searchQuery: event.query, data: filteredPlaylists));
-    } catch (e) {
-      emit(
-        state.copyWith(
-          status: PlaylistsListStatus.error,
-          errorMessage: e.toString(),
-        ),
-      );
-    }
+    emit(
+      state.copyWith(
+        searchQuery: event.query,
+        data: _filterPlaylists(_allPlaylists, event.query),
+      ),
+    );
   }
 
   List<Playlist> _filterPlaylists(List<Playlist> playlists, String query) {
@@ -111,8 +108,7 @@ class PlaylistsListComponentBloc
     for (final uuid in state.selectedPlaylists) {
       await _playlistsRepository.deletePlaylist(uuid);
     }
-    add(LoadPlaylistsEvent());
-    add(ClearSelectedPlaylists());
+    emit(state.copyWith(selectedPlaylists: [], choosePlaylists: false));
   }
 
   void _onClearSelectedPlaylists(

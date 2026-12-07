@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart';
 
 class AddPlaylistDialog extends StatelessWidget {
   AddPlaylistDialog({super.key});
@@ -74,8 +73,6 @@ class AddPlaylistDialog extends StatelessWidget {
 
       addPlaylistBloc.add(AddPlaylistSave());
       addPlaylistBloc.add(AddPlaylistReset());
-
-      context.read<PlaylistsListComponentBloc>().add(ReloadListEvent());
 
       Navigator.of(context).pop(playlistId);
     } else {

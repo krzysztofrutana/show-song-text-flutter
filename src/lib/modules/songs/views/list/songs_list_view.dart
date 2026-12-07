@@ -246,11 +246,7 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
   void _redirectToSongsAdd(BuildContext context) {
     Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (context) => const SongsAdd())).then((_) {
-      if (context.mounted) {
-        context.read<SongsListComponentBloc>().add(LoadSongsEvent());
-      }
-    });
+    ).push(MaterialPageRoute(builder: (context) => const SongsAdd()));
   }
 
   Future<void> _showDeleteConfirmModal(BuildContext parentContext) async {
@@ -577,11 +573,9 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
               child: Text(localizations.save),
               onPressed: () async {
                 if (!_previewFormKey.currentState!.validate()) return;
-                final listBloc = parentContext.read<SongsListComponentBloc>();
                 final navigator = Navigator.of(context);
 
                 await _saveSong(newSong);
-                listBloc.add(ReloadListEvent());
                 navigator.pop();
               },
             ),
@@ -589,13 +583,11 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
               child: Text(localizations.saveAndLunchPresentation),
               onPressed: () async {
                 if (!_previewFormKey.currentState!.validate()) return;
-                final listBloc = parentContext.read<SongsListComponentBloc>();
                 final presentationBloc = parentContext.read<PresentationBloc>();
                 final dialogNavigator = Navigator.of(context);
                 final parentNavigator = Navigator.of(parentContext);
 
                 await _saveSong(newSong);
-                listBloc.add(ReloadListEvent());
                 presentationBloc.add(SongsPresentation(songs: [newSong]));
 
                 dialogNavigator.pop();
