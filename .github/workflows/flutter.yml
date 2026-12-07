@@ -27,8 +27,23 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test integration_test tool
+
       - name: Analyze project
         run: flutter analyze
 
-      - name: Run tests
-        run: flutter test --exclude-tags online
+      - name: Run tests with coverage
+        run: flutter test --exclude-tags online --coverage
+
+      # Raise the minimum when coverage grows - it only guards against drops.
+      - name: Check coverage
+        run: dart run tool/check_coverage.dart 50
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: src/coverage/lcov.info
+          if-no-files-found: ignore

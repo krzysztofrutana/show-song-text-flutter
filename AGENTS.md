@@ -12,13 +12,15 @@ flutter pub get          # Install dependencies
 flutter analyze          # Lint & static analysis
 flutter test             # Run all tests
 flutter test <file>      # Run single test file
+flutter test --exclude-tags online --coverage && dart run tool/check_coverage.dart 50  # Coverage gate as in CI
+flutter test integration_test -d <device>  # End-to-end test on a device/emulator
 flutter run              # Run on device/emulator
 flutter build apk        # Build Android APK
 ```
 
 ## CI/CD (GitHub Actions)
 - Triggers: push/PR to `master` or `develop`
-- Pipeline: `pub get` → `analyze` → `test`
+- Pipeline: `pub get` → `dart format --set-exit-if-changed` → `analyze` → `test --coverage` → coverage gate (`tool/check_coverage.dart`, minimum 50% of hand-written lines; raise it as coverage grows, never lower it to pass)
 - Working directory: `src/`
 
 ## Architecture
@@ -56,6 +58,8 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`), l10n files (`src/lib
 - App name localized via `flutter_app_name_localization`: "Singer assistant" (en) / "Pomocnik wokalisty" (pl)
 
 ## Testing Notes
+- `test/app_flow_test.dart` runs the real app (in-memory Hive boxes, real repositories, blocs, router, screens) through user flows; only platform plugins are faked. Add a flow there for new end-to-end features. `integration_test/app_test.dart` runs the same kind of flow on a device
+- Services that wrap platform plugins (`NetworkMonitor`, `RecordingService`, `InterstitialAdService`) are injected, so tests can replace them (`di.sl.allowReassignment = true` in flow tests)
 - Tests use `mocktail` for mocking; `bloc_test` for bloc/cubit tests
 - Repository tests mock Hive `Box<Song>` / `Box<Playlist>` directly (box passed as constructor param)
 - Bloc/cubit tests pass mocks to constructors. Widget tests provide mocks with `RepositoryProvider` / `BlocProvider` placed above `MaterialApp` (a route pushed during the test sees only providers above the navigator)

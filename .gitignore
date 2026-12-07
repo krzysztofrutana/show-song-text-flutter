@@ -43,3 +43,6 @@ src/android/app/profile
 src/android/app/release
 src/android/app/.cxx/*
 
+
+# Test coverage reports (flutter test --coverage)
+coverage/
