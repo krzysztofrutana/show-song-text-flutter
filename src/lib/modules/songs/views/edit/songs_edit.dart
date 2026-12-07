@@ -12,7 +12,6 @@ import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/recordings/cubit/recording_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/recordings/widgets/recording_widgets.dart';
 import 'package:pomocnik_wokalisty/modules/songs/helpers/songs_ui_helper.dart';
-import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/cubit/song_search_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/models/search_dialog_result_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/views/dialogs/search_dialog.dart';
@@ -20,7 +19,6 @@ import 'package:pomocnik_wokalisty/modules/songs/views/edit/cubit/songs_edit_cub
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/helpers/song_edit_validator.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/playlistsList/song_playlists_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/recordingsList/song_recordings_list_component.dart';
-import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
 import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
 
 class SongsEdit extends StatefulWidget {
@@ -35,7 +33,6 @@ class SongsEdit extends StatefulWidget {
 
 class _SongsEditState extends State<SongsEdit> with SongEditValidator {
   final _formKey = GlobalKey<FormState>();
-  bool _isDownloading = false;
   late final RecordingCubit _recordingCubit;
 
   @override
@@ -64,6 +61,7 @@ class _SongsEditState extends State<SongsEdit> with SongEditValidator {
                 SongsEditCubit(
                   songsRepository: context.read(),
                   songDeletionService: context.read(),
+                  audioDownloadService: context.read(),
                 );
             cubit.initForm(widget.songId);
             return cubit;
@@ -377,14 +375,6 @@ class _SongsEditState extends State<SongsEdit> with SongEditValidator {
       builder: (context, state) {
         final hasFile = state.audioFilePath != null;
         final hasUrl = state.audioUrl != null && state.audioUrl!.isNotEmpty;
-        final existingSong = context.read<SongsRepository>().getSong(
-          state.uuid,
-        );
-        final alreadyDownloaded =
-            existingSong != null &&
-            existingSong.audioCachedUrl == state.audioUrl &&
-            existingSong.audioCachePath != null &&
-            File(existingSong.audioCachePath!).existsSync();
 
         return InputDecorator(
           decoration: InputDecoration(
@@ -418,10 +408,10 @@ class _SongsEditState extends State<SongsEdit> with SongEditValidator {
                   if (hasUrl && !hasFile)
                     Padding(
                       padding: const EdgeInsets.only(left: 8),
-                      child: alreadyDownloaded
+                      child: state.isAudioCached
                           ? const Icon(Icons.check_circle, color: Colors.green)
                           : IconButton(
-                              icon: _isDownloading
+                              icon: state.isDownloadingAudio
                                   ? const SizedBox(
                                       width: 20,
                                       height: 20,
@@ -430,7 +420,7 @@ class _SongsEditState extends State<SongsEdit> with SongEditValidator {
                                       ),
                                     )
                                   : const Icon(Icons.download),
-                              onPressed: _isDownloading
+                              onPressed: state.isDownloadingAudio
                                   ? null
                                   : () => _downloadAudio(cubit, loc),
                               tooltip: loc.audioFile,
@@ -476,16 +466,8 @@ class _SongsEditState extends State<SongsEdit> with SongEditValidator {
     SongsEditCubit cubit,
     AppLocalizations loc,
   ) async {
-    final savedSong = context.read<SongsRepository>().getSong(cubit.state.uuid);
-    if (savedSong == null) return;
-    // Download the URL currently typed in the form, even if not saved yet.
-    final song = savedSong.copyWith(audioUrl: cubit.state.audioUrl);
-
-    setState(() => _isDownloading = true);
     try {
-      final success = await context.read<AudioDownloadService>().downloadAudio(
-        song,
-      );
+      final success = await cubit.downloadAudio();
       if (mounted) {
         if (success) {
           UIHelper.showSuccessSnackBar(context, loc.audioDownloadedToCache);
@@ -497,8 +479,6 @@ class _SongsEditState extends State<SongsEdit> with SongEditValidator {
       if (mounted) {
         UIHelper.showErrorSnackBar(context, loc.errorWithMessage('$e'));
       }
-    } finally {
-      if (mounted) setState(() => _isDownloading = false);
     }
   }
 

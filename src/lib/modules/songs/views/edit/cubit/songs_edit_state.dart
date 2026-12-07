@@ -10,6 +10,8 @@ class SongsEditState extends Equatable {
     required this.key,
     this.audioUrl,
     this.audioFilePath,
+    this.isAudioCached = false,
+    this.isDownloadingAudio = false,
   });
 
   final AutovalidateMode autovalidateMode;
@@ -20,6 +22,10 @@ class SongsEditState extends Equatable {
   final String key;
   final String? audioUrl;
   final String? audioFilePath;
+
+  /// The typed [audioUrl] is already downloaded to the local cache.
+  final bool isAudioCached;
+  final bool isDownloadingAudio;
 
   SongsEditState copyWith({
     AutovalidateMode? autovalidateMode,
@@ -32,6 +38,8 @@ class SongsEditState extends Equatable {
     String? audioFilePath,
     bool clearAudioUrl = false,
     bool clearAudioFilePath = false,
+    bool? isAudioCached,
+    bool? isDownloadingAudio,
   }) {
     return SongsEditState(
       autovalidateMode: autovalidateMode ?? this.autovalidateMode,
@@ -44,6 +52,8 @@ class SongsEditState extends Equatable {
       audioFilePath: clearAudioFilePath
           ? null
           : audioFilePath ?? this.audioFilePath,
+      isAudioCached: isAudioCached ?? this.isAudioCached,
+      isDownloadingAudio: isDownloadingAudio ?? this.isDownloadingAudio,
     );
   }
 
@@ -57,6 +67,8 @@ class SongsEditState extends Equatable {
     key,
     audioUrl,
     audioFilePath,
+    isAudioCached,
+    isDownloadingAudio,
   ];
 }
 

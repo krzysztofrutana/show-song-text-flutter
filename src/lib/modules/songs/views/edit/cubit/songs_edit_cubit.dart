@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,6 +7,7 @@ import 'package:pomocnik_wokalisty/helpers/file_helper.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
+import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
 
 part 'songs_edit_state.dart';
 
@@ -12,10 +15,16 @@ class SongsEditCubit extends Cubit<SongsEditState> {
   SongsEditCubit({
     required this._songsRepository,
     required this._songDeletionService,
+    required this._audioDownloadService,
+    this._fileExists = _defaultFileExists,
   }) : super(const SongsEditInitial());
 
   final SongsRepository _songsRepository;
   final SongDeletionService _songDeletionService;
+  final AudioDownloadService _audioDownloadService;
+  final bool Function(String path) _fileExists;
+
+  static bool _defaultFileExists(String path) => File(path).existsSync();
   Song? _initialSong;
 
   void initForm(String songId) {
@@ -33,6 +42,7 @@ class SongsEditCubit extends Cubit<SongsEditState> {
         text: song.text,
         audioUrl: song.audioUrl,
         audioFilePath: song.audioFilePath,
+        isAudioCached: _isCached(song, song.audioUrl),
       ),
     );
   }
@@ -52,9 +62,14 @@ class SongsEditCubit extends Cubit<SongsEditState> {
   void updateAudioUrl(String? audioUrl) {
     final value = audioUrl?.trim();
     if (value == null || value.isEmpty) {
-      emit(state.copyWith(clearAudioUrl: true));
+      emit(state.copyWith(clearAudioUrl: true, isAudioCached: false));
     } else {
-      emit(state.copyWith(audioUrl: value));
+      emit(
+        state.copyWith(
+          audioUrl: value,
+          isAudioCached: _isCached(_songsRepository.getSong(state.uuid), value),
+        ),
+      );
     }
   }
 
@@ -100,6 +115,47 @@ class SongsEditCubit extends Cubit<SongsEditState> {
     );
     await _songsRepository.updateSong(song);
     _initialSong = song;
+    emit(state.copyWith(isAudioCached: _isCached(song, song.audioUrl)));
+  }
+
+  /// Downloads the URL currently typed in the form (even if not saved yet)
+  /// to the local cache. Returns `false` when there is nothing to download;
+  /// rethrows download errors.
+  Future<bool> downloadAudio() async {
+    final savedSong = _songsRepository.getSong(state.uuid);
+    final url = state.audioUrl;
+    if (savedSong == null || url == null || state.isDownloadingAudio) {
+      return false;
+    }
+
+    emit(state.copyWith(isDownloadingAudio: true));
+    try {
+      final success = await _audioDownloadService.downloadAudio(
+        savedSong.copyWith(audioUrl: url),
+      );
+      return success;
+    } finally {
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            isDownloadingAudio: false,
+            isAudioCached: _isCached(
+              _songsRepository.getSong(state.uuid),
+              state.audioUrl,
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  /// Whether the cache of [song] holds a download of [url].
+  bool _isCached(Song? song, String? url) {
+    final cachePath = song?.audioCachePath;
+    return url != null &&
+        song?.audioCachedUrl == url &&
+        cachePath != null &&
+        _fileExists(cachePath);
   }
 
   Future<void> delete() async {

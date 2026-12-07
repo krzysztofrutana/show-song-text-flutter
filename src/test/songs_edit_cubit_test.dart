@@ -4,10 +4,13 @@ import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/cubit/songs_edit_cubit.dart';
+import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
 
 class MockSongsRepository extends Mock implements SongsRepository {}
 
 class MockSongDeletionService extends Mock implements SongDeletionService {}
+
+class MockAudioDownloadService extends Mock implements AudioDownloadService {}
 
 class SongFake extends Fake implements Song {}
 
@@ -15,7 +18,11 @@ void main() {
   setUpAll(() => registerFallbackValue(SongFake()));
 
   late MockSongsRepository repository;
+  late MockAudioDownloadService downloadService;
   late SongsEditCubit cubit;
+
+  /// Cache files that "exist" on disk.
+  final existingFiles = <String>{};
 
   const songWithUrl = Song(
     uuid: '1',
@@ -31,9 +38,15 @@ void main() {
     repository = MockSongsRepository();
     when(() => repository.getSong('1')).thenReturn(songWithUrl);
     when(() => repository.updateSong(any())).thenAnswer((_) async {});
+    downloadService = MockAudioDownloadService();
+    existingFiles
+      ..clear()
+      ..add(songWithUrl.audioCachePath!);
     cubit = SongsEditCubit(
       songsRepository: repository,
       songDeletionService: MockSongDeletionService(),
+      audioDownloadService: downloadService,
+      fileExists: existingFiles.contains,
     )..initForm('1');
   });
 
@@ -92,11 +105,79 @@ void main() {
     final deletingCubit = SongsEditCubit(
       songsRepository: repository,
       songDeletionService: deletionService,
+      audioDownloadService: downloadService,
     )..initForm('1');
 
     await deletingCubit.delete();
 
     verify(() => deletionService.deleteSong('1')).called(1);
     await deletingCubit.close();
+  });
+
+  group('audio cache', () {
+    test('is reported for the saved URL when the file exists', () {
+      expect(cubit.state.isAudioCached, isTrue);
+    });
+
+    test('is not reported when the cache file is gone', () {
+      existingFiles.clear();
+      cubit.initForm('1');
+      expect(cubit.state.isAudioCached, isFalse);
+    });
+
+    test('follows the typed URL', () {
+      cubit.updateAudioUrl('https://example.com/other.mp3');
+      expect(cubit.state.isAudioCached, isFalse);
+
+      cubit.updateAudioUrl(songWithUrl.audioUrl);
+      expect(cubit.state.isAudioCached, isTrue);
+    });
+
+    test(
+      'downloadAudio downloads the typed URL and refreshes the state',
+      () async {
+        const newUrl = 'https://example.com/other.mp3';
+        const cachePath = '/cache/other.m4a';
+        cubit.updateAudioUrl(newUrl);
+        when(() => downloadService.downloadAudio(any())).thenAnswer((
+          invocation,
+        ) async {
+          // The service stores the cache in the saved song.
+          when(() => repository.getSong('1')).thenReturn(
+            songWithUrl.copyWith(
+              audioCachePath: cachePath,
+              audioCachedUrl: newUrl,
+            ),
+          );
+          existingFiles.add(cachePath);
+          return true;
+        });
+
+        final states = <SongsEditState>[];
+        final subscription = cubit.stream.listen(states.add);
+        final success = await cubit.downloadAudio();
+        await subscription.cancel();
+
+        expect(success, isTrue);
+        final downloaded =
+            verify(
+                  () => downloadService.downloadAudio(captureAny()),
+                ).captured.single
+                as Song;
+        expect(downloaded.audioUrl, newUrl);
+        expect(states.first.isDownloadingAudio, isTrue);
+        expect(cubit.state.isDownloadingAudio, isFalse);
+        expect(cubit.state.isAudioCached, isTrue);
+      },
+    );
+
+    test('downloadAudio clears the progress when the download fails', () async {
+      when(
+        () => downloadService.downloadAudio(any()),
+      ).thenThrow(Exception('network'));
+
+      await expectLater(cubit.downloadAudio(), throwsException);
+      expect(cubit.state.isDownloadingAudio, isFalse);
+    });
   });
 }

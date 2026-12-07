@@ -21,6 +21,7 @@ import 'package:pomocnik_wokalisty/modules/songs/views/edit/cubit/songs_edit_cub
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/songs_edit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart'
     as songs_bloc;
+import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
 
 class MockAddPlaylistBloc extends MockBloc<AddPlaylistEvent, AddPlaylistState>
@@ -58,6 +59,8 @@ class MockSongDeletionService extends Mock implements SongDeletionService {}
 
 class MockRecordingService extends Mock implements RecordingService {}
 
+class MockAudioDownloadService extends Mock implements AudioDownloadService {}
+
 class SongFake extends Fake implements Song {}
 
 class PlaylistFake extends Fake implements Playlist {}
@@ -80,6 +83,9 @@ void main() {
       value: MockSongDeletionService(),
     ),
     RepositoryProvider<RecordingService>.value(value: MockRecordingService()),
+    RepositoryProvider<AudioDownloadService>.value(
+      value: MockAudioDownloadService(),
+    ),
   ];
 
   setUpAll(() {
