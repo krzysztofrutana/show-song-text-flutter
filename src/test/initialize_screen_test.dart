@@ -1,0 +1,54 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
+import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
+import 'package:pomocnik_wokalisty/helpers/initialization_helper.dart';
+import 'package:pomocnik_wokalisty/modules/initialize_screen.dart';
+
+class MockConsent extends Mock implements AdMobInitializationHelper {}
+
+class MockInterstitialAdService extends Mock implements InterstitialAdService {}
+
+void main() {
+  testWidgets('opens the app even when the consent flow fails', (tester) async {
+    final reported = <Object>[];
+    final previousFlutterHandler = FlutterError.onError;
+    final previousObserver = Bloc.observer;
+    addTearDown(() {
+      FlutterError.onError = previousFlutterHandler;
+      Bloc.observer = previousObserver;
+    });
+    ErrorReporting.install(
+      reporter: (error, _, {required fatal}) => reported.add(error),
+    );
+    final consent = MockConsent();
+    when(() => consent.initialize()).thenThrow(Exception('UMP failed'));
+    final ads = MockInterstitialAdService();
+
+    final router = GoRouter(
+      initialLocation: '/init',
+      routes: [
+        GoRoute(
+          path: '/init',
+          builder: (_, _) => InitializeScreen(consent: consent),
+        ),
+        GoRoute(path: '/', builder: (_, _) => const Text('home')),
+      ],
+    );
+
+    await tester.pumpWidget(
+      RepositoryProvider<InterstitialAdService>.value(
+        value: ads,
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('home'), findsOneWidget);
+    expect(reported, hasLength(1));
+    verifyNever(() => ads.preload());
+  });
+}

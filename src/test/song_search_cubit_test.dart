@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -162,6 +164,23 @@ void main() {
             .having((s) => s.songsToChoose, 'songsToChoose', isEmpty),
       ],
     );
+
+    test('a result arriving after the dialog closed is dropped', () async {
+      final result = Completer<SearchResultModel>();
+      when(
+        () => mockService.searchByArtist(any()),
+      ).thenAnswer((_) => result.future);
+
+      cubit.initSearch(songToFind);
+      final search = cubit.searchByArtists();
+      await cubit.close();
+
+      result.complete(
+        SearchResultModel(song: songToFind, state: ResultState.connectionError),
+      );
+
+      expect(await search, isFalse);
+    });
   });
 }
 

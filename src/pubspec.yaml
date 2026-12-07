@@ -15,7 +15,6 @@ dependencies:
 
   async_preferences: ^2.0.0
   auto_size_text: ^3.0.0
-  chaleno: ^0.0.8
   collection: ^1.18.0
   connectivity_plus: ^7.1.1
   country_flags: ^4.0.1
@@ -31,6 +30,7 @@ dependencies:
   get_it: ^9.2.1
   google_mobile_ads: ^9.2.0
   hive_ce_flutter: ^2.3.4
+  html: ^0.15.6
   intl: ^0.20.2 # keep in line with flutter_localizations
   just_audio: ^0.10.5
   mobile_scanner: ^7.2.0

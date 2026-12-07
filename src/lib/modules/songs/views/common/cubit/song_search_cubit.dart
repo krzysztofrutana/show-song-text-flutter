@@ -11,6 +11,14 @@ class SongSearchCubit extends Cubit<SongSearchState> {
 
   final TekstowoService _tekstowoService;
 
+  /// Search results arrive after the network call - the dialog may have been
+  /// closed by then, so a late result is dropped instead of throwing.
+  @override
+  void emit(SongSearchState state) {
+    if (isClosed) return;
+    super.emit(state);
+  }
+
   void initSearch(SongToFindModel songToFind) {
     emit(
       state.copyWith(

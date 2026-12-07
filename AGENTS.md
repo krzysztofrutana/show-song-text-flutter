@@ -85,6 +85,7 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`), l10n files (`src/lib
 ## Web Scraping
 - `TekstowoService` (`src/lib/webscraping/sources/`) scrapes Polish lyrics from tekstowo.pl
 - Requires network connectivity; errors surface to user via UI
+- Pages are loaded by `HtmlPageLoader` (`http` + `package:html`, 15 s timeout, UTF-8). A failed load throws `PageLoadException` and shows as a connection error, not as "nothing found". Offline parser tests: `test/tekstowo_helper_test.dart`
 - Search URLs must not end with `.html` - tekstowo.pl redirects such single-word queries to an empty advanced-search page
 - `test/tekstowo_online_test.dart` is tagged `online` and excluded in CI (`flutter test --exclude-tags online`); run it locally with `flutter test --tags online`
 

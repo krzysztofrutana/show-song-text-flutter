@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
 import 'package:pomocnik_wokalisty/modules/recordings/cubit/recording_cubit.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
 
@@ -95,5 +96,61 @@ void main() {
     await cubit.close();
 
     verifyNever(() => service.cancel());
+  });
+
+  group('screen stays on while recording', () {
+    late List<bool> wakelockCalls;
+    late WakelockHelper wakelock;
+
+    setUp(() {
+      wakelockCalls = [];
+      wakelock = WakelockHelper(setWakelock: wakelockCalls.add);
+    });
+
+    RecordingCubit cubitWithWakelock() => RecordingCubit(
+      recordingService: service,
+      tick: const Duration(days: 1),
+      wakelock: wakelock,
+    );
+
+    test('from start until stop', () async {
+      final cubit = cubitWithWakelock();
+      await cubit.start('song-1');
+      expect(wakelockCalls, [true]);
+
+      await cubit.stop();
+      expect(wakelockCalls, [true, false]);
+      await cubit.close();
+      expect(wakelockCalls, [true, false]);
+    });
+
+    test('until the screen with a running recording is left', () async {
+      final cubit = cubitWithWakelock();
+      await cubit.start('song-1');
+
+      await cubit.close();
+      expect(wakelockCalls, [true, false]);
+    });
+
+    test('not when recording could not start', () async {
+      when(() => service.start(any())).thenAnswer((_) async => false);
+      final cubit = cubitWithWakelock();
+      await cubit.start('song-1');
+      await cubit.close();
+
+      expect(wakelockCalls, isEmpty);
+    });
+
+    test('a presentation keeps the screen on after a recording ends', () async {
+      wakelock.enable(); // The presentation.
+      final cubit = cubitWithWakelock();
+      await cubit.start('song-1');
+      await cubit.stop();
+      await cubit.close();
+
+      expect(wakelockCalls, [true]);
+      wakelock.disable();
+      expect(wakelockCalls, [true, false]);
+    });
   });
 }

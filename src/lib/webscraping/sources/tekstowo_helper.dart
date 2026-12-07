@@ -1,4 +1,6 @@
-import 'package:chaleno/chaleno.dart';
+import 'package:flutter/foundation.dart';
+import 'package:html/dom.dart';
+import 'package:pomocnik_wokalisty/webscraping/helpers/html_page_loader.dart';
 import 'package:pomocnik_wokalisty/webscraping/helpers/text_helper.dart';
 import 'package:pomocnik_wokalisty/webscraping/models/search_result_model.dart';
 import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
@@ -6,6 +8,9 @@ import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
 class TekstowoHelper {
   static const String _baseUrl = 'https://www.tekstowo.pl';
 
+  /// Loads the pages. Tests replace it.
+  @visibleForTesting
+  static HtmlPageLoader loader = HtmlPageLoader();
   // Note: the query must not end with ".html" - tekstowo.pl redirects
   // single-word queries with that suffix to an empty advanced-search page.
   static String _searchUrl(String encodedQuery) =>
@@ -81,18 +86,10 @@ class TekstowoHelper {
     required ResultState foundState,
     required ResultState notFoundState,
   }) async {
-    Parser? parser;
-
+    final Document parser;
     try {
-      parser = await Chaleno().load(url);
-    } catch (e) {
-      return SearchResultModel(
-        song: songToFind,
-        state: ResultState.connectionError,
-      );
-    }
-
-    if (parser == null) {
+      parser = await loader.load(url);
+    } on PageLoadException {
       return SearchResultModel(
         song: songToFind,
         state: ResultState.connectionError,
@@ -129,17 +126,17 @@ class TekstowoHelper {
       );
     }
 
-    Parser? parser;
+    final Document parser;
     try {
-      parser = await Chaleno().load(_absoluteUrl(link));
-    } catch (e) {
+      parser = await loader.load(_absoluteUrl(link));
+    } on PageLoadException {
       return SearchResultModel(
         song: songToFind,
         state: ResultState.connectionError,
       );
     }
 
-    var text = parser?.querySelector("#songText > .inner-text").text;
+    var text = parser.querySelector("#songText > .inner-text")?.text;
 
     if (text == null || text.trim().isEmpty) {
       return SearchResultModel(
@@ -156,14 +153,14 @@ class TekstowoHelper {
 
   static Future<List<FindedSongModel>> getSongsListFromHtmlDocument(
     String url,
-    Parser parser,
+    Document parser,
   ) async {
     final pageLinks = <String>[url];
 
     final pageItems = parser.querySelectorAll(".content > .card .page-item");
     for (final pageItem in pageItems.skip(1)) {
       // Elements with tabindex are "next"/"previous" buttons, not pages.
-      if (pageItem.html?.contains('tabindex=') ?? false) continue;
+      if (pageItem.outerHtml.contains('tabindex=')) continue;
 
       final href = _firstHref(pageItem);
       if (href == null || href.isEmpty) continue;
@@ -183,10 +180,10 @@ class TekstowoHelper {
       try {
         final pageParser = pageLink == url
             ? parser
-            : await Chaleno().load(pageLink);
-        if (pageParser == null) continue;
+            : await loader.load(pageLink);
         findedSongs.addAll(getSongsFromCurrentPage(pageParser));
-      } catch (e) {
+      } on PageLoadException {
+        // Show the songs of the pages that did load.
         continue;
       }
     }
@@ -194,15 +191,15 @@ class TekstowoHelper {
     return findedSongs;
   }
 
-  static List<FindedSongModel> getSongsFromCurrentPage(Parser parser) {
+  static List<FindedSongModel> getSongsFromCurrentPage(Document parser) {
     final result = <FindedSongModel>[];
 
     final anchors = parser.querySelectorAll(".box-przeboje > .flex-group a");
 
     for (final anchor in anchors) {
-      final href = anchor.href;
-      final rawName = anchor.title ?? anchor.text;
-      if (href == null || href.isEmpty || rawName == null) continue;
+      final href = anchor.attributes['href'];
+      final rawName = anchor.attributes['title'] ?? anchor.text;
+      if (href == null || href.isEmpty) continue;
 
       final songName = TextHelper.decodeFromUri(rawName.trim());
       if (songName.isEmpty) continue;
@@ -228,14 +225,12 @@ class TekstowoHelper {
     return result;
   }
 
-  static bool validateIfToManyResultsOnPage(Parser parser) {
+  static bool validateIfToManyResultsOnPage(Document parser) {
     return parser.getElementsByClassName("page-item disbled").isNotEmpty;
   }
 
-  static String? _firstHref(Result element) {
-    final html = element.html;
-    if (html == null) return null;
-    final match = RegExp(r'href="([^"]*)"').firstMatch(html);
+  static String? _firstHref(Element element) {
+    final match = RegExp(r'href="([^"]*)"').firstMatch(element.outerHtml);
     return match?.group(1)?.replaceAll('&amp;', '&');
   }
 

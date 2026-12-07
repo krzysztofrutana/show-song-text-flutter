@@ -30,15 +30,28 @@ class AdMobInitializationHelper {
     return formError;
   }
 
+  /// Refreshes the consent status. A slow network must not hold the start
+  /// of the app - after [_consentUpdateTimeout] it counts as an error, like
+  /// being offline.
   Future<FormError?> _requestConsentInfoUpdate() {
     final completer = Completer<FormError?>();
     ConsentInformation.instance.requestConsentInfoUpdate(
       ConsentRequestParameters(),
-      () => completer.complete(null),
-      (error) => completer.complete(error),
+      () {
+        if (!completer.isCompleted) completer.complete(null);
+      },
+      (error) {
+        if (!completer.isCompleted) completer.complete(error);
+      },
     );
-    return completer.future;
+    return completer.future.timeout(
+      _consentUpdateTimeout,
+      onTimeout: () =>
+          FormError(errorCode: 0, message: 'Consent update timed out'),
+    );
   }
+
+  static const _consentUpdateTimeout = Duration(seconds: 15);
 
   Future<FormError?> _showConsentFormIfRequired() async {
     final status = await ConsentInformation.instance.getConsentStatus();
