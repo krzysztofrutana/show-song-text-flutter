@@ -59,7 +59,9 @@ class AppDependencies extends StatelessWidget {
             create: (_) =>
                 PlaylistsListComponentBloc(playlistsRepository: sl()),
           ),
-          BlocProvider(create: (_) => ServerCubit(server: sl())),
+          BlocProvider(
+            create: (_) => ServerCubit(server: sl(), networkMonitor: sl()),
+          ),
           BlocProvider(
             create: (_) => ClientCubit(client: sl(), prefs: sl()),
           ),

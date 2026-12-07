@@ -7,6 +7,7 @@ import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.d
 import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
 import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
+import 'package:pomocnik_wokalisty/socket_connection/services/network_monitor.dart';
 import 'package:pomocnik_wokalisty/socket_connection/services/socket_client.dart';
 import 'package:pomocnik_wokalisty/socket_connection/services/socket_server.dart';
 import 'package:pomocnik_wokalisty/webscraping/sources/tekstowo_service.dart';
@@ -39,6 +40,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => RecordingService(recordingsRepository: sl()));
   sl.registerLazySingleton(() => TekstowoService());
   sl.registerLazySingleton(() => Server());
+  sl.registerLazySingleton(() => NetworkMonitor());
   // One preloaded interstitial and one show counter for the whole app.
   sl.registerLazySingleton(() => InterstitialAdService());
   sl.registerLazySingleton(() => Client());

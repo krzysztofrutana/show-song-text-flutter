@@ -1,23 +1,22 @@
 import 'dart:async';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pomocnik_wokalisty/socket_connection/services/network_monitor.dart';
 import 'package:pomocnik_wokalisty/socket_connection/services/socket_server.dart';
 
 part 'server_state.dart';
 
 class ServerCubit extends Cubit<ServerState> {
-  ServerCubit({required this._server}) : super(const ServerState()) {
+  ServerCubit({required this._server, required NetworkMonitor networkMonitor})
+    : super(const ServerState()) {
     refreshIp();
     _subscription = _server.connectionStream.listen((event) {
       _updateState();
     });
-    _connectivitySubscription = Connectivity().onConnectivityChanged.listen((
-      result,
-    ) {
-      refreshIp();
-    });
+    _connectivitySubscription = networkMonitor.changes.listen(
+      (_) => refreshIp(),
+    );
   }
 
   final Server _server;
