@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';

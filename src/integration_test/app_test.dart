@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/app_dependencies.dart';
 import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/helpers/data_collections.dart';

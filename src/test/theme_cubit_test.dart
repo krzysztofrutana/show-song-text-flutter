@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
 import 'package:pomocnik_wokalisty/modules/theme/bloc/theme_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
