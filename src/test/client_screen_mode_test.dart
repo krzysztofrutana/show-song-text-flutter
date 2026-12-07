@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
+import 'package:encoder/encoder.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +14,7 @@ import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/client_screen_mode/cubit/client_screen_mode_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/client_screen_mode/views/client_screen_mode.dart';
+import 'package:pomocnik_wokalisty/modules/presentation/models/send_to_client_model.dart';
 import 'package:pomocnik_wokalisty/socket_connection/cubit/client_cubit/client_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -223,6 +227,97 @@ void main() {
       await pumpScreen(tester);
 
       expect(find.byType(AlertDialog), findsNothing);
+    });
+
+    testWidgets('rejects an address that is not an IP', (tester) async {
+      when(() => mockClientCubit.state).thenReturn(
+        const ClientState(
+          isConnected: false,
+          ip: '',
+          connectionStarted: false,
+          connectionError: false,
+        ),
+      );
+
+      await pumpScreen(tester);
+
+      await tester.enterText(find.byType(TextFormField), '192,168,1,20');
+      await tester.tap(find.text('Yes'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('not a valid IP address'), findsOneWidget);
+      verifyNever(() => mockClientCubit.startConnection());
+    });
+
+    testWidgets('a new text starts from the top', (tester) async {
+      final data = StreamController<String>.broadcast();
+      addTearDown(data.close);
+      when(() => mockClientCubit.dataStream).thenAnswer((_) => data.stream);
+      final screenCubit = ClientScreenModeCubit();
+      addTearDown(screenCubit.close);
+
+      String line(String text) => Encoder.encodeString(
+        SendToClientModel(text: text, title: 'T').toMessage(),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MultiBlocProvider(
+            providers: [
+              RepositoryProvider<SharedPreferences>.value(
+                value: LocalStorage.instance,
+              ),
+              RepositoryProvider<InterstitialAdService>(
+                create: (_) => InterstitialAdService(),
+              ),
+              BlocProvider<ClientCubit>.value(value: mockClientCubit),
+              BlocProvider<ClientScreenModeCubit>.value(value: screenCubit),
+            ],
+            child: const ClientScreenMode(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      data.add(line(List.filled(200, 'first song line').join('\n')));
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -2000),
+      );
+      await tester.pumpAndSettle();
+
+      ScrollPosition position() =>
+          tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+      expect(position().pixels, greaterThan(0));
+
+      data.add(line(List.filled(200, 'second song line').join('\n')));
+      await tester.pumpAndSettle();
+
+      expect(position().pixels, 0);
+    });
+  });
+
+  group('isValidIpv4', () {
+    test('accepts IPv4 addresses', () {
+      expect(isValidIpv4('192.168.1.10'), isTrue);
+      expect(isValidIpv4('10.0.0.1'), isTrue);
+    });
+
+    test('rejects anything else', () {
+      for (final value in [
+        '',
+        '192.168.1',
+        '192,168,1,10',
+        '192.168.1.256',
+        '192.168.01.1',
+        'http://192.168.1.10',
+        '1.2.3.4.5',
+      ]) {
+        expect(isValidIpv4(value), isFalse, reason: value);
+      }
     });
   });
 }

@@ -89,6 +89,7 @@
     "helpRecordingsTitle": "Nagrania",
     "helpSongsDescription": "Możesz dodawać utwory ręcznie lub wyszukiwać ich teksty. Aby dodać utwór, kliknij przycisk '+' na liście utworów. W formularzu możesz wpisać tytuł, autora oraz tekst utworu. Użyj przycisku wyszukiwania, aby automatycznie pobrać tekst.",
     "helpSongsTitle": "Zarządzanie utworami",
+    "invalidIpAddress": "To nie jest poprawny adres IP (np. 192.168.1.10)",
     "ipIsRequired": "IP jest wymagane",
     "language": "Język:",
     "latest": "Najnowsze",

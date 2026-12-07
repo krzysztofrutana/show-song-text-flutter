@@ -89,6 +89,7 @@
     "helpRecordingsTitle": "Recordings",
     "helpSongsDescription": "You can add songs manually or search for their lyrics. To add a song, click the '+' button on the song list. In the form, you can enter the title, author, and lyrics. Use the search button to automatically download the text.",
     "helpSongsTitle": "Songs management",
+    "invalidIpAddress": "This is not a valid IP address (e.g. 192.168.1.10)",
     "ipIsRequired": "IP is required",
     "language": "Language:",
     "latest": "Latest",

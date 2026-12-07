@@ -626,6 +626,12 @@ abstract class AppLocalizations {
   /// **'Zarządzanie utworami'**
   String get helpSongsTitle;
 
+  /// No description provided for @invalidIpAddress.
+  ///
+  /// In pl, this message translates to:
+  /// **'To nie jest poprawny adres IP (np. 192.168.1.10)'**
+  String get invalidIpAddress;
+
   /// No description provided for @ipIsRequired.
   ///
   /// In pl, this message translates to:

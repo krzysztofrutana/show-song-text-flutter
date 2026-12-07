@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:encoder/encoder.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +11,7 @@ import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
+import 'package:pomocnik_wokalisty/modules/presentation/models/send_to_client_model.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
 import 'package:pomocnik_wokalisty/socket_connection/cubit/server_cubit/server_cubit.dart';
@@ -36,6 +38,9 @@ class FullScreenListenerFake extends Fake implements FullScreenListener {}
 void main() {
   setUpAll(() {
     registerFallbackValue(FullScreenListenerFake());
+    // The helpers are `late final` - they can be set only once per file.
+    FullScreenHelper.instance = FullScreenHelperMock();
+    WakelockHelper.instance = WakelockHelperMock();
   });
 
   group("PresentationScreen", () {
@@ -47,8 +52,6 @@ void main() {
       prefs = SharedPreferencesMock();
       when(() => prefs.getInt(any())).thenReturn(15);
       when(() => prefs.getString(any())).thenReturn(null);
-      FullScreenHelper.instance = FullScreenHelperMock();
-      WakelockHelper.instance = WakelockHelperMock();
       presentationBlock = MockPresentationBloc();
       serverCubit = MockServerCubit();
 
@@ -112,6 +115,44 @@ void main() {
 
       tester.view.resetPhysicalSize();
       debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('clears the connected screens when it ends', (tester) async {
+      when(
+        () => presentationBlock.state,
+      ).thenReturn(PresentationActive(songs: [SongsHelper.songHappysad30Raz]));
+      when(
+        () => serverCubit.state,
+      ).thenReturn(const ServerState(serverStarted: true));
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            RepositoryProvider<SharedPreferences>.value(value: prefs),
+            RepositoryProvider<RecordingService>.value(
+              value: RecordingServiceMock(),
+            ),
+            BlocProvider.value(value: presentationBlock),
+            BlocProvider.value(value: serverCubit),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: PresentationView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(const SizedBox());
+
+      final sent = verify(
+        () => serverCubit.send(captureAny()),
+      ).captured.cast<String>();
+      expect(
+        SendToClientModel.tryDecode(Encoder.encodeString(sent.last)),
+        const SendToClientModel(text: '', title: ''),
+      );
     });
   });
 }

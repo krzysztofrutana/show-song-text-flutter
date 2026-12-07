@@ -311,6 +311,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get helpSongsTitle => 'Zarządzanie utworami';
 
   @override
+  String get invalidIpAddress =>
+      'To nie jest poprawny adres IP (np. 192.168.1.10)';
+
+  @override
   String get ipIsRequired => 'IP jest wymagane';
 
   @override

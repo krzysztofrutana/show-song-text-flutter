@@ -108,6 +108,7 @@ class _PresentationViewState extends State<PresentationView> {
     FullScreenHelper.instance.setFullScreen(false);
     WakelockHelper.instance.disable();
     _pageViewController.dispose();
+    _clearClients();
     _presentationBloc.add(ClearPresentationStore());
     super.dispose();
   }
@@ -268,6 +269,13 @@ class _PresentationViewState extends State<PresentationView> {
     _serverCubit.send(
       SendToClientModel(text: page.pageText, title: page.title).toMessage(),
     );
+  }
+
+  /// The presentation is over - connected screens stop showing its text.
+  /// An empty text is understood by every version of the client screen.
+  void _clearClients() {
+    if (!_serverCubit.state.serverStarted) return;
+    _serverCubit.send(const SendToClientModel(text: '', title: '').toMessage());
   }
 
   void _onSongChanged() {

@@ -307,6 +307,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpSongsTitle => 'Songs management';
 
   @override
+  String get invalidIpAddress =>
+      'This is not a valid IP address (e.g. 192.168.1.10)';
+
+  @override
   String get ipIsRequired => 'IP is required';
 
   @override

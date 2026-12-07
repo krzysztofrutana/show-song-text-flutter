@@ -28,6 +28,9 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
   int _fontSize = PrefsKeys.defaultFontSize;
   bool _isDialogOpen = false;
 
+  /// Moved back to the top whenever a new text arrives.
+  final _scrollController = ScrollController();
+
   @override
   void initState() {
     super.initState();
@@ -56,6 +59,7 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
   @override
   void dispose() {
     _dataSubscription?.cancel();
+    _scrollController.dispose();
     _clientCubit.stop();
     _screenModeCubit.clear();
     FullScreenHelper.instance.setFullScreen(false);
@@ -107,6 +111,7 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
     return BlocBuilder<ClientScreenModeCubit, ClientScreenModeState>(
       builder: (context, state) => SizedBox.expand(
         child: SingleChildScrollView(
+          controller: _scrollController,
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
           child: Text(
             state.text.isEmpty ? localizations.noTextToDisplay : state.text,
@@ -127,9 +132,10 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
     if (model == null) return;
 
     _screenModeCubit.setText(model.text);
-    if (mounted) {
-      setState(() => _title = model.title);
-    }
+    if (!mounted) return;
+    setState(() => _title = model.title);
+    // A new song starts from its beginning, not where the last one was left.
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
   }
 
   Future<void> _checkInitialData() async {
@@ -261,8 +267,10 @@ class _ServerIpDialogState extends State<_ServerIpDialog> {
       context: context,
       builder: (_) => const _QrScannerDialog(),
     );
-    if (!mounted || code == null || code.trim().isEmpty) return;
+    if (!mounted || code == null) return;
 
+    // Whatever was scanned is put in the field - the validator tells when it
+    // is not an IP address.
     _controller.text = code.trim();
     _confirm();
   }
@@ -279,9 +287,10 @@ class _ServerIpDialogState extends State<_ServerIpDialog> {
             children: <Widget>[
               TextFormField(
                 controller: _controller,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
+                // Not a number keyboard - on some of them (e.g. with a Polish
+                // locale) the decimal key is a comma, not a dot.
+                keyboardType: TextInputType.text,
+                autocorrect: false,
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _confirm(),
                 decoration: InputDecoration(
@@ -295,6 +304,9 @@ class _ServerIpDialogState extends State<_ServerIpDialog> {
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return localizations.ipIsRequired;
+                  }
+                  if (!isValidIpv4(value.trim())) {
+                    return localizations.invalidIpAddress;
                   }
                   return null;
                 },
@@ -357,4 +369,19 @@ class _QrScannerDialogState extends State<_QrScannerDialog> {
       ),
     );
   }
+}
+
+/// Whether [value] is an IPv4 address like `192.168.1.10`.
+@visibleForTesting
+bool isValidIpv4(String value) {
+  final parts = value.split('.');
+  if (parts.length != 4) return false;
+  for (final part in parts) {
+    if (part.isEmpty || part.length > 3) return false;
+    final number = int.tryParse(part);
+    if (number == null || number < 0 || number > 255 || '$number' != part) {
+      return false;
+    }
+  }
+  return true;
 }
