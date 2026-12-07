@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:nested/nested.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
@@ -274,7 +275,7 @@ void main() {
       },
     );
 
-    testWidgets('calls save when all fields are provided', (tester) async {
+    testWidgets('saves the song and opens it for editing', (tester) async {
       when(() => mockSongsAddCubit.state).thenReturn(
         const SongsAddState(
           autovalidateMode: AutovalidateMode.disabled,
@@ -286,22 +287,30 @@ void main() {
         ),
       );
       when(() => mockSongsAddCubit.save()).thenAnswer((_) async => '1');
-      when(() => mockSongsEditCubit.save()).thenAnswer((_) async {});
+
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => SongsAdd(cubit: mockSongsAddCubit),
+          ),
+          GoRoute(
+            path: '/songs/:id',
+            builder: (_, state) => Text('edit ${state.pathParameters['id']}'),
+          ),
+        ],
+      );
 
       await tester.pumpWidget(
         MultiRepositoryProvider(
           providers: repositories(),
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: MultiBlocProvider(
-              providers: [
-                BlocProvider<songs_bloc.SongsListComponentBloc>.value(
-                  value: mockSongsListComponentBloc,
-                ),
-              ],
-              child: SongsAdd(cubit: mockSongsAddCubit),
+          child: BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+            value: mockSongsListComponentBloc,
+            child: MaterialApp.router(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('en'),
+              routerConfig: router,
             ),
           ),
         ),
@@ -311,7 +320,9 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => mockSongsAddCubit.save()).called(1);
+      expect(find.text('edit 1'), findsOneWidget);
     });
+
     testWidgets('"save and exit" does not save an invalid form', (
       tester,
     ) async {

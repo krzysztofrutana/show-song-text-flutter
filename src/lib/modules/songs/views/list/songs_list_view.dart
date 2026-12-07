@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
+import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 import 'package:pomocnik_wokalisty/modules/songs/helpers/songs_ui_helper.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/add/songs_add.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/cubit/song_search_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/models/search_dialog_result_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/views/dialogs/search_dialog.dart';
@@ -241,9 +241,7 @@ class _SongsListState extends State<SongsList> {
   }
 
   void _redirectToSongsAdd(BuildContext context) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (context) => const SongsAdd()));
+    context.push(AppRoutes.newSong);
   }
 
   Future<void> _showDeleteConfirmModal(BuildContext parentContext) async {
@@ -312,9 +310,7 @@ class _SongsListState extends State<SongsList> {
 
     context.read<InterstitialAdService>().maybeShow();
 
-    Navigator.of(parentContext).push(
-      MaterialPageRoute(builder: (parentContext) => const PresentationView()),
-    );
+    parentContext.push(AppRoutes.presentation);
   }
 
   Future<void> _showQuickAddModal(BuildContext parentContext) async {
@@ -572,17 +568,13 @@ class _SongsListState extends State<SongsList> {
                 if (!_previewFormKey.currentState!.validate()) return;
                 final presentationBloc = parentContext.read<PresentationBloc>();
                 final dialogNavigator = Navigator.of(context);
-                final parentNavigator = Navigator.of(parentContext);
+                final router = GoRouter.of(parentContext);
 
                 await _saveSong(newSong);
                 presentationBloc.add(SongsPresentation(songs: [newSong]));
 
                 dialogNavigator.pop();
-                parentNavigator.push(
-                  MaterialPageRoute(
-                    builder: (parentContext) => const PresentationView(),
-                  ),
-                );
+                router.push(AppRoutes.presentation);
               },
             ),
           ],

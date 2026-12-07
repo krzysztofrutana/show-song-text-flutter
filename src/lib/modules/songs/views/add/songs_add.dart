@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pomocnik_wokalisty/ads/ad_banner.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
+import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/readable_width.dart';
@@ -12,7 +14,6 @@ import 'package:pomocnik_wokalisty/modules/songs/views/add/helpers/song_add_vali
 import 'package:pomocnik_wokalisty/modules/songs/views/common/cubit/song_search_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/models/search_dialog_result_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/views/dialogs/search_dialog.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/edit/songs_edit.dart';
 import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
 
 class SongsAdd extends StatefulWidget {
@@ -310,9 +311,7 @@ class _SongsAddState extends State<SongsAdd> with SongAddValidator {
     final songId = await songAddCubit.save();
 
     if (context.mounted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => SongsEdit(songId: songId)),
-      );
+      context.pushReplacement(AppRoutes.song(songId));
     }
   }
 

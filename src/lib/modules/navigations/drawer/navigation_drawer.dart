@@ -6,11 +6,11 @@ import 'package:country_flags/country_flags.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/helpers/initialization_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
-import 'package:pomocnik_wokalisty/modules/client_screen_mode/cubit/client_screen_mode_cubit.dart';
-import 'package:pomocnik_wokalisty/modules/client_screen_mode/views/client_screen_mode.dart';
 import 'package:pomocnik_wokalisty/modules/dialogs/policy_dialog.dart';
 import 'package:pomocnik_wokalisty/modules/localization/bloc/localization_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/navigations/drawer/bloc/navigation_drawer_bloc.dart';
@@ -451,20 +451,13 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
   );
 
   void _handleItemClick(BuildContext context, _NavigationItem item) {
-    final navigator = Navigator.of(context);
+    final router = GoRouter.of(context);
     // Close the drawer first, so it is not open after coming back.
-    navigator.pop();
+    Navigator.of(context).pop();
 
     final page = item.page;
     if (page == null) {
-      navigator.push(
-        MaterialPageRoute(
-          builder: (_) => BlocProvider(
-            create: (_) => ClientScreenModeCubit(),
-            child: const ClientScreenMode(),
-          ),
-        ),
-      );
+      router.push(AppRoutes.client);
     } else {
       context.read<NavigationDrawerBloc>().add(NavigateToEvent(page));
     }

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
+import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/edit/playlist_edit.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 
 class PlaylistsListComponent extends StatefulWidget {
   const PlaylistsListComponent({
@@ -224,11 +224,7 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent> {
   }
 
   void _redirectToPlaylistEdit(BuildContext context, Playlist playlist) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => PlaylistEdit(playlistId: playlist.uuid),
-      ),
-    );
+    context.push(AppRoutes.playlist(playlist.uuid));
   }
 
   void _runPresentation(BuildContext context, Playlist playlist) {
@@ -256,9 +252,7 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent> {
 
     context.read<InterstitialAdService>().maybeShow();
 
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (context) => const PresentationView()));
+    context.push(AppRoutes.presentation);
   }
 }
 

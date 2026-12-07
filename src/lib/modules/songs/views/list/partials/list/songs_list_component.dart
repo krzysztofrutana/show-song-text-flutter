@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
+import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/edit/songs_edit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/sort_menu.dart';
 import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
@@ -269,9 +269,7 @@ class _SongsListComponentState extends State<SongsListComponent> {
   }
 
   void _redirectToSongsEdit(BuildContext context, Song song) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => SongsEdit(songId: song.uuid)),
-    );
+    context.push(AppRoutes.song(song.uuid));
   }
 
   void _runPresentation(BuildContext context, Song song) {
@@ -279,9 +277,7 @@ class _SongsListComponentState extends State<SongsListComponent> {
 
     context.read<InterstitialAdService>().maybeShow();
 
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (context) => const PresentationView()));
+    context.push(AppRoutes.presentation);
   }
 }
 

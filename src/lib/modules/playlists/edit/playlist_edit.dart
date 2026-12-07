@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pomocnik_wokalisty/ads/ad_banner.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
+import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/readable_width.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
@@ -11,7 +13,6 @@ import 'package:pomocnik_wokalisty/modules/playlists/edit/helpers/playlist_edit_
 import 'package:pomocnik_wokalisty/modules/playlists/edit/partials/playlist_songs_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/views/dialogs/song_selection_dialog.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 
 class PlaylistEdit extends StatefulWidget {
   const PlaylistEdit({super.key, required this.playlistId});
@@ -394,9 +395,7 @@ class _PlaylistEditState extends State<PlaylistEdit>
     parentContext.read<InterstitialAdService>().maybeShow();
 
     if (parentContext.mounted) {
-      Navigator.of(parentContext).push(
-        MaterialPageRoute(builder: (parentContext) => const PresentationView()),
-      );
+      parentContext.push(AppRoutes.presentation);
     }
   }
 

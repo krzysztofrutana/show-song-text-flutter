@@ -1,15 +1,15 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
+import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/views/add_playlist_dialog.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/edit/playlist_edit.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/playlists_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 
 class PlaylistsList extends StatefulWidget {
   const PlaylistsList({super.key});
@@ -257,11 +257,7 @@ class _PlaylistsListState extends State<PlaylistsList> {
     );
 
     if (playlistId != null && parentContext.mounted) {
-      Navigator.of(parentContext).push(
-        MaterialPageRoute(
-          builder: (context) => PlaylistEdit(playlistId: playlistId),
-        ),
-      );
+      parentContext.push(AppRoutes.playlist(playlistId));
     }
   }
 
@@ -368,9 +364,7 @@ class _PlaylistsListState extends State<PlaylistsList> {
 
       context.read<InterstitialAdService>().maybeShow();
 
-      Navigator.of(parentContext).push(
-        MaterialPageRoute(builder: (parentContext) => const PresentationView()),
-      );
+      parentContext.push(AppRoutes.presentation);
     }
   }
 }
