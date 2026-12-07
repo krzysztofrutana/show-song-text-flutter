@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pomocnik_wokalisty/helpers/search_text.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:stream_transform/stream_transform.dart';
@@ -67,9 +68,8 @@ class PlaylistsListComponentBloc
 
   List<Playlist> _filterPlaylists(List<Playlist> playlists, String query) {
     if (query.isEmpty) return playlists;
-    final lowerQuery = query.toLowerCase();
     return playlists
-        .where((playlist) => playlist.name.toLowerCase().contains(lowerQuery))
+        .where((playlist) => matchesSearch(query, [playlist.name]))
         .toList();
   }
 

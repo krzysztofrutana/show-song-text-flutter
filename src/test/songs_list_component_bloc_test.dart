@@ -75,6 +75,50 @@ void main() {
       ],
     );
 
+    group('search', () {
+      const zolw = Song(
+        uuid: 'z',
+        title: 'Żółw',
+        author: 'Zespół',
+        text: 'Idzie żółw przez las',
+      );
+      const beyonce = Song(
+        uuid: 'b',
+        title: 'Halo',
+        author: 'Beyoncé',
+        text: 'Remember those walls I built',
+      );
+
+      Future<List<Song>> search(String query) async {
+        when(
+          () => mockSongsRepository.watchAllSongs(),
+        ).thenAnswer((_) => Stream.value([zolw, beyonce]));
+        bloc.add(LoadSongsEvent());
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(SearchSongsEvent(query));
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        return bloc.state.data;
+      }
+
+      test('ignores Polish letters', () async {
+        expect(await search('zolw'), [zolw]);
+      });
+
+      test('ignores other diacritics and letter case', () async {
+        expect(await search('BEYONCE'), [beyonce]);
+      });
+
+      test('finds a song by its lyrics', () async {
+        expect(await search('przez las'), [zolw]);
+        expect(await search('walls'), [beyonce]);
+      });
+
+      test('a short query does not search the lyrics', () async {
+        // "la" is in the lyrics of both, but in no title or author.
+        expect(await search('la'), isEmpty);
+      });
+    });
+
     blocTest<SongsListComponentBloc, SongsListComponentState>(
       'filters songs when SearchSongsEvent is added',
       setUp: () {

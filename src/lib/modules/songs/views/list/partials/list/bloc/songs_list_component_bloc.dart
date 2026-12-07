@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
+import 'package:pomocnik_wokalisty/helpers/search_text.dart';
 import 'package:pomocnik_wokalisty/helpers/uuid_timestamp_helper.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
@@ -98,14 +99,23 @@ class SongsListComponentBloc
   List<Song> _visibleSongs(String query, SongsSortOption sortOption) =>
       _sortSongs(_filterSongs(_allSongs, query), sortOption);
 
+  /// The lyrics are searched only from this many letters - a shorter query
+  /// would match nearly every song.
+  static const minLyricsQueryLength = 3;
+
+  /// Finds the query in the title and the author - and in the lyrics for
+  /// longer queries - ignoring letter case and diacritics.
   List<Song> _filterSongs(List<Song> songs, String query) {
-    if (query.isEmpty) return songs;
-    final lowerQuery = query.toLowerCase();
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return songs;
+    final searchLyrics = trimmed.length >= minLyricsQueryLength;
     return songs
         .where(
-          (song) =>
-              song.title.toLowerCase().contains(lowerQuery) ||
-              song.author.toLowerCase().contains(lowerQuery),
+          (song) => matchesSearch(trimmed, [
+            song.title,
+            song.author,
+            if (searchLyrics) song.text,
+          ]),
         )
         .toList();
   }
