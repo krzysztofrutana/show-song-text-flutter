@@ -9,7 +9,6 @@ import 'package:pomocnik_wokalisty/modules/playlists/edit/cubit/playlist_edit_cu
 import 'package:pomocnik_wokalisty/modules/playlists/edit/helpers/playlist_edit_validator.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/partials/playlist_songs_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/views/dialogs/song_selection_dialog.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 
@@ -378,19 +377,9 @@ class _PlaylistEditState extends State<PlaylistEdit>
 
     if (!parentContext.mounted) return;
 
-    final playlist = parentContext.read<PlaylistsRepository>().getPlaylist(
-      cubit.state.uuid,
-    );
-    if (playlist == null) {
-      UIHelper.showErrorSnackBar(
-        parentContext,
-        localizations.anErrorOccurredWhileRetrievingListInformation,
-      );
-      return;
-    }
-
+    // The form is saved at this point - present its songs in their order.
     parentContext.read<PresentationBloc>().add(
-      PlaylistPresentation(playlist: playlist),
+      SongIdsPresentation(songIds: selectedSongs),
     );
 
     parentContext.read<InterstitialAdService>().maybeShow();

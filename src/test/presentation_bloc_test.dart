@@ -24,6 +24,13 @@ void main() {
       text: 'Test Text',
     );
 
+    const otherSong = Song(
+      uuid: '2',
+      title: 'Other Title',
+      author: 'Other Author',
+      text: 'Other Text',
+    );
+
     final testPlaylist = const Playlist(
       uuid: 'p1',
       name: 'Test Playlist',
@@ -77,6 +84,31 @@ void main() {
       build: () => bloc,
       act: (bloc) => bloc.add(ClearPresentationStore()),
       expect: () => [isA<PresentationInitial>()],
+    );
+
+    blocTest<PresentationBloc, PresentationState>(
+      'SongIdsPresentation keeps the order and repeats, skipping removed songs',
+      setUp: () {
+        when(
+          () => mockSongsRepository.getAllSongs(),
+        ).thenReturn([testSong, otherSong]);
+      },
+      build: () => bloc,
+      act: (bloc) =>
+          bloc.add(SongIdsPresentation(songIds: ['2', 'removed', '1', '2'])),
+      expect: () => [
+        PresentationActive(songs: [otherSong, testSong, otherSong]),
+      ],
+    );
+
+    blocTest<PresentationBloc, PresentationState>(
+      'PlaylistPresentation does nothing when the playlist no longer exists',
+      setUp: () {
+        when(() => mockPlaylistsRepository.getPlaylist('p1')).thenReturn(null);
+      },
+      build: () => bloc,
+      act: (bloc) => bloc.add(PlaylistPresentation(playlist: testPlaylist)),
+      expect: () => <PresentationState>[],
     );
   });
 }

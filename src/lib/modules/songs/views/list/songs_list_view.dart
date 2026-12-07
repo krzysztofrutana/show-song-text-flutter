@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
@@ -306,20 +305,8 @@ class _SongsListState extends State<SongsList> {
     if (selectedSongs.isEmpty) {
       return SongsUIHelper.showNoSongsSelectedDialog(context);
     }
-    final songsRepository = context.read<SongsRepository>();
-    final allSongs = songsRepository.getAllSongs();
-
-    final toPresentation = List<Song>.empty(growable: true);
-
-    for (var selectedSongId in selectedSongs) {
-      final song = allSongs.firstWhereOrNull((x) => x.uuid == selectedSongId);
-      if (song != null) {
-        toPresentation.add(song);
-      }
-    }
-
     parentContext.read<PresentationBloc>().add(
-      SongsPresentation(songs: toPresentation),
+      SongIdsPresentation(songIds: selectedSongs),
     );
 
     context.read<InterstitialAdService>().maybeShow();

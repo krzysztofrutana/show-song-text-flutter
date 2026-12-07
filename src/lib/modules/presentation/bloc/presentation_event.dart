@@ -17,4 +17,11 @@ class SongsPresentation extends PresentationEvent {
   final List<Song> songs;
 }
 
+/// Presents stored songs in the given order. An id may repeat (e.g. an
+/// encore); ids of songs that no longer exist are skipped.
+class SongIdsPresentation extends PresentationEvent {
+  SongIdsPresentation({required this.songIds});
+  final List<String> songIds;
+}
+
 class ClearPresentationStore extends PresentationEvent {}

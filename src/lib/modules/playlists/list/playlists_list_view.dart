@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
@@ -7,7 +8,6 @@ import 'package:pomocnik_wokalisty/modules/playlists/add/views/add_playlist_dial
 import 'package:pomocnik_wokalisty/modules/playlists/edit/playlist_edit.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/playlists_list_component.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 
@@ -325,13 +325,9 @@ class _PlaylistsListState extends State<PlaylistsList> {
         },
       );
     } else {
-      final selectedPlaylists = parentContext
-          .read<PlaylistsListComponentBloc>()
-          .state
-          .selectedPlaylists;
-
-      final playlist = parentContext.read<PlaylistsRepository>().getPlaylist(
-        selectedPlaylists[0],
+      final listState = parentContext.read<PlaylistsListComponentBloc>().state;
+      final playlist = listState.data.firstWhereOrNull(
+        (playlist) => playlist.uuid == listState.selectedPlaylists.first,
       );
 
       if (playlist == null) {
