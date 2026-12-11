@@ -13,9 +13,9 @@ part 'recording_state.dart';
 /// whether the screen is recording and for how long. A recording started
 /// here is discarded when the cubit is closed (the screen is left).
 ///
-/// The screen is kept on while recording - when it turns off, Android stops
-/// giving the app sound from the microphone and the rest of the take would
-/// be silent.
+/// The screen is kept on while recording, so the singer can follow the text.
+/// A take continues when the screen is turned off anyway - [RecordingService]
+/// keeps the app in the foreground.
 class RecordingCubit extends Cubit<RecordingState> {
   RecordingCubit({
     required this._recordingService,

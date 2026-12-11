@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pomocnik_wokalisty/helpers/file_helper.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/recording_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/recordings_repository.dart';
+import 'package:pomocnik_wokalisty/services/recording_foreground_service.dart';
 import 'package:record/record.dart';
 import 'package:uuid/uuid.dart';
 
@@ -28,6 +29,7 @@ class RecordingService {
     AudioRecorder Function()? recorderFactory,
     Future<Directory> Function()? recordingsDirectory,
     Future<int> Function(String path)? durationReader,
+    this._foregroundService = const RecordingForegroundService(),
   }) : _recorderFactory = recorderFactory ?? AudioRecorder.new,
        _recordingsDirectory = recordingsDirectory ?? _defaultDirectory,
        _durationReader = durationReader ?? _readDuration;
@@ -36,6 +38,7 @@ class RecordingService {
   final AudioRecorder Function() _recorderFactory;
   final Future<Directory> Function() _recordingsDirectory;
   final Future<int> Function(String path) _durationReader;
+  final RecordingForegroundService _foregroundService;
 
   AudioRecorder? _recorder;
   String? _path;
@@ -72,6 +75,7 @@ class RecordingService {
 
       final path = '${dir.path}/${const Uuid().v8()}.m4a';
       await recorder.start(const RecordConfig(), path: path);
+      await _foregroundService.start();
 
       _recorder = recorder;
       _path = path;
@@ -93,6 +97,7 @@ class RecordingService {
     final songId = _songId;
     if (recorder == null || songId == null) return null;
     _clear();
+    await _foregroundService.stop();
 
     try {
       final path = await recorder.stop();
@@ -125,6 +130,7 @@ class RecordingService {
     final path = _path;
     if (recorder == null) return;
     _clear();
+    await _foregroundService.stop();
 
     try {
       await recorder.cancel();

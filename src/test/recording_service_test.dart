@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/recording_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/recordings_repository.dart';
+import 'package:pomocnik_wokalisty/services/recording_foreground_service.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
 import 'package:record/record.dart';
 
@@ -14,6 +15,17 @@ class MockRecordingsRepository extends Mock implements RecordingsRepository {}
 class RecordConfigFake extends Fake implements RecordConfig {}
 
 class RecordingFake extends Fake implements Recording {}
+
+/// Records whether the app is kept in the foreground.
+class FakeForegroundService implements RecordingForegroundService {
+  bool running = false;
+
+  @override
+  Future<void> start() async => running = true;
+
+  @override
+  Future<void> stop() async => running = false;
+}
 
 void main() {
   setUpAll(() {
@@ -26,12 +38,14 @@ void main() {
   late MockRecordingsRepository repository;
   late RecordingService service;
   late String? startedPath;
+  late FakeForegroundService foreground;
 
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('recordings_test');
     recorder = MockAudioRecorder();
     repository = MockRecordingsRepository();
     startedPath = null;
+    foreground = FakeForegroundService();
 
     when(() => recorder.hasPermission()).thenAnswer((_) async => true);
     when(() => recorder.dispose()).thenAnswer((_) async {});
@@ -51,6 +65,7 @@ void main() {
       recorderFactory: () => recorder,
       recordingsDirectory: () async => dir,
       durationReader: (_) async => 1234,
+      foregroundService: foreground,
     );
   });
 
@@ -108,6 +123,23 @@ void main() {
     expect(File(path).existsSync(), isFalse);
     expect(service.isRecording, isFalse);
     verifyNever(() => repository.addRecording(any()));
+  });
+
+  test('keeps the app in the foreground only while recording', () async {
+    await service.start('song-1');
+    expect(foreground.running, isTrue);
+    await service.stop();
+    expect(foreground.running, isFalse);
+
+    await service.start('song-1');
+    await service.cancel();
+    expect(foreground.running, isFalse);
+  });
+
+  test('does not hold the foreground when the permission is denied', () async {
+    when(() => recorder.hasPermission()).thenAnswer((_) async => false);
+    await service.start('song-1');
+    expect(foreground.running, isFalse);
   });
 
   test('delete removes the file and the stored recording', () async {
