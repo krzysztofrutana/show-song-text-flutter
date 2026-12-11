@@ -6,9 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
+import 'package:pomocnik_wokalisty/helpers/name_compare.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
+import 'package:pomocnik_wokalisty/modules/songs/helpers/song_validator.dart';
 import 'package:pomocnik_wokalisty/modules/songs/helpers/songs_ui_helper.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
@@ -28,7 +30,7 @@ class SongsList extends StatefulWidget {
   State<SongsList> createState() => _SongsListState();
 }
 
-class _SongsListState extends State<SongsList> {
+class _SongsListState extends State<SongsList> with SongValidator {
   final _quickSearchFormKey = GlobalKey<FormState>();
   bool _isAtEnd = false;
 
@@ -508,13 +510,9 @@ class _SongsListState extends State<SongsList> {
                         decoration: InputDecoration(
                           labelText: localizations.author,
                         ),
-                        validator: (value) {
-                          if (newSong.title.isEmpty &&
-                              (value == null || value.trim().isEmpty)) {
-                            return localizations.authorIsRequired;
-                          }
-                          return null;
-                        },
+                        // The same rules as the song form.
+                        validator: (value) =>
+                            validateAuthor(value, localizations),
                         onChanged: (value) =>
                             newSong = newSong.copyWith(author: value),
                       ),
@@ -523,13 +521,11 @@ class _SongsListState extends State<SongsList> {
                         decoration: InputDecoration(
                           labelText: localizations.title,
                         ),
-                        validator: (value) {
-                          if (newSong.author.isEmpty &&
-                              (value == null || value.trim().isEmpty)) {
-                            return localizations.titleIsRequired;
-                          }
-                          return null;
-                        },
+                        validator: (value) => validateTitle(
+                          value,
+                          localizations,
+                          isTitleTaken: _isTitleTaken,
+                        ),
                         onChanged: (value) =>
                             newSong = newSong.copyWith(title: value),
                       ),
@@ -543,12 +539,8 @@ class _SongsListState extends State<SongsList> {
                           alignLabelWithHint: true,
                           border: const OutlineInputBorder(),
                         ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return localizations.textIsRequired;
-                          }
-                          return null;
-                        },
+                        validator: (value) =>
+                            validateText(value, localizations),
                         onChanged: (value) =>
                             newSong = newSong.copyWith(text: value),
                       ),
@@ -569,7 +561,7 @@ class _SongsListState extends State<SongsList> {
                 if (!_previewFormKey.currentState!.validate()) return;
                 final navigator = Navigator.of(context);
 
-                await _saveSong(newSong);
+                if (await _saveSong(newSong) == null) return;
                 navigator.pop();
               },
             ),
@@ -581,8 +573,9 @@ class _SongsListState extends State<SongsList> {
                 final dialogNavigator = Navigator.of(context);
                 final router = GoRouter.of(parentContext);
 
-                await _saveSong(newSong);
-                presentationBloc.add(SongsPresentation(songs: [newSong]));
+                final saved = await _saveSong(newSong);
+                if (saved == null) return;
+                presentationBloc.add(SongsPresentation(songs: [saved]));
 
                 dialogNavigator.pop();
                 router.push(AppRoutes.presentation);
@@ -594,7 +587,23 @@ class _SongsListState extends State<SongsList> {
     );
   }
 
-  Future<void> _saveSong(Song newSong) {
-    return context.read<SongsRepository>().addSong(newSong);
+  bool _isTitleTaken(String title) => context
+      .read<SongsRepository>()
+      .getAllSongs()
+      .any((song) => isSameName(song.title, title));
+
+  /// Saves the song found by the quick search, trimmed like in the song
+  /// form. Returns the saved song, `null` when saving failed.
+  Future<Song?> _saveSong(Song newSong) async {
+    final song = newSong.copyWith(
+      title: newSong.title.trim(),
+      author: newSong.author.trim(),
+    );
+    final repository = context.read<SongsRepository>();
+    final saved = await UIHelper.runGuarded(
+      context,
+      () => repository.addSong(song),
+    );
+    return saved ? song : null;
   }
 }
