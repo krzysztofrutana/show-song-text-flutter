@@ -368,6 +368,32 @@ void main() {
       expect(find.byType(SongsAdd), findsOneWidget);
     });
 
+    testWidgets('Cancel asks before throwing away unsaved changes', (
+      tester,
+    ) async {
+      when(() => mockSongsAddCubit.isModified).thenReturn(true);
+
+      await tester.pumpWidget(
+        MultiRepositoryProvider(
+          providers: repositories(),
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+            home: BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+              value: mockSongsListComponentBloc,
+              child: SongsAdd(cubit: mockSongsAddCubit),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byIcon(Icons.cancel_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Save and exit'), findsOneWidget);
+    });
+
     testWidgets('does not save a song with a title that is already taken', (
       tester,
     ) async {

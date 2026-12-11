@@ -193,7 +193,7 @@ class _SongsAddState extends State<SongsAdd> with SongValidator {
                                       Expanded(
                                         child: ElevatedButton(
                                           onPressed: () =>
-                                              Navigator.of(context).pop(),
+                                              Navigator.of(context).maybePop(),
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor: Theme.of(
                                               context,
