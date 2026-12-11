@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:encoder/encoder.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -352,6 +353,23 @@ void main() {
       await server.init();
       expect(server.serverStarted, isTrue);
       expect(server.ip, '127.0.0.2');
+    });
+
+    test('overlapping network changes leave one running server', () async {
+      await server.start();
+
+      localIp = '127.0.0.2';
+      // Connectivity events arrive in bursts.
+      await Future.wait([server.init(), server.init(), server.init()]);
+
+      expect(server.serverStarted, isTrue);
+      expect(server.error, isNull);
+      expect(server.ip, '127.0.0.2');
+      // The previous address is released.
+      await expectLater(
+        Socket.connect('127.0.0.1', SocketConstants.defaultPort),
+        throwsA(isA<SocketException>()),
+      );
     });
 
     test('stays down after stop, even when the network changes', () async {

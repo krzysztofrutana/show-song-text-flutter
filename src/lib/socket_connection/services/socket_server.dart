@@ -46,11 +46,24 @@ class Server {
 
   String? _boundIp;
 
+  /// The last queued [init] / [start] / [stop]. They run one after another:
+  /// network changes come in bursts, and overlapping runs could bind the
+  /// port twice - one socket would keep it while the server reports failure.
+  Future<void> _lastOperation = Future.value();
+
+  Future<void> _serially(Future<void> Function() operation) {
+    final result = _lastOperation.then((_) => operation());
+    _lastOperation = result.catchError((_) {});
+    return result;
+  }
+
   /// Refreshes the local IP. While the server is wanted, it follows the
   /// network: it moves to a new address, pauses when the network is lost and
   /// starts again when it is back - so the QR code always shows an address
   /// somebody listens on.
-  Future<void> init() async {
+  Future<void> init() => _serially(_init);
+
+  Future<void> _init() async {
     final newIp = await _resolveLocalIp();
     if (!_wantRunning) {
       ip = newIp;
@@ -66,7 +79,9 @@ class Server {
     _lastSentMessage = lastMessage;
   }
 
-  Future<void> start() async {
+  Future<void> start() => _serially(_start);
+
+  Future<void> _start() async {
     _wantRunning = true;
     if (serverStarted) return;
     ip ??= await _resolveLocalIp();
@@ -80,6 +95,9 @@ class Server {
       _notify('error:noNetwork');
       return;
     }
+
+    // Never leave a previous socket holding the port.
+    if (_server != null) await _close();
 
     try {
       final server = await ServerSocket.bind(
@@ -163,11 +181,11 @@ class Server {
   }
 
   /// Stops the server - it stays down until [start] is called again.
-  Future<void> stop() async {
+  Future<void> stop() => _serially(() async {
     _wantRunning = false;
     error = null;
     await _close();
-  }
+  });
 
   Future<void> _close() async {
     _heartbeatTimer?.cancel();
