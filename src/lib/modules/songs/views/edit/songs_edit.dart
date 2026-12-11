@@ -92,6 +92,11 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
             onPopInvokedWithResult: (bool didPop, dynamic result) async {
               if (didPop) return;
 
+              if (!await confirmLeavingRecording(context, _recordingCubit)) {
+                return;
+              }
+              if (!context.mounted) return;
+
               if (!cubit.isModified) {
                 Navigator.of(context).pop();
                 return;

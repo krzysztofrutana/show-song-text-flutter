@@ -159,7 +159,7 @@ class _PresentationViewState extends State<PresentationView> {
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.exit) {
-      Navigator.of(context).pop();
+      Navigator.of(context).maybePop();
       return KeyEventResult.handled;
     }
 
@@ -183,74 +183,84 @@ class _PresentationViewState extends State<PresentationView> {
         child: Focus(
           autofocus: true,
           onKeyEvent: _onKeyEvent,
-          child: SafeArea(
-            child: Scaffold(
-              appBar: AppBar(
-                leading: IconButton(
-                  icon: const Icon(Icons.arrow_back),
-                  onPressed: () => Navigator.of(context).pop(),
+          child: PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) async {
+              if (didPop) return;
+              if (await confirmLeavingRecording(context, _recordingCubit) &&
+                  context.mounted) {
+                Navigator.of(context).pop();
+              }
+            },
+            child: SafeArea(
+              child: Scaffold(
+                appBar: AppBar(
+                  leading: IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                  title: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          currentPage?.title ?? "",
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
+                      ),
+                      if (_pages.length > 1 && currentPage != null) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          '${currentPage.songNumber}/${currentPage.totalSongsCount}',
+                          style: const TextStyle(fontSize: 18),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-                title: Row(
+                body: Column(
                   children: [
                     Expanded(
-                      child: Text(
-                        currentPage?.title ?? "",
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+                        child: _pages.isEmpty
+                            ? Center(
+                                child: Text(
+                                  AppLocalizations.of(context)!.noTextToDisplay,
+                                ),
+                              )
+                            : PageView.builder(
+                                controller: _pageViewController,
+                                itemCount: _pages.length,
+                                onPageChanged: (index) {
+                                  setState(() => _currentIndex = index);
+                                  _onCurrentPageChanged();
+                                },
+                                itemBuilder: (context, index) =>
+                                    _buildPage(index),
+                              ),
                       ),
                     ),
-                    if (_pages.length > 1 && currentPage != null) ...[
-                      const SizedBox(width: 8),
-                      Text(
-                        '${currentPage.songNumber}/${currentPage.totalSongsCount}',
-                        style: const TextStyle(fontSize: 18),
-                      ),
-                    ],
+                    _buildAudioSection(),
                   ],
                 ),
-              ),
-              body: Column(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
-                      child: _pages.isEmpty
-                          ? Center(
-                              child: Text(
-                                AppLocalizations.of(context)!.noTextToDisplay,
-                              ),
-                            )
-                          : PageView.builder(
-                              controller: _pageViewController,
-                              itemCount: _pages.length,
-                              onPageChanged: (index) {
-                                setState(() => _currentIndex = index);
-                                _onCurrentPageChanged();
-                              },
-                              itemBuilder: (context, index) =>
-                                  _buildPage(index),
-                            ),
+                bottomNavigationBar: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.first_page),
+                      onPressed: currentPage?.previousSongExist ?? false
+                          ? _handlePreviousSong
+                          : null,
                     ),
-                  ),
-                  _buildAudioSection(),
-                ],
-              ),
-              bottomNavigationBar: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.first_page),
-                    onPressed: currentPage?.previousSongExist ?? false
-                        ? _handlePreviousSong
-                        : null,
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.last_page),
-                    onPressed: currentPage?.nextSongExist ?? false
-                        ? _handleNextSong
-                        : null,
-                  ),
-                ],
+                    IconButton(
+                      icon: const Icon(Icons.last_page),
+                      onPressed: currentPage?.nextSongExist ?? false
+                          ? _handleNextSong
+                          : null,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

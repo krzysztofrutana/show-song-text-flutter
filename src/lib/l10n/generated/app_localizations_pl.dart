@@ -219,6 +219,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get deletingSongs => 'Usuwanie utworów';
 
   @override
+  String get discard => 'Odrzuć';
+
+  @override
   String get downloadingAudio => 'Pobieranie audio...';
 
   @override
@@ -473,6 +476,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get record => 'Nagraj';
 
   @override
+  String get recordingInProgress => 'Trwa nagrywanie';
+
+  @override
   String get recordingSaveError => 'Nie udało się zapisać nagrania';
 
   @override
@@ -498,6 +504,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get saveAndLunchPresentation => 'Zapisz i prezentuj';
+
+  @override
+  String get saveRecordingBeforeLeaving =>
+      'Zapisać nagranie przed wyjściem? Odrzucone nagranie zostanie usunięte.';
 
   @override
   String get savedSuccessfully => 'Zapisano pomyślnie';

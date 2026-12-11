@@ -56,3 +56,51 @@ class RecordingErrorListener extends StatelessWidget {
     );
   }
 }
+
+/// Asks what to do with a running take before the screen is left: save it,
+/// discard it or stay. Returns whether the screen may be left - right away
+/// when nothing is being recorded.
+Future<bool> confirmLeavingRecording(
+  BuildContext context,
+  RecordingCubit cubit,
+) async {
+  if (!cubit.state.isRecording) return true;
+
+  final localizations = AppLocalizations.of(context)!;
+  final action = await showDialog<_RecordingExitAction>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(localizations.recordingInProgress),
+      content: Text(localizations.saveRecordingBeforeLeaving),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(localizations.cancel),
+        ),
+        TextButton(
+          onPressed: () =>
+              Navigator.of(context).pop(_RecordingExitAction.discard),
+          child: Text(localizations.discard),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_RecordingExitAction.save),
+          child: Text(localizations.save),
+        ),
+      ],
+    ),
+  );
+
+  switch (action) {
+    case null:
+      return false;
+    case _RecordingExitAction.discard:
+      // Closing the cubit with the screen discards the take.
+      return true;
+    case _RecordingExitAction.save:
+      await cubit.stop();
+      // A take that could not be saved is reported - stay on the screen.
+      return !cubit.state.failed;
+  }
+}
+
+enum _RecordingExitAction { save, discard }

@@ -464,6 +464,12 @@ abstract class AppLocalizations {
   /// **'Usuwanie utworów'**
   String get deletingSongs;
 
+  /// No description provided for @discard.
+  ///
+  /// In pl, this message translates to:
+  /// **'Odrzuć'**
+  String get discard;
+
   /// No description provided for @downloadingAudio.
   ///
   /// In pl, this message translates to:
@@ -908,6 +914,12 @@ abstract class AppLocalizations {
   /// **'Nagraj'**
   String get record;
 
+  /// No description provided for @recordingInProgress.
+  ///
+  /// In pl, this message translates to:
+  /// **'Trwa nagrywanie'**
+  String get recordingInProgress;
+
   /// No description provided for @recordingSaveError.
   ///
   /// In pl, this message translates to:
@@ -961,6 +973,12 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Zapisz i prezentuj'**
   String get saveAndLunchPresentation;
+
+  /// No description provided for @saveRecordingBeforeLeaving.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zapisać nagranie przed wyjściem? Odrzucone nagranie zostanie usunięte.'**
+  String get saveRecordingBeforeLeaving;
 
   /// No description provided for @savedSuccessfully.
   ///

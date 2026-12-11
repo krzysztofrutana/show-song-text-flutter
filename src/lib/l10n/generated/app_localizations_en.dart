@@ -216,6 +216,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletingSongs => 'Deleting songs';
 
   @override
+  String get discard => 'Discard';
+
+  @override
   String get downloadingAudio => 'Downloading audio...';
 
   @override
@@ -468,6 +471,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get record => 'Record';
 
   @override
+  String get recordingInProgress => 'Recording in progress';
+
+  @override
   String get recordingSaveError => 'Failed to save recording';
 
   @override
@@ -493,6 +499,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveAndLunchPresentation => 'Save and launch presentation';
+
+  @override
+  String get saveRecordingBeforeLeaving =>
+      'Save the take before leaving? A discarded take is deleted.';
 
   @override
   String get savedSuccessfully => 'Saved successfully';
