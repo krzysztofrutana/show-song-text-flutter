@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/duration_format.dart';
+import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/widgets/audio_player_bar.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/recording_model.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
@@ -57,7 +58,12 @@ mixin RecordingPlaybackMixin<T extends StatefulWidget> on State<T> {
       stopPlayback(rebuild: false);
     }
     // The lists follow the repository, so they refresh by themselves.
-    await context.read<RecordingService>().delete(recording);
+    final service = context.read<RecordingService>();
+    await UIHelper.runGuarded(
+      context,
+      () => service.delete(recording),
+      kind: GuardedAction.delete,
+    );
   }
 
   Widget buildPlaybackBar() {

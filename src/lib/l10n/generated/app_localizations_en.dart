@@ -201,6 +201,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete => 'Delete';
 
   @override
+  String get deleteFailed => 'Could not delete';
+
+  @override
   String get deletePlaylist => 'Delete playlist';
 
   @override
@@ -499,6 +502,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveAndLunchPresentation => 'Save and launch presentation';
+
+  @override
+  String get saveFailed => 'Could not save the changes';
 
   @override
   String get saveRecordingBeforeLeaving =>

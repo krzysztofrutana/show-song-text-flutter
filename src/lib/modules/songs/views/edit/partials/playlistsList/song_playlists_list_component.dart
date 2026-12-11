@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/playlistsList/models/playlist_include_song_model.dart';
@@ -137,15 +138,20 @@ class _SongPlaylistsListComponentState
             ),
             TextButton(
               child: Text(localizations.yes),
-              onPressed: () async {
-                await context.read<PlaylistsRepository>().removeSongAt(
-                  playlistModel.playlist.uuid,
-                  playlistModel.position,
+              onPressed: () {
+                // A second tap while the dialog closes must not remove
+                // another entry (or close the screen).
+                if (!ModalRoute.of(context)!.isCurrent) return;
+                Navigator.of(context).pop();
+                final playlists = parentContext.read<PlaylistsRepository>();
+                UIHelper.runGuarded(
+                  parentContext,
+                  () => playlists.removeSongAt(
+                    playlistModel.playlist.uuid,
+                    playlistModel.position,
+                  ),
+                  kind: GuardedAction.delete,
                 );
-
-                if (context.mounted) {
-                  Navigator.of(context).pop();
-                }
               },
             ),
           ],

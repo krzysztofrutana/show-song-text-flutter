@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
@@ -195,8 +197,16 @@ class SongsListComponentBloc
     RemoveSelectedSongsEvent event,
     Emitter<SongsListComponentState> emit,
   ) async {
-    await _songDeletionService.deleteSongs(state.selectedSongs);
+    try {
+      await _songDeletionService.deleteSongs(state.selectedSongs);
+    } catch (error, stackTrace) {
+      final done = event.done;
+      if (done == null) rethrow;
+      done.completeError(error, stackTrace);
+      return;
+    }
     emit(state.copyWith(selectedSongs: [], chooseSongs: false));
+    event.done?.complete();
   }
 
   void _onClearSelectedSongs(

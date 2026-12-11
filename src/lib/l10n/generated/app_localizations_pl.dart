@@ -204,6 +204,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get delete => 'Usuń';
 
   @override
+  String get deleteFailed => 'Nie udało się usunąć';
+
+  @override
   String get deletePlaylist => 'Usuń playlistę';
 
   @override
@@ -504,6 +507,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get saveAndLunchPresentation => 'Zapisz i prezentuj';
+
+  @override
+  String get saveFailed => 'Nie udało się zapisać zmian';
 
   @override
   String get saveRecordingBeforeLeaving =>

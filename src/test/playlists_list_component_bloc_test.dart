@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -78,6 +80,30 @@ void main() {
     verify: (_) {
       verify(() => repository.deletePlaylist('p1')).called(1);
       verify(() => repository.deletePlaylist('p2')).called(1);
+    },
+  );
+
+  test(
+    'a failed removal is passed to the screen and keeps the selection',
+    () async {
+      when(
+        () => repository.deletePlaylist(any()),
+      ).thenThrow(Exception('disk full'));
+      final bloc = build()
+        ..emit(
+          const PlaylistsListComponentState(
+            data: [rock, pop],
+            choosePlaylists: true,
+            selectedPlaylists: ['p1'],
+          ),
+        );
+      final done = Completer<void>();
+
+      bloc.add(RemoveSelectedPlaylistsEvent(done: done));
+
+      await expectLater(done.future, throwsException);
+      expect(bloc.state.selectedPlaylists, ['p1']);
+      await bloc.close();
     },
   );
 }

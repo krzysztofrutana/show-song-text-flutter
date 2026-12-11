@@ -434,6 +434,12 @@ abstract class AppLocalizations {
   /// **'Usuń'**
   String get delete;
 
+  /// No description provided for @deleteFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się usunąć'**
+  String get deleteFailed;
+
   /// No description provided for @deletePlaylist.
   ///
   /// In pl, this message translates to:
@@ -973,6 +979,12 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Zapisz i prezentuj'**
   String get saveAndLunchPresentation;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się zapisać zmian'**
+  String get saveFailed;
 
   /// No description provided for @saveRecordingBeforeLeaving.
   ///

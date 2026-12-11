@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/helpers/search_text.dart';
@@ -104,10 +106,18 @@ class PlaylistsListComponentBloc
     RemoveSelectedPlaylistsEvent event,
     Emitter<PlaylistsListComponentState> emit,
   ) async {
-    for (final uuid in state.selectedPlaylists) {
-      await _playlistsRepository.deletePlaylist(uuid);
+    try {
+      for (final uuid in state.selectedPlaylists) {
+        await _playlistsRepository.deletePlaylist(uuid);
+      }
+    } catch (error, stackTrace) {
+      final done = event.done;
+      if (done == null) rethrow;
+      done.completeError(error, stackTrace);
+      return;
     }
     emit(state.copyWith(selectedPlaylists: [], choosePlaylists: false));
+    event.done?.complete();
   }
 
   void _onClearSelectedPlaylists(

@@ -78,7 +78,7 @@ class _PlaylistEditState extends State<PlaylistEdit>
                     cubit.updateAutovalidateMode(AutovalidateMode.always);
                     return;
                   }
-                  await cubit.save();
+                  if (!await UIHelper.runGuarded(context, cubit.save)) return;
                 }
                 if (context.mounted) {
                   Navigator.of(context).pop();
@@ -374,8 +374,12 @@ class _PlaylistEditState extends State<PlaylistEdit>
     );
 
     if (confirmed == true && context.mounted) {
-      await cubit.delete();
-      if (context.mounted) {
+      final deleted = await UIHelper.runGuarded(
+        context,
+        cubit.delete,
+        kind: GuardedAction.delete,
+      );
+      if (deleted && context.mounted) {
         Navigator.of(context).pop();
       }
     }
@@ -385,7 +389,7 @@ class _PlaylistEditState extends State<PlaylistEdit>
     BuildContext context,
     PlaylistEditCubit playlistEditCubit,
   ) async {
-    await playlistEditCubit.save();
+    if (!await UIHelper.runGuarded(context, playlistEditCubit.save)) return;
 
     if (context.mounted) {
       UIHelper.showSuccessSnackBar(
@@ -410,7 +414,8 @@ class _PlaylistEditState extends State<PlaylistEdit>
           cubit.updateAutovalidateMode(AutovalidateMode.always);
           return;
         }
-        await cubit.save();
+        if (!mounted) return;
+        if (!await UIHelper.runGuarded(context, cubit.save)) return;
       } else {
         return;
       }

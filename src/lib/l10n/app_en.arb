@@ -57,6 +57,7 @@
         "description": "Label for dark theme"
     },
     "delete": "Delete",
+    "deleteFailed": "Could not delete",
     "deletePlaylist": "Delete playlist",
     "deleteSong": "Delete song",
     "deletedSuccessfully": "Successfully deleted",
@@ -166,6 +167,7 @@
     "saveAndContinue": "Save and continue",
     "saveAndExit": "Save and exit",
     "saveAndLunchPresentation": "Save and launch presentation",
+    "saveFailed": "Could not save the changes",
     "saveRecordingBeforeLeaving": "Save the take before leaving? A discarded take is deleted.",
     "savedSuccessfully": "Saved successfully",
     "search": "Search",

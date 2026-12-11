@@ -1,8 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
 
 enum ExitAction { saveAndExit, exitWithoutSaving, cancel }
+
+/// What a guarded action does - picks the message shown when it fails.
+enum GuardedAction { save, delete }
 
 class UIHelper {
   static void showSnackBar(BuildContext context, String message) {
@@ -41,6 +45,32 @@ class UIHelper {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(snackBar);
+  }
+
+  /// Runs a write (save / delete). When it fails, the error is reported and
+  /// the user sees a short message instead of nothing. Returns whether it
+  /// succeeded - callers leave the screen or confirm only then.
+  static Future<bool> runGuarded(
+    BuildContext context,
+    Future<void> Function() action, {
+    GuardedAction kind = GuardedAction.save,
+  }) async {
+    try {
+      await action();
+      return true;
+    } catch (error, stackTrace) {
+      ErrorReporting.report(error, stackTrace);
+      if (context.mounted) {
+        final localizations = AppLocalizations.of(context)!;
+        showErrorSnackBar(
+          context,
+          kind == GuardedAction.save
+              ? localizations.saveFailed
+              : localizations.deleteFailed,
+        );
+      }
+      return false;
+    }
   }
 
   static Future<bool?> showConfirmDialog({

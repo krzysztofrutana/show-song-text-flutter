@@ -204,6 +204,9 @@ class _PlaylistSongsListComponentState
             TextButton(
               child: Text(AppLocalizations.of(context)!.yes),
               onPressed: () {
+                // The dialog may get a second tap while it closes - it must
+                // not remove the next song.
+                if (!ModalRoute.of(context)!.isCurrent) return;
                 setState(() {
                   songs.removeAt(index);
 

@@ -113,7 +113,7 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
                     cubit.updateAutovalidateMode(AutovalidateMode.always);
                     return;
                   }
-                  await cubit.save();
+                  if (!await UIHelper.runGuarded(context, cubit.save)) return;
                 }
                 if (context.mounted) {
                   Navigator.of(context).pop();
@@ -565,7 +565,7 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
     BuildContext context,
     SongsEditCubit songAddCubit,
   ) async {
-    await songAddCubit.save();
+    if (!await UIHelper.runGuarded(context, songAddCubit.save)) return;
 
     if (context.mounted) {
       UIHelper.showSuccessSnackBar(
@@ -585,8 +585,12 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
     );
 
     if (confirmed == true && context.mounted) {
-      await cubit.delete();
-      if (context.mounted) {
+      final deleted = await UIHelper.runGuarded(
+        context,
+        cubit.delete,
+        kind: GuardedAction.delete,
+      );
+      if (deleted && context.mounted) {
         Navigator.of(context).pop();
       }
     }
@@ -687,7 +691,8 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
           cubit.updateAutovalidateMode(AutovalidateMode.always);
           return;
         }
-        await cubit.save();
+        if (!context.mounted) return;
+        if (!await UIHelper.runGuarded(context, cubit.save)) return;
       } else {
         return;
       }

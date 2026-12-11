@@ -75,7 +75,7 @@ class _SongsAddState extends State<SongsAdd> with SongValidator {
                     cubit.updateAutovalidateMode(AutovalidateMode.always);
                     return;
                   }
-                  await cubit.save();
+                  if (!await UIHelper.runGuarded(context, cubit.save)) return;
                 }
                 if (context.mounted) {
                   Navigator.of(context).pop();
@@ -314,9 +314,13 @@ class _SongsAddState extends State<SongsAdd> with SongValidator {
     BuildContext context,
     SongsAddCubit songAddCubit,
   ) async {
-    final songId = await songAddCubit.save();
+    late final String songId;
+    final saved = await UIHelper.runGuarded(
+      context,
+      () async => songId = await songAddCubit.save(),
+    );
 
-    if (context.mounted) {
+    if (saved && context.mounted) {
       context.pushReplacement(AppRoutes.song(songId));
     }
   }

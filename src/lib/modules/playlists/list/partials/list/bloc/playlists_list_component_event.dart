@@ -40,6 +40,15 @@ class UnselectPlaylistEvent extends PlaylistsListComponentEvent {
   List<Object?> get props => [playlist];
 }
 
-class RemoveSelectedPlaylistsEvent extends PlaylistsListComponentEvent {}
+class RemoveSelectedPlaylistsEvent extends PlaylistsListComponentEvent {
+  RemoveSelectedPlaylistsEvent({this.done});
+
+  /// Completes when the playlists are deleted, or with the error - the screen
+  /// confirms the deletion only then.
+  final Completer<void>? done;
+
+  @override
+  List<Object?> get props => [done];
+}
 
 class ClearSelectedPlaylists extends PlaylistsListComponentEvent {}

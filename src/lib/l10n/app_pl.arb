@@ -57,6 +57,7 @@
         "description": "Label for dark theme"
     },
     "delete": "Usuń",
+    "deleteFailed": "Nie udało się usunąć",
     "deletePlaylist": "Usuń playlistę",
     "deleteSong": "Usuń utwór",
     "deletedSuccessfully": "Usunięto pomyślnie",
@@ -166,6 +167,7 @@
     "saveAndContinue": "Zapisz i kontynuuj",
     "saveAndExit": "Zapisz i wyjdź",
     "saveAndLunchPresentation": "Zapisz i prezentuj",
+    "saveFailed": "Nie udało się zapisać zmian",
     "saveRecordingBeforeLeaving": "Zapisać nagranie przed wyjściem? Odrzucone nagranie zostanie usunięte.",
     "savedSuccessfully": "Zapisano pomyślnie",
     "search": "Wyszukaj",

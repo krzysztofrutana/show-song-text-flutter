@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
+import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/songs/helpers/songs_ui_helper.dart';
@@ -276,16 +279,26 @@ class _SongsListState extends State<SongsList> {
               ),
               TextButton(
                 child: Text(localizations.yes),
-                onPressed: () {
+                onPressed: () async {
+                  // A second tap while the dialog closes is ignored.
+                  if (!ModalRoute.of(context)!.isCurrent) return;
+                  final done = Completer<void>();
                   parentContext.read<SongsListComponentBloc>().add(
-                    RemoveSelectedSongsEvent(),
+                    RemoveSelectedSongsEvent(done: done),
                   );
-
                   Navigator.of(context).pop();
 
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(localizations.deletedSuccessfully)),
+                  final deleted = await UIHelper.runGuarded(
+                    parentContext,
+                    () => done.future,
+                    kind: GuardedAction.delete,
                   );
+                  if (deleted && parentContext.mounted) {
+                    UIHelper.showSuccessSnackBar(
+                      parentContext,
+                      localizations.deletedSuccessfully,
+                    );
+                  }
                 },
               ),
             ],

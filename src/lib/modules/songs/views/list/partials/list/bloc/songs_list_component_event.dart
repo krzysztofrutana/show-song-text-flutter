@@ -43,7 +43,16 @@ class UnselectSongEvent extends SongsListComponentEvent {
   List<Object?> get props => [song];
 }
 
-class RemoveSelectedSongsEvent extends SongsListComponentEvent {}
+class RemoveSelectedSongsEvent extends SongsListComponentEvent {
+  RemoveSelectedSongsEvent({this.done});
+
+  /// Completes when the songs are deleted, or with the error - the screen
+  /// confirms the deletion only then.
+  final Completer<void>? done;
+
+  @override
+  List<Object?> get props => [done];
+}
 
 class ClearSelectedSongs extends SongsListComponentEvent {}
 
