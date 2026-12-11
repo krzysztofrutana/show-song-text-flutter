@@ -52,13 +52,52 @@ void main() {
       ),
     );
 
-    expect(await service(client).downloadAudio(song), isTrue);
+    final cached = await service(client).downloadAudio(song);
 
+    expect(cached?.url, song.audioUrl);
     final saved =
         verify(() => repository.updateSong(captureAny())).captured.single
             as Song;
     expect(saved.audioCachedUrl, song.audioUrl);
     expect(await File(saved.audioCachePath!).readAsBytes(), [1, 2, 3]);
+  });
+
+  test('replaces the previous cache of the saved URL', () async {
+    final old = File('${cacheDir.path}/old.m4a')..writeAsBytesSync([9]);
+    when(
+      () => repository.getSong('s1'),
+    ).thenReturn(song.copyWith(audioCachePath: old.path));
+    final client = MockClient((_) async => http.Response.bytes([1], 200));
+
+    final cached = await service(client).downloadAudio(song);
+
+    expect(cached!.path, isNot(old.path));
+    expect(old.existsSync(), isFalse);
+  });
+
+  test('leaves the saved song alone for a URL it does not have', () async {
+    final saved = File('${cacheDir.path}/saved.m4a')..writeAsBytesSync([9]);
+    when(
+      () => repository.getSong('s1'),
+    ).thenReturn(song.copyWith(audioCachePath: saved.path));
+    final client = MockClient((_) async => http.Response.bytes([1], 200));
+
+    final cached = await service(
+      client,
+    ).downloadAudio(song.copyWith(audioUrl: 'https://example.com/typed.mp3'));
+
+    expect(await File(cached!.path).readAsBytes(), [1]);
+    expect(saved.existsSync(), isTrue);
+    verifyNever(() => repository.updateSong(any()));
+  });
+
+  test('does not bring back a song deleted during the download', () async {
+    when(() => repository.getSong('s1')).thenReturn(null);
+    final client = MockClient((_) async => http.Response.bytes([1], 200));
+
+    expect(await service(client).downloadAudio(song), isNull);
+    verifyNever(() => repository.updateSong(any()));
+    expect(cacheDir.listSync(), isEmpty);
   });
 
   test('a web page is not saved as audio', () async {

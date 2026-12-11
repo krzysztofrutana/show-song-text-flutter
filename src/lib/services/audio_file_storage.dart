@@ -55,7 +55,16 @@ class AudioFileStorage {
       try {
         if (await isStored(path) || !await File(path).exists()) continue;
         final stored = await store(song.uuid, path);
-        await songsRepository.updateSong(song.copyWith(audioFilePath: stored));
+        // Re-read the song - the user may have edited or deleted it while
+        // the file was copied.
+        final current = songsRepository.getSong(song.uuid);
+        if (current == null || current.audioFilePath != path) {
+          await deleteIfStored(stored);
+          continue;
+        }
+        await songsRepository.updateSong(
+          current.copyWith(audioFilePath: stored),
+        );
       } catch (error, stackTrace) {
         ErrorReporting.report(error, stackTrace);
       }

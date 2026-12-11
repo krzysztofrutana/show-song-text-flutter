@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
@@ -164,7 +166,7 @@ void main() {
             ),
           );
           existingFiles.add(cachePath);
-          return true;
+          return const CachedAudio(path: cachePath, url: newUrl);
         });
 
         final states = <SongsEditState>[];
@@ -184,6 +186,27 @@ void main() {
         expect(cubit.state.isAudioCached, isTrue);
       },
     );
+
+    test('a download of a typed URL is kept until the song is saved', () async {
+      const newUrl = 'https://example.com/other.mp3';
+      const cachePath = '/cache/other.m4a';
+      cubit.updateAudioUrl(newUrl);
+      // The saved song has another URL, so the service does not store it.
+      when(() => downloadService.downloadAudio(any())).thenAnswer((_) async {
+        existingFiles.add(cachePath);
+        return const CachedAudio(path: cachePath, url: newUrl);
+      });
+
+      expect(await cubit.downloadAudio(), isTrue);
+      expect(cubit.state.isAudioCached, isTrue);
+
+      await cubit.save();
+
+      final song = savedSong();
+      expect(song.audioUrl, newUrl);
+      expect(song.audioCachePath, cachePath);
+      expect(song.audioCachedUrl, newUrl);
+    });
 
     test('downloadAudio clears the progress when the download fails', () async {
       when(
@@ -249,6 +272,24 @@ void main() {
 
     expect(cubit.isTitleTaken('title'), isFalse);
     expect(cubit.isTitleTaken(' other '), isTrue);
+  });
+
+  test('a failed save keeps the files of the saved song', () async {
+    final dir = await Directory.systemTemp.createTemp('songs_edit_test');
+    addTearDown(() => dir.delete(recursive: true));
+    final cache = File('${dir.path}/cache.m4a')..writeAsBytesSync([1]);
+    when(
+      () => repository.getSong('1'),
+    ).thenReturn(songWithUrl.copyWith(audioCachePath: cache.path));
+    when(() => repository.updateSong(any())).thenThrow(Exception('disk full'));
+    existingFiles.add(cache.path);
+    cubit.initForm('1');
+
+    cubit.updateAudioUrl('https://example.com/other.mp3');
+    await expectLater(cubit.save(), throwsException);
+
+    expect(cache.existsSync(), isTrue);
+    expect(cubit.isModified, isTrue);
   });
 
   test('save trims the title and author', () async {

@@ -31,6 +31,11 @@ class SongsEditCubit extends Cubit<SongsEditState> {
   static bool _defaultFileExists(String path) => File(path).existsSync();
   Song? _initialSong;
 
+  /// A download of a URL typed in the form but not saved yet. It becomes the
+  /// song's cache when the song is saved with this URL, otherwise it is
+  /// deleted.
+  CachedAudio? _pendingCache;
+
   void initForm(String songId) {
     final song = _songsRepository.getSong(songId);
 
@@ -46,7 +51,7 @@ class SongsEditCubit extends Cubit<SongsEditState> {
         text: song.text,
         audioUrl: song.audioUrl,
         audioFilePath: song.audioFilePath,
-        isAudioCached: _isCached(song, song.audioUrl),
+        isAudioCached: _isSavedCacheOf(song, song.audioUrl),
       ),
     );
   }
@@ -68,12 +73,7 @@ class SongsEditCubit extends Cubit<SongsEditState> {
     if (value == null || value.isEmpty) {
       emit(state.copyWith(clearAudioUrl: true, isAudioCached: false));
     } else {
-      emit(
-        state.copyWith(
-          audioUrl: value,
-          isAudioCached: _isCached(_songsRepository.getSong(state.uuid), value),
-        ),
-      );
+      emit(state.copyWith(audioUrl: value, isAudioCached: _isCached(value)));
     }
   }
 
@@ -93,18 +93,26 @@ class SongsEditCubit extends Cubit<SongsEditState> {
     emit(const SongsEditInitial());
   }
 
+  /// Saves the form. Fallible steps (copying a picked file, writing the song)
+  /// come first; files the song no longer uses are deleted only after the
+  /// song is written, so a failed save loses nothing.
   Future<void> save() async {
     final existingSong = _songsRepository.getSong(state.uuid);
+    final url = state.audioUrl;
 
-    // A cached download is valid only for the URL it was downloaded from.
-    final keepCache =
-        existingSong != null &&
-        state.audioFilePath == null &&
-        state.audioUrl != null &&
-        existingSong.audioCachedUrl == state.audioUrl;
-
-    if (!keepCache) {
-      await FileHelper.tryDelete(existingSong?.audioCachePath);
+    // A picked file takes priority over the link - a cache is kept only
+    // without a file, and only for the URL it was downloaded from.
+    final pending = _pendingCache;
+    final CachedAudio? cache;
+    if (state.audioFilePath != null || url == null) {
+      cache = null;
+    } else if (pending != null && pending.url == url) {
+      cache = pending;
+    } else if (existingSong?.audioCachePath case final path?
+        when existingSong!.audioCachedUrl == url) {
+      cache = CachedAudio(path: path, url: url);
+    } else {
+      cache = null;
     }
 
     // Keep a picked file in the app's own folder - the picker's copy lives
@@ -113,27 +121,43 @@ class SongsEditCubit extends Cubit<SongsEditState> {
     if (audioFilePath != null) {
       audioFilePath = await _audioFileStorage.store(state.uuid, audioFilePath);
     }
-    if (existingSong?.audioFilePath != audioFilePath) {
-      await _audioFileStorage.deleteIfStored(existingSong?.audioFilePath);
-    }
 
     final song = Song(
       uuid: state.uuid,
       title: state.title.trim(),
       author: state.author.trim(),
       text: state.text,
-      audioUrl: state.audioUrl,
+      audioUrl: url,
       audioFilePath: audioFilePath,
-      audioCachePath: keepCache ? existingSong.audioCachePath : null,
-      audioCachedUrl: keepCache ? existingSong.audioCachedUrl : null,
+      audioCachePath: cache?.path,
+      audioCachedUrl: cache?.url,
     );
-    await _songsRepository.updateSong(song);
+    try {
+      await _songsRepository.updateSong(song);
+    } catch (_) {
+      if (audioFilePath != state.audioFilePath) {
+        await _audioFileStorage.deleteIfStored(audioFilePath);
+      }
+      rethrow;
+    }
+
+    if (existingSong?.audioCachePath != cache?.path) {
+      await FileHelper.tryDelete(existingSong?.audioCachePath);
+    }
+    if (pending != null && pending.path != cache?.path) {
+      await FileHelper.tryDelete(pending.path);
+    }
+    _pendingCache = null;
+    if (existingSong?.audioFilePath != audioFilePath) {
+      await _audioFileStorage.deleteIfStored(existingSong?.audioFilePath);
+    }
+
     _initialSong = song;
     if (isClosed) return;
     emit(
       state.copyWith(
         audioFilePath: audioFilePath,
-        isAudioCached: _isCached(song, song.audioUrl),
+        isAudioCached: _isCached(song.audioUrl),
       ),
     );
   }
@@ -150,27 +174,42 @@ class SongsEditCubit extends Cubit<SongsEditState> {
 
     emit(state.copyWith(isDownloadingAudio: true));
     try {
-      final success = await _audioDownloadService.downloadAudio(
+      final cached = await _audioDownloadService.downloadAudio(
         savedSong.copyWith(audioUrl: url),
       );
-      return success;
+      if (cached == null) return false;
+      // Not stored in the saved song - its URL differs from the typed one.
+      if (_songsRepository.getSong(state.uuid)?.audioCachePath != cached.path) {
+        await FileHelper.tryDelete(_pendingCache?.path);
+        _pendingCache = cached;
+      }
+      return true;
     } finally {
       if (!isClosed) {
         emit(
           state.copyWith(
             isDownloadingAudio: false,
-            isAudioCached: _isCached(
-              _songsRepository.getSong(state.uuid),
-              state.audioUrl,
-            ),
+            isAudioCached: _isCached(state.audioUrl),
           ),
         );
       }
     }
   }
 
+  /// Whether [url] is downloaded - for the saved song or waiting for a save.
+  bool _isCached(String? url) {
+    final pending = _pendingCache;
+    if (url != null &&
+        pending != null &&
+        pending.url == url &&
+        _fileExists(pending.path)) {
+      return true;
+    }
+    return _isSavedCacheOf(_songsRepository.getSong(state.uuid), url);
+  }
+
   /// Whether the cache of [song] holds a download of [url].
-  bool _isCached(Song? song, String? url) {
+  bool _isSavedCacheOf(Song? song, String? url) {
     final cachePath = song?.audioCachePath;
     return url != null &&
         song?.audioCachedUrl == url &&
@@ -185,6 +224,15 @@ class SongsEditCubit extends Cubit<SongsEditState> {
 
   Future<void> delete() async {
     await _songDeletionService.deleteSong(state.uuid);
+  }
+
+  @override
+  Future<void> close() async {
+    // A download of a URL that was never saved is not needed any more.
+    final pending = _pendingCache;
+    _pendingCache = null;
+    if (pending != null) await FileHelper.tryDelete(pending.path);
+    return super.close();
   }
 
   bool get isModified =>

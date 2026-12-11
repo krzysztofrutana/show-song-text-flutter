@@ -9,6 +9,14 @@ import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
+/// An audio file downloaded to the local cache from [url].
+class CachedAudio {
+  const CachedAudio({required this.path, required this.url});
+
+  final String path;
+  final String url;
+}
+
 /// Thrown when the link does not lead to an audio file (e.g. a web page).
 class NotAudioException implements Exception {
   const NotAudioException(this.contentType);
@@ -44,21 +52,28 @@ class AudioDownloadService {
       'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/131.0.6778.135 Mobile Safari/537.36';
 
-  /// Downloads the song's audio URL to the local cache and stores the cache
-  /// path in the song. Returns `false` when the song has no audio URL.
+  /// Downloads the song's audio URL to the local cache. Returns `null` when
+  /// the song has no audio URL or was deleted during the download.
+  ///
+  /// When the saved song still has this URL, the download is stored in it
+  /// (replacing its previous cache). Otherwise - the URL was only typed in the
+  /// form - the saved song is left alone and the caller owns the returned file.
   /// Throws [NotAudioException] when the link leads to something else than
   /// audio, and network errors (including [TimeoutException]).
-  Future<bool> downloadAudio(Song song) async {
+  Future<CachedAudio?> downloadAudio(Song song) async {
     final sourceUrl = song.audioUrl;
-    if (sourceUrl == null || sourceUrl.isEmpty) return false;
+    if (sourceUrl == null || sourceUrl.isEmpty) return null;
 
     final cacheDir = await _cacheDirectory();
     if (!await cacheDir.exists()) {
       await cacheDir.create(recursive: true);
     }
-    final cachePath = '${cacheDir.path}/${song.uuid}.m4a';
-    // Download to a temporary file so a failed download never replaces (or
-    // leaves behind) a broken cache file.
+    // A new name for every download - it never overwrites a cache another
+    // URL of the song (or a player) still uses.
+    final stamp = DateTime.now().microsecondsSinceEpoch;
+    final cachePath = '${cacheDir.path}/${song.uuid}-$stamp.m4a';
+    // Download to a temporary file so a failed download never leaves behind
+    // a broken cache file.
     final tempPath = '$cachePath.part';
 
     try {
@@ -73,12 +88,22 @@ class AudioDownloadService {
       rethrow;
     }
 
-    // Re-read the song - it may have been edited while downloading.
-    final current = _songsRepository.getSong(song.uuid) ?? song;
-    await _songsRepository.updateSong(
-      current.copyWith(audioCachePath: cachePath, audioCachedUrl: sourceUrl),
-    );
-    return true;
+    // Re-read the song - it may have been edited or deleted meanwhile.
+    final current = _songsRepository.getSong(song.uuid);
+    if (current == null) {
+      await FileHelper.tryDelete(cachePath);
+      return null;
+    }
+    final cached = CachedAudio(path: cachePath, url: sourceUrl);
+    if (current.audioUrl == sourceUrl) {
+      await _songsRepository.updateSong(
+        current.copyWith(audioCachePath: cachePath, audioCachedUrl: sourceUrl),
+      );
+      if (current.audioCachePath != cachePath) {
+        await FileHelper.tryDelete(current.audioCachePath);
+      }
+    }
+    return cached;
   }
 
   Future<void> _downloadFromYoutube(String videoId, String path) async {

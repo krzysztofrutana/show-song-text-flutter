@@ -75,6 +75,7 @@ void main() {
       audioFilePath: '/gone/file.mp3',
     );
     when(() => repository.getAllSongs()).thenReturn([song, missing]);
+    when(() => repository.getSong('s1')).thenReturn(song);
     when(() => repository.updateSong(any())).thenAnswer((_) async {});
 
     await storage.migrate(repository);
@@ -84,5 +85,22 @@ void main() {
             as Song;
     expect(updated.uuid, 's1');
     expect(await storage.isStored(updated.audioFilePath!), isTrue);
+  });
+
+  test('migrate does not bring back a song deleted meanwhile', () async {
+    final repository = MockSongsRepository();
+    final song = Song(
+      uuid: 's1',
+      title: 'T',
+      author: 'A',
+      text: 'x',
+      audioFilePath: picked.path,
+    );
+    when(() => repository.getAllSongs()).thenReturn([song]);
+    when(() => repository.getSong('s1')).thenReturn(null);
+
+    await storage.migrate(repository);
+
+    verifyNever(() => repository.updateSong(any()));
   });
 }
