@@ -1280,6 +1280,12 @@ abstract class AppLocalizations {
   /// **'W liście odtwarzania znajdują się niezapisane zmiany. Czy chcesz je zapisać przed uruchomieniem prezentacji?'**
   String get unsavedChangesInPlaylist;
 
+  /// No description provided for @unsavedChangesInSong.
+  ///
+  /// In pl, this message translates to:
+  /// **'W utworze są niezapisane zmiany. Czy chcesz je zapisać przed dodaniem utworu do playlisty?'**
+  String get unsavedChangesInSong;
+
   /// No description provided for @wifiHotspotDisabled.
   ///
   /// In pl, this message translates to:

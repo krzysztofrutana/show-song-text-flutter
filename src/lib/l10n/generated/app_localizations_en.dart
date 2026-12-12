@@ -669,6 +669,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'There are unsaved changes in the playlist. Do you want to save them before starting the presentation?';
 
   @override
+  String get unsavedChangesInSong =>
+      'There are unsaved changes in the song. Do you want to save them before adding it to a playlist?';
+
+  @override
   String get wifiHotspotDisabled => 'Wifi hotspot disabled';
 
   @override

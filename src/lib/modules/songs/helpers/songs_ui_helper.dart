@@ -40,7 +40,12 @@ class SongsUIHelper {
     );
   }
 
-  static Future<void> showNoSongsSelectedDialog(BuildContext context) {
+  /// Tells that no song is selected; [message] says what the selection is
+  /// for (adding to a playlist by default).
+  static Future<void> showNoSongsSelectedDialog(
+    BuildContext context, {
+    String? message,
+  }) {
     final localizations = AppLocalizations.of(context)!;
     return showDialog<void>(
       context: context,
@@ -54,7 +59,7 @@ class SongsUIHelper {
           content: SingleChildScrollView(
             child: ListBody(
               children: <Widget>[
-                Text(localizations.toAddToPlaylistSelectSongs),
+                Text(message ?? localizations.toAddToPlaylistSelectSongs),
               ],
             ),
           ),

@@ -685,7 +685,10 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
     String songId,
   ) async {
     if (cubit.isModified) {
-      final shouldSave = await UIHelper.showSaveBeforeActionDialog(context);
+      final shouldSave = await UIHelper.showSaveBeforeActionDialog(
+        context,
+        content: AppLocalizations.of(context)!.unsavedChangesInSong,
+      );
       if (shouldSave == true) {
         if (!_formKey.currentState!.validate()) {
           cubit.updateAutovalidateMode(AutovalidateMode.always);

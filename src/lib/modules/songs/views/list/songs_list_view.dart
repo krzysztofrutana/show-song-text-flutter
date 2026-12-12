@@ -258,7 +258,10 @@ class _SongsListState extends State<SongsList> with SongValidator {
         .length;
 
     if (selectedSongsLength == 0) {
-      return SongsUIHelper.showNoSongsSelectedDialog(context);
+      return SongsUIHelper.showNoSongsSelectedDialog(
+        context,
+        message: localizations.youMustMarkSongsToBeDeleted,
+      );
     } else {
       return showDialog<void>(
         context: context,
@@ -317,7 +320,10 @@ class _SongsListState extends State<SongsList> with SongValidator {
         .selectedSongs;
 
     if (selectedSongs.isEmpty) {
-      return SongsUIHelper.showNoSongsSelectedDialog(context);
+      return SongsUIHelper.showNoSongsSelectedDialog(
+        context,
+        message: AppLocalizations.of(context)!.toRunPresentationSelectSongs,
+      );
     }
     parentContext.read<PresentationBloc>().add(
       SongIdsPresentation(songIds: selectedSongs),

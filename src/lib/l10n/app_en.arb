@@ -223,6 +223,7 @@
     "unexpectedSearchError": "An unexpected error occurred while searching. Please try again.",
     "unsavedChanges": "Unsaved changes",
     "unsavedChangesInPlaylist": "There are unsaved changes in the playlist. Do you want to save them before starting the presentation?",
+    "unsavedChangesInSong": "There are unsaved changes in the song. Do you want to save them before adding it to a playlist?",
     "wifiHotspotDisabled": "Wifi hotspot disabled",
     "yes": "Yes",
     "youMustMarkSongsToBeDeleted": "You must mark the songs to be deleted",

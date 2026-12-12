@@ -673,6 +673,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'W liście odtwarzania znajdują się niezapisane zmiany. Czy chcesz je zapisać przed uruchomieniem prezentacji?';
 
   @override
+  String get unsavedChangesInSong =>
+      'W utworze są niezapisane zmiany. Czy chcesz je zapisać przed dodaniem utworu do playlisty?';
+
+  @override
   String get wifiHotspotDisabled => 'Hotspot Wifi wyłączony';
 
   @override

@@ -408,6 +408,7 @@ class _PlaylistEditState extends State<PlaylistEdit>
     if (cubit.isModified) {
       final shouldSave = await UIHelper.showSaveBeforeActionDialog(
         parentContext,
+        content: localizations.unsavedChangesInPlaylist,
       );
       if (shouldSave == true) {
         if (!_formKey.currentState!.validate()) {

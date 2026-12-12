@@ -129,12 +129,16 @@ class UIHelper {
     return result ?? ExitAction.cancel;
   }
 
-  static Future<bool?> showSaveBeforeActionDialog(BuildContext context) {
+  /// Asks to save the form before an action; [content] names the action.
+  static Future<bool?> showSaveBeforeActionDialog(
+    BuildContext context, {
+    required String content,
+  }) {
     final localizations = AppLocalizations.of(context)!;
     return showConfirmDialog(
       context: context,
       title: localizations.unsavedChanges,
-      content: localizations.unsavedChangesInPlaylist,
+      content: content,
       confirmLabel: localizations.saveAndContinue,
       cancelLabel: localizations.cancel,
     );

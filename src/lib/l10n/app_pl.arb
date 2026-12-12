@@ -223,6 +223,7 @@
     "unexpectedSearchError": "Wystąpił nieoczekiwany błąd podczas wyszukiwania. Spróbuj ponownie.",
     "unsavedChanges": "Niezapisane zmiany",
     "unsavedChangesInPlaylist": "W liście odtwarzania znajdują się niezapisane zmiany. Czy chcesz je zapisać przed uruchomieniem prezentacji?",
+    "unsavedChangesInSong": "W utworze są niezapisane zmiany. Czy chcesz je zapisać przed dodaniem utworu do playlisty?",
     "wifiHotspotDisabled": "Hotspot Wifi wyłączony",
     "yes": "Tak",
     "youMustMarkSongsToBeDeleted": "Musisz oznaczyć utwory do usunięcia",
