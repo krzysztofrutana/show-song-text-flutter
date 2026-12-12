@@ -1,9 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:encoder/encoder.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_fullscreen/flutter_fullscreen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -38,13 +36,10 @@ class InterstitialAdServiceMock extends Mock implements InterstitialAdService {}
 
 late InterstitialAdServiceMock ads;
 
-class FullScreenListenerFake extends Fake implements FullScreenListener {}
-
 void main() {
   setUp(() => ads = InterstitialAdServiceMock());
 
   setUpAll(() {
-    registerFallbackValue(FullScreenListenerFake());
     // The helpers are `late final` - they can be set only once per file.
     FullScreenHelper.instance = FullScreenHelperMock();
     WakelockHelper.instance = WakelockHelperMock();
@@ -62,24 +57,9 @@ void main() {
       presentationBlock = MockPresentationBloc();
       serverCubit = MockServerCubit();
 
-      when(() => FullScreenHelper.instance.addListener(any())).thenAnswer((
-        invocation,
-      ) {
-        final listener =
-            invocation.positionalArguments[0] as FullScreenListener;
-        // Trigger fullscreen change after a small delay
-        Future.delayed(
-          Duration.zero,
-          () =>
-              listener.onFullScreenChanged(true, SystemUiMode.immersiveSticky),
-        );
-      });
       when(
         () => FullScreenHelper.instance.setFullScreen(any()),
       ).thenAnswer((_) async {});
-      when(
-        () => FullScreenHelper.instance.removeListener(any()),
-      ).thenReturn(null);
     });
 
     testWidgets('BasePresentationView shows PageView and content', (

@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_fullscreen/flutter_fullscreen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,8 +28,6 @@ class FullScreenHelperMock extends Mock implements FullScreenHelper {}
 
 class WakelockHelperMock extends Mock implements WakelockHelper {}
 
-class FullScreenListenerFake extends Fake implements FullScreenListener {}
-
 class FakeNetworkMonitor implements NetworkMonitor {
   @override
   Stream<void> get changes => const Stream.empty();
@@ -41,8 +38,6 @@ class FakeNetworkMonitor implements NetworkMonitor {
 /// replaced.
 void main() {
   setUpAll(() async {
-    registerFallbackValue(FullScreenListenerFake());
-
     Hive.registerAdapters();
     await Hive.openBox<Song>(DataCollections.songsKey, bytes: Uint8List(0));
     await Hive.openBox<Playlist>(
@@ -62,8 +57,6 @@ void main() {
 
     final fullScreen = FullScreenHelperMock();
     when(() => fullScreen.setFullScreen(any())).thenReturn(null);
-    when(() => fullScreen.addListener(any())).thenReturn(null);
-    when(() => fullScreen.removeListener(any())).thenReturn(null);
     FullScreenHelper.instance = fullScreen;
     WakelockHelper.instance = WakelockHelperMock();
   });

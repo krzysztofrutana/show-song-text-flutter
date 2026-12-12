@@ -2,7 +2,6 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_fullscreen/flutter_fullscreen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -37,26 +36,22 @@ class InterstitialAdServiceMock extends Mock implements InterstitialAdService {}
 
 late InterstitialAdServiceMock ads;
 
-class FullScreenListenerFake extends Fake implements FullScreenListener {}
-
 void main() {
   setUp(() => ads = InterstitialAdServiceMock());
 
   setUpAll(() async {
-    registerFallbackValue(FullScreenListenerFake());
     LocalStorage.instance = SharedPreferencesMock();
     FullScreenHelper.instance = FullScreenHelperMock();
     WakelockHelper.instance = WakelockHelperMock();
   });
 
-  group("PresentationVerticalMode single song", () {
+  group("PresentationView with one song", () {
     late PresentationBloc presentationBlock;
     late ServerCubit serverCubit;
 
     setUp(() {
       final mockPrefs = LocalStorage.instance;
       when(() => mockPrefs.getInt(any())).thenReturn(15);
-      when(() => mockPrefs.getString(any())).thenReturn('vertical');
 
       presentationBlock = MockPresentationBloc();
       serverCubit = MockServerCubit();
@@ -66,23 +61,9 @@ void main() {
       ).thenReturn(PresentationActive(songs: [song]));
       when(() => serverCubit.state).thenReturn(const ServerState());
 
-      when(() => FullScreenHelper.instance.addListener(any())).thenAnswer((
-        invocation,
-      ) {
-        final listener =
-            invocation.positionalArguments[0] as FullScreenListener;
-        Future.delayed(
-          Duration.zero,
-          () =>
-              listener.onFullScreenChanged(true, SystemUiMode.immersiveSticky),
-        );
-      });
       when(
         () => FullScreenHelper.instance.setFullScreen(any()),
       ).thenAnswer((_) async {});
-      when(
-        () => FullScreenHelper.instance.removeListener(any()),
-      ).thenReturn(null);
     });
 
     testWidgets('shows PageView with full song text', (tester) async {
@@ -158,14 +139,13 @@ void main() {
     });
   });
 
-  group("PresentationVerticalMode multiple songs", () {
+  group("PresentationView with several songs", () {
     late PresentationBloc presentationBlock;
     late ServerCubit serverCubit;
 
     setUp(() {
       final mockPrefs = LocalStorage.instance;
       when(() => mockPrefs.getInt(any())).thenReturn(15);
-      when(() => mockPrefs.getString(any())).thenReturn('vertical');
 
       presentationBlock = MockPresentationBloc();
       serverCubit = MockServerCubit();
@@ -178,23 +158,9 @@ void main() {
       ).thenReturn(PresentationActive(songs: songs));
       when(() => serverCubit.state).thenReturn(const ServerState());
 
-      when(() => FullScreenHelper.instance.addListener(any())).thenAnswer((
-        invocation,
-      ) {
-        final listener =
-            invocation.positionalArguments[0] as FullScreenListener;
-        Future.delayed(
-          Duration.zero,
-          () =>
-              listener.onFullScreenChanged(true, SystemUiMode.immersiveSticky),
-        );
-      });
       when(
         () => FullScreenHelper.instance.setFullScreen(any()),
       ).thenAnswer((_) async {});
-      when(
-        () => FullScreenHelper.instance.removeListener(any()),
-      ).thenReturn(null);
     });
 
     testWidgets('shows PageView with first song visible', (tester) async {
