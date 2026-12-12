@@ -60,5 +60,43 @@ void main() {
 
       verify(() => mockBox.put(testPlaylist.uuid, testPlaylist)).called(1);
     });
+
+    test('addSongs appends songs, keeping duplicates', () async {
+      when(() => mockBox.get('1')).thenReturn(testPlaylist);
+      when(() => mockBox.put(any(), any())).thenAnswer((_) async {});
+
+      await playlistsRepository.addSongs('1', ['s3', 's1']);
+
+      verify(
+        () => mockBox.put(
+          '1',
+          testPlaylist.copyWith(songsIds: ['s1', 's2', 's3', 's1']),
+        ),
+      ).called(1);
+    });
+
+    test('removeSongAt removes only the entry at the given position', () async {
+      const playlist = Playlist(
+        uuid: '1',
+        name: 'Encore',
+        songsIds: ['s1', 's2', 's1'],
+      );
+      when(() => mockBox.get('1')).thenReturn(playlist);
+      when(() => mockBox.put(any(), any())).thenAnswer((_) async {});
+
+      await playlistsRepository.removeSongAt('1', 2);
+
+      verify(
+        () => mockBox.put('1', playlist.copyWith(songsIds: ['s1', 's2'])),
+      ).called(1);
+    });
+
+    test('removeSongAt ignores a position out of range', () async {
+      when(() => mockBox.get('1')).thenReturn(testPlaylist);
+
+      await playlistsRepository.removeSongAt('1', 5);
+
+      verifyNever(() => mockBox.put(any(), any()));
+    });
   });
 }

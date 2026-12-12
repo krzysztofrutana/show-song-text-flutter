@@ -4,7 +4,9 @@ import 'package:pomocnik_wokalisty/webscraping/sources/tekstowo_helper.dart';
 
 class TekstowoService {
   Future<SearchResultModel> searchByArtistAndTitle(
-      SongToFindModel songToFind, bool useLinkFromObject) {
+    SongToFindModel songToFind,
+    bool useLinkFromObject,
+  ) {
     return TekstowoHelper.searchByArtistAndTitle(songToFind, useLinkFromObject);
   }
 
@@ -17,7 +19,9 @@ class TekstowoService {
   }
 
   Future<SearchResultModel> searchTextByLink(
-      SongToFindModel songToFind, bool useLinkFromObject) {
+    SongToFindModel songToFind,
+    bool useLinkFromObject,
+  ) {
     return TekstowoHelper.searchTextByLink(songToFind, useLinkFromObject);
   }
 }

@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
+import 'package:pomocnik_wokalisty/helpers/name_compare.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:uuid/uuid.dart';
@@ -10,12 +10,10 @@ part 'add_playlist_event.dart';
 part 'add_playlist_state.dart';
 
 class AddPlaylistBloc extends Bloc<AddPlaylistEvent, AddPlaylistState> {
-  AddPlaylistBloc({PlaylistsRepository? playlistsRepository})
-    : _playlistsRepository = playlistsRepository ?? sl<PlaylistsRepository>(),
-      super(AddPlaylistInitial()) {
+  AddPlaylistBloc({required this._playlistsRepository})
+    : super(AddPlaylistInitial()) {
     on<PlaylistAddNameChange>(_onNameChange);
     on<PlaylistSetSelectedSongs>(_onSetSelectedSongs);
-    on<AddPlaylistSave>(_onSave);
     on<AddPlaylistReset>(_onReset);
     on<AddPlaylistUpdateAutovalidateMode>(_onUpdateAutovalidateMode);
   }
@@ -47,12 +45,20 @@ class AddPlaylistBloc extends Bloc<AddPlaylistEvent, AddPlaylistState> {
     );
   }
 
-  Future<void> _onSave(
-    AddPlaylistSave event,
-    Emitter<AddPlaylistState> emit,
-  ) async {
-    await _playlistsRepository.addPlaylist(state.playlist);
+  /// Stores the new playlist and returns its id. Awaited by the dialog -
+  /// the playlist opens only once it is stored.
+  Future<String> save() async {
+    final playlist = state.playlist;
+    await _playlistsRepository.addPlaylist(
+      playlist.copyWith(name: playlist.name.trim()),
+    );
+    return playlist.uuid;
   }
+
+  /// Playlist names must be unique.
+  bool isNameTaken(String name) => _playlistsRepository.getAllPlaylists().any(
+    (playlist) => isSameName(playlist.name, name),
+  );
 
   void _onReset(AddPlaylistReset event, Emitter<AddPlaylistState> emit) {
     emit(AddPlaylistInitial());

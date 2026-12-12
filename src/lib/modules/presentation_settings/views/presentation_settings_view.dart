@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation_settings/cubit/presentation_settings_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/presentation_settings/helpers/presentation_settings_validator.dart';
+import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
 import 'package:pomocnik_wokalisty/socket_connection/cubit/server_cubit/server_cubit.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -18,8 +17,8 @@ class PresentationSettings extends StatefulWidget {
 
 class _PresentationSettingsState extends State<PresentationSettings>
     with PresentationSettingsValidator {
-  final PresentationSettingsCubit _presentationSettingsCubit =
-      sl<PresentationSettingsCubit>()..initSettings();
+  late final PresentationSettingsCubit _presentationSettingsCubit =
+      PresentationSettingsCubit(prefs: context.read())..initSettings();
 
   @override
   void initState() {
@@ -82,7 +81,7 @@ class _PresentationSettingsState extends State<PresentationSettings>
                     >(
                       bloc: _presentationSettingsCubit,
                       buildWhen: (previous, current) =>
-                          double.tryParse(current.fontSize) != null,
+                          previous.fontSize != current.fontSize,
                       builder: (context, state) => Text(
                         localizations.thisWillBeTheFontSize,
                         style: TextStyle(
@@ -131,6 +130,8 @@ class _PresentationSettingsState extends State<PresentationSettings>
               QrImageView(
                 data: state.ip!,
                 size: 200.0,
+                // QR scanners need dark modules on a light background,
+                // also in the dark theme.
                 backgroundColor: Colors.white,
               ),
               const SizedBox(height: 10.0),
@@ -150,29 +151,45 @@ class _PresentationSettingsState extends State<PresentationSettings>
                     ),
                   )
                 : Text(localizations.serverDown),
-            state.serverStarted
+            if (state.error case final error?) ...[
+              const SizedBox(height: 8.0),
+              Text(
+                switch (error) {
+                  ServerError.noNetwork =>
+                    localizations.serverWaitingForNetwork,
+                  ServerError.bindFailed => localizations.serverStartFailed,
+                },
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+            // While waiting for the network the server is still wanted -
+            // offer to stop waiting.
+            state.serverStarted || state.error == ServerError.noNetwork
                 ? TextButton.icon(
                     onPressed: () => context.read<ServerCubit>().stop(),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.stop_circle_outlined,
-                      color: Colors.red,
+                      color: Theme.of(context).colorScheme.error,
                       size: 40,
                     ),
                     label: Text(
                       localizations.stopServer,
-                      style: const TextStyle(color: Colors.red),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                     ),
                   )
                 : TextButton.icon(
                     onPressed: () => context.read<ServerCubit>().start(),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.play_arrow_outlined,
-                      color: Colors.green,
+                      color: AppColors.of(context).success,
                       size: 40,
                     ),
                     label: Text(
                       localizations.startServer,
-                      style: const TextStyle(color: Colors.green),
+                      style: TextStyle(color: AppColors.of(context).success),
                     ),
                   ),
           ],
@@ -182,18 +199,14 @@ class _PresentationSettingsState extends State<PresentationSettings>
   }
 
   void _onFontSizeChange(String value, BuildContext context) {
+    // Saved as soon as it is valid - the sample text above shows the size,
+    // a "saved" message for every typed digit would only get in the way.
     if (_formKey.currentState!.validate()) {
       _presentationSettingsCubit.setFontSize(value);
-      _showConfirmSaveToast(context);
     } else {
       _presentationSettingsCubit.updateAutovalidateMode(
         AutovalidateMode.always,
       );
     }
-  }
-
-  void _showConfirmSaveToast(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
-    UIHelper.showSnackBar(context, localizations.settingsHaveBeenSaved);
   }
 }

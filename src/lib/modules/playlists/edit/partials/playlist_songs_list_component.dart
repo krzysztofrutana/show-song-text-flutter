@@ -1,7 +1,7 @@
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/action_bar.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/cubit/playlist_edit_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/views/dialogs/song_selection_dialog.dart';
@@ -35,98 +35,37 @@ class _PlaylistSongsListComponentState
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     return BlocListener<PlaylistEditCubit, PlaylistEditState>(
       bloc: widget.playlistEditCubit,
       listenWhen: (previous, current) => previous.songsIds != current.songsIds,
       listener: (context, state) {
         initSongsList();
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          InputDecorator(
-            decoration: InputDecoration(
-              labelText: localizations.songsAddedToPlaylist,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(0),
+      // A sliver, so the songs scroll together with the form above them and
+      // dragging a song past the edge of the screen scrolls the screen.
+      child: SliverMainAxisGroup(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                localizations.songsAddedToPlaylist,
+                style: theme.textTheme.bodySmall,
               ),
             ),
-            child: songs.isEmpty
-                ? Center(
-                    heightFactor: 1,
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () => _showSongSelectionDialog(context),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(
-                            context,
-                          ).scaffoldBackgroundColor,
-                          foregroundColor: Theme.of(
-                            context,
-                          ).colorScheme.onSurface,
-                          elevation: 0,
-                          shape: const RoundedRectangleBorder(),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.add),
-                            const SizedBox(height: 4),
-                            Text(
-                              localizations.noSongs,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.labelMedium,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  )
-                : ReorderableListView(
-                    buildDefaultDragHandles: false,
-                    shrinkWrap: true,
-                    physics: const ScrollPhysics(),
-                    children: <Widget>[
-                      for (int index = 0; index < songs.length; index += 1)
-                        ReorderableDelayedDragStartListener(
-                          key: Key('$index'),
-                          index: index,
-                          child: ListTile(
-                            leading: ReorderableDragStartListener(
-                              index: index,
-                              child: const Icon(Icons.drag_indicator),
-                            ),
-                            title: Text("${index + 1}. ${songs[index].title}"),
-                            subtitle: Text(songs[index].author),
-                            titleTextStyle: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                            contentPadding: const EdgeInsets.only(),
-                            trailing: IconButton(
-                              onPressed: () {
-                                _removeSongFromPlaylist(
-                                  songs[index],
-                                  index,
-                                  context,
-                                );
-                              },
-                              color: Colors.red,
-                              icon: const Icon(
-                                Icons.highlight_remove_outlined,
-                                size: 20,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
+          ),
+          DecoratedSliver(
+            decoration: BoxDecoration(
+              border: Border.all(color: theme.colorScheme.outline),
+            ),
+            sliver: songs.isEmpty
+                ? SliverToBoxAdapter(child: _buildEmpty(context))
+                : SliverReorderableList(
+                    itemCount: songs.length,
+                    itemBuilder: _buildSong,
+                    proxyDecorator: (child, index, animation) =>
+                        Material(elevation: 4, child: child),
                     onReorderItem: (int oldIndex, int newIndex) {
                       setState(() {
                         final item = songs.removeAt(oldIndex);
@@ -144,9 +83,62 @@ class _PlaylistSongsListComponentState
     );
   }
 
+  Widget _buildEmpty(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    return SizedBox(
+      width: double.infinity,
+      child: ActionBarButton(
+        onPressed: () => _showSongSelectionDialog(context),
+        icon: const Icon(Icons.add),
+        label: localizations.noSongs,
+      ),
+    );
+  }
+
+  Widget _buildSong(BuildContext context, int index) {
+    final song = songs[index];
+    return ReorderableDelayedDragStartListener(
+      key: _entryKey(index),
+      index: index,
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          leading: ReorderableDragStartListener(
+            index: index,
+            child: const Icon(Icons.drag_indicator),
+          ),
+          title: Text("${index + 1}. ${song.title}"),
+          subtitle: Text(song.author),
+          titleTextStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurface,
+            fontWeight: FontWeight.bold,
+          ),
+          contentPadding: const EdgeInsets.only(right: 4),
+          trailing: IconButton(
+            tooltip: AppLocalizations.of(context)!.removeFromPlaylist,
+            onPressed: () => _removeSongFromPlaylist(song, index, context),
+            color: Theme.of(context).colorScheme.error,
+            icon: const Icon(Icons.highlight_remove_outlined, size: 20),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// A key that follows the entry when it is moved. A song may be on the
+  /// playlist more than once, so its id is combined with its occurrence.
+  Key _entryKey(int index) {
+    final uuid = songs[index].uuid;
+    var occurrence = 0;
+    for (var i = 0; i < index; i++) {
+      if (songs[i].uuid == uuid) occurrence++;
+    }
+    return ValueKey('$uuid#$occurrence');
+  }
+
   void initSongsList() {
     setState(() {
-      final allSongs = sl<SongsRepository>().getAllSongs();
+      final allSongs = context.read<SongsRepository>().getAllSongs();
 
       songs = [];
       for (var songId in widget.playlistEditCubit.state.songsIds) {
@@ -197,6 +189,9 @@ class _PlaylistSongsListComponentState
             TextButton(
               child: Text(AppLocalizations.of(context)!.yes),
               onPressed: () {
+                // The dialog may get a second tap while it closes - it must
+                // not remove the next song.
+                if (!ModalRoute.of(context)!.isCurrent) return;
                 setState(() {
                   songs.removeAt(index);
 

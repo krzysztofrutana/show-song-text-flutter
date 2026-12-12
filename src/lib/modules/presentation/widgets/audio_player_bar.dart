@@ -1,7 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/duration_format.dart';
+import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 
 class AudioPlayerBar extends StatefulWidget {
   const AudioPlayerBar({
@@ -21,6 +23,7 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
   Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
   bool _playing = false;
+  bool _completed = false;
   final List<StreamSubscription<dynamic>> _subscriptions = [];
 
   @override
@@ -37,6 +40,7 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
       _position = Duration.zero;
       _duration = Duration.zero;
       _playing = false;
+      _completed = false;
       _subscribe();
     }
   }
@@ -55,7 +59,11 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
         (dur) => _update(() => _duration = dur ?? Duration.zero),
       ),
       player.playerStateStream.listen(
-        (state) => _update(() => _playing = state.playing),
+        (state) => _update(() {
+          _completed = state.processingState == ProcessingState.completed;
+          // A finished track stays "playing" in just_audio - show Play.
+          _playing = state.playing && !_completed;
+        }),
       ),
     ]);
   }
@@ -82,17 +90,24 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
       children: [
         if (widget.showPlayButton)
           IconButton(
+            tooltip: _playing
+                ? AppLocalizations.of(context)!.pause
+                : AppLocalizations.of(context)!.play,
             icon: Icon(_playing ? Icons.pause : Icons.play_arrow),
             onPressed: () {
+              final player = widget.player;
               if (_playing) {
-                widget.player.pause();
+                player.pause();
+              } else if (_completed) {
+                // Play again from the start.
+                player.seek(Duration.zero).then((_) => player.play());
               } else {
-                widget.player.play();
+                player.play();
               }
             },
           ),
         Text(
-          '${_fmt(_position)} / ${_fmt(_duration)}',
+          '${formatDuration(_position)} / ${formatDuration(_duration)}',
           style: const TextStyle(fontSize: 12),
         ),
         Expanded(
@@ -107,11 +122,5 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
         ),
       ],
     );
-  }
-
-  String _fmt(Duration d) {
-    final mm = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final ss = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return d.inHours > 0 ? '${d.inHours}:$mm:$ss' : '$mm:$ss';
   }
 }

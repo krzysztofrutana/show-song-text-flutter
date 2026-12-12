@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
+import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart';
+import 'package:pomocnik_wokalisty/modules/playlists/edit/helpers/playlist_edit_validator.dart';
 
-class AddPlaylistDialog extends StatelessWidget {
+class AddPlaylistDialog extends StatelessWidget with PlaylistEditValidator {
   AddPlaylistDialog({super.key});
 
   final _formKey = GlobalKey<FormState>();
@@ -32,16 +33,14 @@ class AddPlaylistDialog extends StatelessWidget {
                       hintText: localizations.enterName,
                       labelText: localizations.name,
                     ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return localizations.nameIsRequired;
-                      }
-                      return null;
-                    },
-                    onChanged:
-                        (value) => context.read<AddPlaylistBloc>().add(
-                          PlaylistAddNameChange(value),
-                        ),
+                    validator: (value) => validateName(
+                      value,
+                      localizations,
+                      isNameTaken: context.read<AddPlaylistBloc>().isNameTaken,
+                    ),
+                    onChanged: (value) => context.read<AddPlaylistBloc>().add(
+                      PlaylistAddNameChange(value),
+                    ),
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) => _onSave(context),
                     autofocus: true,
@@ -68,17 +67,21 @@ class AddPlaylistDialog extends StatelessWidget {
     );
   }
 
-  void _onSave(BuildContext context) {
+  Future<void> _onSave(BuildContext context) async {
     if (_formKey.currentState!.validate()) {
       final addPlaylistBloc = context.read<AddPlaylistBloc>();
-      final playlistId = addPlaylistBloc.state.playlist.uuid;
+      final navigator = Navigator.of(context);
 
-      addPlaylistBloc.add(AddPlaylistSave());
+      // The caller opens the new playlist - only after it is stored.
+      late final String playlistId;
+      final saved = await UIHelper.runGuarded(
+        context,
+        () async => playlistId = await addPlaylistBloc.save(),
+      );
+      if (!saved) return;
+
       addPlaylistBloc.add(AddPlaylistReset());
-
-      context.read<PlaylistsListComponentBloc>().add(ReloadListEvent());
-
-      Navigator.of(context).pop(playlistId);
+      navigator.pop(playlistId);
     } else {
       context.read<AddPlaylistBloc>().add(
         const AddPlaylistUpdateAutovalidateMode(AutovalidateMode.always),

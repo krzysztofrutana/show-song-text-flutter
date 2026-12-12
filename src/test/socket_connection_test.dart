@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:encoder/encoder.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +22,7 @@ void main() {
     tearDown(() async {
       await server.stop();
       await client.stop();
-      server.dispose();
+      await server.dispose();
       client.dispose();
     });
 
@@ -50,8 +51,9 @@ void main() {
       const testMessage = '{"test": "message"}';
       server.send(testMessage);
 
-      final receivedMessage =
-          await completer.future.timeout(const Duration(seconds: 2));
+      final receivedMessage = await completer.future.timeout(
+        const Duration(seconds: 2),
+      );
       expect(receivedMessage, contains(testMessage));
     });
 
@@ -224,7 +226,7 @@ void main() {
       await newClient.stop();
       newClient.dispose();
       await newServer.stop();
-      newServer.dispose();
+      await newServer.dispose();
 
       server = Server();
       server.ip = localhost;
@@ -238,6 +240,8 @@ void main() {
       final watchdogClient = Client(
         watchdogTimeout: const Duration(milliseconds: 100),
       );
+      final errors = <Object>[];
+      watchdogClient.dataStream.listen((_) {}, onError: errors.add);
       await watchdogClient.connect(localhost);
       expect(watchdogClient.isConnected, isTrue);
 
@@ -245,11 +249,12 @@ void main() {
 
       expect(watchdogClient.isConnected, isFalse);
       expect(watchdogClient.connectionError, isTrue);
+      expect(errors.single, isA<ConnectionTimeoutException>());
 
       await watchdogClient.stop();
       watchdogClient.dispose();
       await watchdogServer.stop();
-      watchdogServer.dispose();
+      await watchdogServer.dispose();
     });
 
     test('Watchdog is reset by incoming data', () async {
@@ -276,7 +281,7 @@ void main() {
       await watchdogClient.stop();
       watchdogClient.dispose();
       await watchdogServer.stop();
-      watchdogServer.dispose();
+      await watchdogServer.dispose();
     });
 
     test('Watchdog is reset by heartbeat', () async {
@@ -299,7 +304,133 @@ void main() {
       await watchdogClient.stop();
       watchdogClient.dispose();
       await heartbeatServer.stop();
-      heartbeatServer.dispose();
+      await heartbeatServer.dispose();
+    });
+  });
+
+  group('Server follows the network', () {
+    String? localIp;
+    late Server server;
+
+    setUp(() {
+      localIp = '127.0.0.1';
+      server = Server(localIpResolver: () async => localIp);
+    });
+
+    tearDown(() => server.dispose());
+
+    test(
+      'pauses when the network is lost and restarts when it is back',
+      () async {
+        await server.start();
+        expect(server.serverStarted, isTrue);
+
+        localIp = null;
+        await server.init();
+        expect(server.serverStarted, isFalse);
+        expect(server.wantRunning, isTrue);
+        expect(server.error, ServerError.noNetwork);
+
+        localIp = '127.0.0.1';
+        await server.init();
+        expect(server.serverStarted, isTrue);
+        expect(server.error, isNull);
+      },
+    );
+
+    test('started without a network, runs once the network appears', () async {
+      localIp = null;
+      await server.start();
+      expect(server.serverStarted, isFalse);
+      expect(server.error, ServerError.noNetwork);
+
+      localIp = '127.0.0.1';
+      await server.init();
+      expect(server.serverStarted, isTrue);
+    });
+
+    test('moves to a new address', () async {
+      await server.start();
+
+      localIp = '127.0.0.2';
+      await server.init();
+      expect(server.serverStarted, isTrue);
+      expect(server.ip, '127.0.0.2');
+    });
+
+    test('overlapping network changes leave one running server', () async {
+      await server.start();
+
+      localIp = '127.0.0.2';
+      // Connectivity events arrive in bursts.
+      await Future.wait([server.init(), server.init(), server.init()]);
+
+      expect(server.serverStarted, isTrue);
+      expect(server.error, isNull);
+      expect(server.ip, '127.0.0.2');
+      // The previous address is released.
+      await expectLater(
+        Socket.connect('127.0.0.1', SocketConstants.defaultPort),
+        throwsA(isA<SocketException>()),
+      );
+    });
+
+    test('stays down after stop, even when the network changes', () async {
+      await server.start();
+      await server.stop();
+
+      await server.init();
+      expect(server.serverStarted, isFalse);
+      expect(server.wantRunning, isFalse);
+      expect(server.error, isNull);
+    });
+
+    test('reports an address that cannot be bound', () async {
+      localIp = '203.0.113.1'; // TEST-NET-3, not assigned to this machine.
+      await server.start();
+      expect(server.serverStarted, isFalse);
+      expect(server.error, ServerError.bindFailed);
+    });
+  });
+
+  group('Server.pickLanAddress', () {
+    test('prefers Wi-Fi / hotspot interfaces over mobile data', () {
+      expect(
+        Server.pickLanAddress({
+          'rmnet_data0': ['10.12.0.7'],
+          'ap0': ['192.168.43.1'],
+        }),
+        '192.168.43.1',
+      );
+    });
+
+    test('never picks a mobile data or loopback address', () {
+      expect(
+        Server.pickLanAddress({
+          'rmnet_data0': ['10.12.0.7'],
+          'ccmni1': ['10.1.1.1'],
+          'lo': ['127.0.0.1'],
+        }),
+        isNull,
+      );
+    });
+
+    test('accepts a private address on an unknown interface', () {
+      expect(
+        Server.pickLanAddress({
+          'usb0': ['172.20.10.2'],
+          'en0': ['8.8.8.8'],
+        }),
+        '172.20.10.2',
+      );
+    });
+
+    test('isPrivateLanAddress', () {
+      expect(Server.isPrivateLanAddress('192.168.1.5'), isTrue);
+      expect(Server.isPrivateLanAddress('172.31.0.1'), isTrue);
+      expect(Server.isPrivateLanAddress('172.32.0.1'), isFalse);
+      expect(Server.isPrivateLanAddress('100.64.0.1'), isFalse);
+      expect(Server.isPrivateLanAddress('abc'), isFalse);
     });
   });
 }

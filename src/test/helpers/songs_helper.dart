@@ -3,10 +3,10 @@ import 'package:uuid/uuid.dart';
 
 class SongsHelper {
   static final Song songHappysad30Raz = Song(
-      uuid: const Uuid().v4(),
-      title: "30 raz",
-      author: "Happysad",
-      text: """Odchodzisz już trzydziesty raz
+    uuid: const Uuid().v8(),
+    title: "30 raz",
+    author: "Happysad",
+    text: """Odchodzisz już trzydziesty raz
 Trzydziesty raz zabierasz psa
 W kuchni nie pachnie już smażonym jajkiem
 Chyba naprawdę mało cię znam
@@ -33,13 +33,14 @@ Wyczerpany zapas miodu
 Kto temu winien wszystkiemu no kto jak nie ja?
 
 Ale proszę cię wróć do mnie x3
-Ale proszę cię wróć do mnie trzydziesty raz""");
+Ale proszę cię wróć do mnie trzydziesty raz""",
+  );
 
   static final Song songHappysadDlugaDrogaWDol = Song(
-      uuid: const Uuid().v4(),
-      title: "Długa droga w dół",
-      author: "Happysad",
-      text: """Tak często Cię widzę
+    uuid: const Uuid().v8(),
+    title: "Długa droga w dół",
+    author: "Happysad",
+    text: """Tak często Cię widzę
 Choć tak rzadko spotykam
 Smaku Twego nie znam
 Choć tak często Cię mam na końcu języka
@@ -75,5 +76,6 @@ Ile Cię trzeba dotknąć razy
 No ale tak żeby już więcej ani razu
 Żeby już więcej za nic
 Żeby już więcej nie miał odwagi
-No ile razy?! Razy, razy, razy, razy, razy...""");
+No ile razy?! Razy, razy, razy, razy, razy...""",
+  );
 }

@@ -1,0 +1,4 @@
+<resources>
+  <string name="recording_channel_name">Recording</string>
+  <string name="recording_notification_text">Recording a take…</string>
+</resources>

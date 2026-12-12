@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/app_router.dart';
+import 'package:pomocnik_wokalisty/helpers/search_field.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/edit/playlist_edit.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 
 class PlaylistsListComponent extends StatefulWidget {
   const PlaylistsListComponent({
@@ -21,8 +21,7 @@ class PlaylistsListComponent extends StatefulWidget {
   State<PlaylistsListComponent> createState() => _PlaylistsListComponentState();
 }
 
-class _PlaylistsListComponentState extends State<PlaylistsListComponent>
-    with InterstitialAds {
+class _PlaylistsListComponentState extends State<PlaylistsListComponent> {
   final ScrollController _scrollController = ScrollController();
   bool _isAtEnd = false;
 
@@ -34,7 +33,6 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent>
     _listBloc = context.read<PlaylistsListComponentBloc>();
     context.read<PlaylistsListComponentBloc>().add(LoadPlaylistsEvent());
     _scrollController.addListener(_onScroll);
-    initializeInterstitialMobileAdsSDK();
   }
 
   @override
@@ -42,7 +40,6 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent>
     _listBloc.add(ClearSelectedPlaylists());
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
-    disposeInterstitialAds();
     super.dispose();
   }
 
@@ -94,9 +91,11 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent>
         final list = state.data;
         return Column(
           children: [
-            const SearchAppBar(),
+            const _PlaylistsSearchField(),
             Flexible(
-              child: list.isEmpty
+              child: list.isEmpty && state.searchQuery.trim().isNotEmpty
+                  ? Center(child: Text(localizations.noSearchResults))
+                  : list.isEmpty
                   ? Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -130,8 +129,9 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent>
                                     height: 56,
                                     child: FloatingActionButton(
                                       heroTag: "addEnd",
-                                      backgroundColor: Colors.red,
-                                      foregroundColor: Colors.white,
+                                      tooltip: AppLocalizations.of(
+                                        context,
+                                      )!.addPlaylist,
                                       onPressed: widget.onAddPressed,
                                       child: const Icon(Icons.add, size: 30),
                                     ),
@@ -145,7 +145,6 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent>
 
                           if (state.choosePlaylists) {
                             return CheckboxListTile(
-                              activeColor: Colors.red,
                               value: state.selectedPlaylists.contains(
                                 playlist.uuid,
                               ),
@@ -230,19 +229,7 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent>
   }
 
   void _redirectToPlaylistEdit(BuildContext context, Playlist playlist) {
-    Navigator.of(context)
-        .push(
-          MaterialPageRoute(
-            builder: (context) => PlaylistEdit(playlistId: playlist.uuid),
-          ),
-        )
-        .then((_) {
-          if (context.mounted) {
-            context.read<PlaylistsListComponentBloc>().add(
-              LoadPlaylistsEvent(),
-            );
-          }
-        });
+    context.push(AppRoutes.playlist(playlist.uuid));
   }
 
   void _runPresentation(BuildContext context, Playlist playlist) {
@@ -268,38 +255,19 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent>
       PlaylistPresentation(playlist: playlist),
     );
 
-    showInterstitialAds();
-
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (context) => const PresentationView()));
+    context.push(AppRoutes.presentation);
   }
 }
 
-class SearchAppBar extends StatelessWidget {
-  const SearchAppBar({super.key});
+class _PlaylistsSearchField extends StatelessWidget {
+  const _PlaylistsSearchField();
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      // The bar is rebuilt after every reload - start from the active query,
-      // otherwise the list stays filtered by an invisible text.
-      child: TextFormField(
-        initialValue: context.read<PlaylistsListComponentBloc>().state.searchQuery,
-        onChanged: (value) => context.read<PlaylistsListComponentBloc>().add(
-          SearchPlaylistsEvent(value),
-        ),
-        decoration: InputDecoration(
-          labelText: localizations.search,
-          border: const OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(25)),
-          ),
-          prefixIcon: const Icon(Icons.search),
-        ),
-      ),
+    final bloc = context.read<PlaylistsListComponentBloc>();
+    return SearchField(
+      initialValue: bloc.state.searchQuery,
+      onChanged: (value) => bloc.add(SearchPlaylistsEvent(value)),
     );
   }
 }

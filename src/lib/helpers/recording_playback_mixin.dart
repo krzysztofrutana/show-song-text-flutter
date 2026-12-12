@@ -1,17 +1,18 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:pomocnik_wokalisty/helpers/file_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/duration_format.dart';
+import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
+import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/widgets/audio_player_bar.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/recording_model.dart';
-import 'package:pomocnik_wokalisty/modules/songs/repositories/recordings_repository.dart';
+import 'package:pomocnik_wokalisty/services/recording_service.dart';
 
-/// Shared playback/deletion logic for lists of recordings.
+/// Playback and deletion of recordings for widgets that list them.
 mixin RecordingPlaybackMixin<T extends StatefulWidget> on State<T> {
-  final recordingsRepository = sl<RecordingsRepository>();
   AudioPlayer? _playbackPlayer;
   Recording? currentRecording;
   StreamSubscription<PlayerState>? _completionSub;
@@ -54,12 +55,27 @@ mixin RecordingPlaybackMixin<T extends StatefulWidget> on State<T> {
   }
 
   Future<void> deleteRecording(Recording recording) async {
+    final localizations = AppLocalizations.of(context)!;
+    final confirmed = await UIHelper.showConfirmDialog(
+      context: context,
+      title: localizations.deleteRecording,
+      content: localizations.deleteRecordingDescription(
+        formatRecordingDate(recording.createdAt),
+      ),
+      confirmLabel: localizations.delete,
+    );
+    if (confirmed != true || !mounted) return;
+
     if (currentRecording?.uuid == recording.uuid) {
       stopPlayback(rebuild: false);
     }
-    await FileHelper.tryDelete(recording.filePath);
-    await recordingsRepository.deleteRecording(recording.uuid);
-    if (mounted) setState(() {});
+    // The lists follow the repository, so they refresh by themselves.
+    final service = context.read<RecordingService>();
+    await UIHelper.runGuarded(
+      context,
+      () => service.delete(recording),
+      kind: GuardedAction.delete,
+    );
   }
 
   Widget buildPlaybackBar() {
@@ -77,12 +93,8 @@ mixin RecordingPlaybackMixin<T extends StatefulWidget> on State<T> {
   String formatRecordingDate(DateTime date) =>
       DateFormat('yyyy-MM-dd HH:mm').format(date);
 
-  String formatRecordingDuration(int durationMs) {
-    final d = Duration(milliseconds: durationMs);
-    final mm = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final ss = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$mm:$ss';
-  }
+  String formatRecordingDuration(int durationMs) =>
+      formatDuration(Duration(milliseconds: durationMs));
 
   /// Call from `dispose`.
   void disposePlayback() => stopPlayback(rebuild: false);

@@ -1,13 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/app_router.dart';
+import 'package:pomocnik_wokalisty/helpers/search_field.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/edit/songs_edit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/sort_menu.dart';
+import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
 
 class SongsListComponent extends StatefulWidget {
   const SongsListComponent({
@@ -24,8 +25,7 @@ class SongsListComponent extends StatefulWidget {
   State<SongsListComponent> createState() => _SongsListComponentState();
 }
 
-class _SongsListComponentState extends State<SongsListComponent>
-    with InterstitialAds {
+class _SongsListComponentState extends State<SongsListComponent> {
   final ScrollController _scrollController = ScrollController();
   bool _isAtEnd = false;
 
@@ -37,7 +37,6 @@ class _SongsListComponentState extends State<SongsListComponent>
     _listBloc = context.read<SongsListComponentBloc>();
     context.read<SongsListComponentBloc>().add(LoadSongsEvent());
     _scrollController.addListener(_onScroll);
-    initializeInterstitialMobileAdsSDK();
   }
 
   @override
@@ -45,7 +44,6 @@ class _SongsListComponentState extends State<SongsListComponent>
     _listBloc.add(ClearSelectedSongs());
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
-    disposeInterstitialAds();
     super.dispose();
   }
 
@@ -96,9 +94,11 @@ class _SongsListComponentState extends State<SongsListComponent>
         final list = state.data;
         return Column(
           children: [
-            const SearchAppBar(),
+            const _SongsSearchField(),
             Flexible(
-              child: list.isEmpty
+              child: list.isEmpty && state.searchQuery.trim().isNotEmpty
+                  ? Center(child: Text(localizations.noSearchResults))
+                  : list.isEmpty
                   ? Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -118,8 +118,9 @@ class _SongsListComponentState extends State<SongsListComponent>
                                   ),
                                   child: FloatingActionButton(
                                     heroTag: "addEmpty",
-                                    backgroundColor: Colors.red,
-                                    foregroundColor: Colors.white,
+                                    tooltip: AppLocalizations.of(
+                                      context,
+                                    )!.addSong,
                                     onPressed: widget.onAddPressed,
                                     child: const Icon(Icons.add, size: 30),
                                   ),
@@ -155,8 +156,15 @@ class _SongsListComponentState extends State<SongsListComponent>
                                         height: 56,
                                         child: FloatingActionButton(
                                           heroTag: "quickSearchEnd",
-                                          backgroundColor: Colors.orange,
-                                          foregroundColor: Colors.white,
+                                          tooltip: AppLocalizations.of(
+                                            context,
+                                          )!.quickSearch,
+                                          backgroundColor: AppColors.of(
+                                            context,
+                                          ).accent,
+                                          foregroundColor: AppColors.of(
+                                            context,
+                                          ).onAccent,
                                           onPressed:
                                               widget.onQuickSearchPressed,
                                           child: const Icon(
@@ -170,8 +178,9 @@ class _SongsListComponentState extends State<SongsListComponent>
                                         height: 56,
                                         child: FloatingActionButton(
                                           heroTag: "addEnd",
-                                          backgroundColor: Colors.red,
-                                          foregroundColor: Colors.white,
+                                          tooltip: AppLocalizations.of(
+                                            context,
+                                          )!.addSong,
                                           onPressed: widget.onAddPressed,
                                           child: const Icon(
                                             Icons.add,
@@ -196,7 +205,6 @@ class _SongsListComponentState extends State<SongsListComponent>
 
                           if (state.chooseSongs) {
                             return CheckboxListTile(
-                              activeColor: Colors.red,
                               value: state.selectedSongs.contains(song.uuid),
                               onChanged: (newValue) =>
                                   _onSongCheckboxClick(song, newValue),
@@ -272,63 +280,26 @@ class _SongsListComponentState extends State<SongsListComponent>
   }
 
   void _redirectToSongsEdit(BuildContext context, Song song) {
-    Navigator.of(context)
-        .push(
-          MaterialPageRoute(builder: (context) => SongsEdit(songId: song.uuid)),
-        )
-        .then((_) {
-          if (context.mounted) {
-            context.read<SongsListComponentBloc>().add(LoadSongsEvent());
-          }
-        });
+    context.push(AppRoutes.song(song.uuid));
   }
 
   void _runPresentation(BuildContext context, Song song) {
     context.read<PresentationBloc>().add(SongPresentation(song: song));
 
-    showInterstitialAds();
-
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (context) => const PresentationView()));
+    context.push(AppRoutes.presentation);
   }
 }
 
-class SearchAppBar extends StatelessWidget {
-  const SearchAppBar({super.key});
+class _SongsSearchField extends StatelessWidget {
+  const _SongsSearchField();
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Expanded(
-            // The bar is rebuilt after every reload - start from the active
-            // query, otherwise the list stays filtered by an invisible text.
-            child: TextFormField(
-              initialValue: context
-                  .read<SongsListComponentBloc>()
-                  .state
-                  .searchQuery,
-              onChanged: (value) => context.read<SongsListComponentBloc>().add(
-                SearchSongsEvent(value),
-              ),
-              decoration: InputDecoration(
-                labelText: localizations.search,
-                border: const OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(25)),
-                ),
-                prefixIcon: const Icon(Icons.search),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          const SortMenu(),
-        ],
-      ),
+    final bloc = context.read<SongsListComponentBloc>();
+    return SearchField(
+      initialValue: bloc.state.searchQuery,
+      onChanged: (value) => bloc.add(SearchSongsEvent(value)),
+      trailing: const SortMenu(),
     );
   }
 }

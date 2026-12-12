@@ -54,4 +54,33 @@ class UuidTimestampHelper {
 
     return descending ? -result : result;
   }
+
+  /// Sorts [items] by the creation time in their IDs, like
+  /// [compareByCreation], decoding every ID once instead of in every
+  /// comparison.
+  static List<T> sortedByCreation<T>(
+    Iterable<T> items,
+    String Function(T item) id, {
+    bool descending = false,
+  }) {
+    final keyed = [
+      for (final item in items)
+        (item: item, id: id(item), time: extract(id(item))),
+    ];
+    keyed.sort((a, b) {
+      final timeA = a.time;
+      final timeB = b.time;
+      final int result;
+      if (timeA == null || timeB == null) {
+        result = timeA == timeB
+            ? a.id.compareTo(b.id)
+            : (timeA == null ? -1 : 1);
+      } else {
+        final byTime = timeA.compareTo(timeB);
+        result = byTime != 0 ? byTime : a.id.compareTo(b.id);
+      }
+      return descending ? -result : result;
+    });
+    return [for (final entry in keyed) entry.item];
+  }
 }

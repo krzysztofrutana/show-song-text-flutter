@@ -12,10 +12,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get addFirstRecording => 'Dodaj pierwsze nagranie';
 
   @override
-  String get addSong => 'Dodaj utwór';
+  String get addPlaylist => 'Dodaj playlistę';
 
   @override
-  String get addTo => 'Dodaj do';
+  String get addSong => 'Dodaj utwór';
 
   @override
   String get addToFirstPlaylist => 'Dodaj do pierwszej playlisty';
@@ -48,18 +48,18 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get areYouSureYouWantDeletSelectedLists =>
-      'Czy na pewno chcesz usunąć zaznaczone listy?';
+      'Czy na pewno chcesz usunąć zaznaczone playlisty? Utwory zostaną w bibliotece.';
 
   @override
   String get areYouSureYouWantDeleteSelectedSongs =>
-      'Czy na pewno chcesz usunąć zaznaczone utwory?';
+      'Czy na pewno chcesz usunąć zaznaczone utwory? Razem z nimi znikną ich nagrania i zapisane pliki audio.';
 
   @override
   String areYouSureYouWantRemoveCurrentSongFromPlaylistAtPosition(
     Object name,
     Object position,
   ) {
-    return 'Czy na pewno chcesz usunąć utwór z listy odtwarzania $name z pozycji $position?';
+    return 'Czy na pewno chcesz usunąć utwór z playlisty $name z pozycji $position?';
   }
 
   @override
@@ -67,16 +67,16 @@ class AppLocalizationsPl extends AppLocalizations {
     Object author,
     Object title,
   ) {
-    return 'Czy na pewno chcesz usunąć utwór $title, artysty $author z listy odtwarzania?';
+    return 'Czy na pewno chcesz usunąć utwór $title, artysty $author z playlisty?';
   }
 
   @override
   String get areYouSureYouWantToDeleteThisPlaylist =>
-      'Czy na pewno chcesz usunąć tę playlistę?';
+      'Czy na pewno chcesz usunąć tę playlistę? Utwory zostaną w bibliotece.';
 
   @override
   String get areYouSureYouWantToDeleteThisSong =>
-      'Czy na pewno chcesz usunąć ten utwór?';
+      'Czy na pewno chcesz usunąć ten utwór? Razem z nim znikną jego nagrania i zapisany plik audio.';
 
   @override
   String get areYouSureYouWantToExitWithoutSaving =>
@@ -97,9 +97,28 @@ class AppLocalizationsPl extends AppLocalizations {
   String get audioFile => 'Plik audio';
 
   @override
+  String get audioFileCopyFailed => 'Nie udało się skopiować pliku audio';
+
+  @override
+  String get audioFileMissing =>
+      'Nie znaleziono pliku audio - wybierz go ponownie w edycji utworu';
+
+  @override
+  String get audioFileNotFound =>
+      'Nie znaleziono tego pliku - wybierz go ponownie';
+
+  @override
   String audioFileSelected(Object path) {
     return 'Wybrano plik: $path';
   }
+
+  @override
+  String get audioLinkIsNotAudio =>
+      'Ten link nie prowadzi do pliku audio ani filmu na YouTube';
+
+  @override
+  String get audioLinkMustBeHttps =>
+      'Podaj link do YouTube albo link https:// do pliku audio';
 
   @override
   String get audioNoFile => 'Nie wybrano pliku';
@@ -124,6 +143,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get byTitle => 'Po tytule';
+
+  @override
+  String get cameraPermissionDenied =>
+      'Brak dostępu do aparatu - zezwól na jego użycie w ustawieniach aplikacji, aby zeskanować kod QR';
+
+  @override
+  String get cameraUnavailable => 'Nie udało się uruchomić aparatu';
 
   @override
   String get cancel => 'Anuluj';
@@ -152,22 +178,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get connecting => 'Trwa łączenie';
 
   @override
-  String connectionError(Object error) {
-    return 'Błąd połączenia: $error';
-  }
-
-  @override
-  String get connectionFailed => 'Połączenie nieudane';
-
-  @override
   String get connectionFailedCheckIp => 'Połączenie nieudane, sprawdź IP';
 
   @override
-  String get connectionFailedPleaseReenterIp =>
-      'Połączenie nieudane, wprowadź ponownie IP';
+  String get connectionLost => 'Utracono połączenie z serwerem';
 
   @override
   String get connectionToTheServer => 'Podłączenie do serwera';
+
+  @override
+  String get copyingAudioFile => 'Kopiowanie pliku audio…';
 
   @override
   String get couldNotFindTextForGivenParameters =>
@@ -185,12 +205,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get create => 'Utwórz';
 
   @override
-  String get createPlaylist => 'Utwórz playlistę';
-
-  @override
-  String get createdPlaylist => 'Utworzono nową playlistę';
-
-  @override
   String get currentIP => 'Aktualne IP:';
 
   @override
@@ -200,7 +214,18 @@ class AppLocalizationsPl extends AppLocalizations {
   String get delete => 'Usuń';
 
   @override
+  String get deleteFailed => 'Nie udało się usunąć';
+
+  @override
   String get deletePlaylist => 'Usuń playlistę';
+
+  @override
+  String get deleteRecording => 'Usunąć nagranie?';
+
+  @override
+  String deleteRecordingDescription(String date) {
+    return 'Nagranie z $date zostanie trwale usunięte.';
+  }
 
   @override
   String get deleteSong => 'Usuń utwór';
@@ -209,16 +234,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get deletedSuccessfully => 'Usunięto pomyślnie';
 
   @override
-  String get deletingPlaylists => 'Usuwanie list odtwarzania';
+  String get deletingPlaylists => 'Usuwanie playlist';
 
   @override
   String get deletingSongs => 'Usuwanie utworów';
 
   @override
-  String get downloadingAudio => 'Pobieranie audio...';
+  String get discard => 'Odrzuć';
 
   @override
-  String get editPlaylist => 'Edytuj listę odtwarzania';
+  String get editPlaylist => 'Edytuj playlistę';
 
   @override
   String get editSong => 'Edytuj utwór';
@@ -259,11 +284,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get exitApplication => 'Wyjście z aplikacji';
 
   @override
+  String get exportLibrary => 'Eksportuj bibliotekę';
+
+  @override
   String get fontSize => 'Wielkość czcionki';
 
   @override
-  String get fontSizeMustBeGreaterThan5 =>
-      'Wielkość czcionki musi być większa od 5';
+  String fontSizeOutOfRange(int min, int max) {
+    return 'Wielkość czcionki musi być liczbą od $min do $max';
+  }
 
   @override
   String get help => 'Pomoc';
@@ -311,6 +340,24 @@ class AppLocalizationsPl extends AppLocalizations {
   String get helpSongsTitle => 'Zarządzanie utworami';
 
   @override
+  String get importAction => 'Importuj';
+
+  @override
+  String get importLibrary => 'Importuj bibliotekę';
+
+  @override
+  String get importLibraryExplanation =>
+      'Utwory i playlisty z pliku zostaną dodane do biblioteki, a te, które już są w aplikacji, zostaną zaktualizowane z pliku. Pliki audio i nagrania nie są częścią kopii.';
+
+  @override
+  String get invalidBackupFile =>
+      'Ten plik nie jest kopią biblioteki Pomocnika wokalisty.';
+
+  @override
+  String get invalidIpAddress =>
+      'To nie jest poprawny adres IP (np. 192.168.1.10)';
+
+  @override
   String get ipIsRequired => 'IP jest wymagane';
 
   @override
@@ -323,16 +370,37 @@ class AppLocalizationsPl extends AppLocalizations {
   String get leave => 'Wyjdź';
 
   @override
+  String get libraryExportFailed => 'Nie udało się zapisać biblioteki';
+
+  @override
+  String get libraryExported => 'Biblioteka została zapisana';
+
+  @override
+  String get libraryImportFailed => 'Nie udało się wczytać pliku';
+
+  @override
+  String libraryImported(int songs, int playlists, int updated, int skipped) {
+    return 'Dodano utwory: $songs, playlisty: $playlists. Zaktualizowano: $updated. Pominięto (ta sama nazwa): $skipped.';
+  }
+
+  @override
   String get lightTheme => 'Jasny';
 
   @override
   String get loading => 'Ładowanie...';
 
   @override
+  String get microphonePermissionDenied =>
+      'Brak dostępu do mikrofonu - zezwól na nagrywanie dźwięku w ustawieniach aplikacji';
+
+  @override
   String get name => 'Nazwa';
 
   @override
   String get nameIsRequired => 'Nazwa jest wymagana';
+
+  @override
+  String get nextSong => 'Następny utwór';
 
   @override
   String get noActiveInternetConnection =>
@@ -345,10 +413,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get noPlaylists => 'Dodaj pierwszą playlistę';
 
   @override
-  String get noPlaylistsSelected => 'Brak zaznaczonych list odtwarzania';
+  String get noPlaylistsSelected => 'Brak zaznaczonych playlist';
 
   @override
   String get noRecordings => 'Brak dostępnych nagrań';
+
+  @override
+  String get noSearchResults => 'Nic nie pasuje do wyszukiwania';
 
   @override
   String get noSongs => 'Dodaj pierwszy utwór';
@@ -369,7 +440,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String numberOfPlaylists(Object number) {
-    return 'Liczba list: $number';
+    return 'Liczba playlist: $number';
   }
 
   @override
@@ -384,26 +455,39 @@ class AppLocalizationsPl extends AppLocalizations {
   String get oldest => 'Najstarsze';
 
   @override
+  String get openSettings => 'Ustawienia';
+
+  @override
   String get parametersProvidedAreIncorrect =>
       'Podane parametry są niepoprawne';
+
+  @override
+  String get pause => 'Wstrzymaj';
+
+  @override
+  String get play => 'Odtwórz';
 
   @override
   String get playerLoading => 'Ładowanie odtwarzacza...';
 
   @override
-  String get playlists => 'Listy odtwarzania';
+  String get playlistNotFound =>
+      'Ta playlista nie istnieje - mogła zostać usunięta.';
+
+  @override
+  String get playlists => 'Playlisty';
 
   @override
   String get playlistsToWhichSongHasBeenAdded =>
-      'Listy odtwarzania, do których dodano utwór';
+      'Playlisty, do których dodano utwór';
 
   @override
   String get pleaseSelectOnlyOneListForPresentation =>
-      'Należy zaznaczyć tylko jedną listę do prezentacji';
+      'Należy zaznaczyć tylko jedną playlistę do prezentacji';
 
   @override
   String get pleaseSelectPlaylistForPresentation =>
-      'Należy zaznaczyć listę do prezentacji';
+      'Należy zaznaczyć playlistę do prezentacji';
 
   @override
   String position(Object position) {
@@ -412,7 +496,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get presentationIsOnlyPossibleForOneList =>
-      'Prezentacja możliwa tylko dla jednej listy';
+      'Prezentacja możliwa tylko dla jednej playlisty';
 
   @override
   String get presentationScreen => 'Prezentacja';
@@ -421,16 +505,28 @@ class AppLocalizationsPl extends AppLocalizations {
   String get presentationSettings => 'Ustawienia prezentacji';
 
   @override
+  String get previousSong => 'Poprzedni utwór';
+
+  @override
   String get privacyPolicy => 'Polityka prywatności';
 
   @override
   String get quickSearch => 'Szybkie wyszukiwanie';
 
   @override
+  String get reconnecting => 'Utracono połączenie - łączenie ponownie…';
+
+  @override
   String get record => 'Nagraj';
 
   @override
+  String get recordingInProgress => 'Trwa nagrywanie';
+
+  @override
   String get recordingSaveError => 'Nie udało się zapisać nagrania';
+
+  @override
+  String get recordingSaved => 'Nagranie zapisane';
 
   @override
   String get recordings => 'Nagrania';
@@ -439,7 +535,23 @@ class AppLocalizationsPl extends AppLocalizations {
   String get recordingsList => 'Lista nagrań';
 
   @override
-  String get removingSongFromPlaylist => 'Usuwanie utworu z listy odtwarzania';
+  String get removeAudioFile => 'Usuń plik audio';
+
+  @override
+  String get removeFromPlaylist => 'Usuń z playlisty';
+
+  @override
+  String get removingSongFromPlaylist => 'Usuwanie utworu z playlisty';
+
+  @override
+  String get replace => 'Zastąp';
+
+  @override
+  String get replaceSongText => 'Zastąpić tekst utworu?';
+
+  @override
+  String get replaceSongTextDescription =>
+      'Znaleziony tekst zastąpi obecny, a tytuł i autor zostaną zmienione na znalezione.';
 
   @override
   String get reuseThisAddress => 'Czy ponownie użyć tego adresu?';
@@ -457,7 +569,17 @@ class AppLocalizationsPl extends AppLocalizations {
   String get saveAndLunchPresentation => 'Zapisz i prezentuj';
 
   @override
+  String get saveFailed => 'Nie udało się zapisać zmian';
+
+  @override
+  String get saveRecordingBeforeLeaving =>
+      'Zapisać nagranie przed wyjściem? Odrzucone nagranie zostanie usunięte.';
+
+  @override
   String get savedSuccessfully => 'Zapisano pomyślnie';
+
+  @override
+  String get scanQrCode => 'Zeskanuj kod QR serwera';
 
   @override
   String get search => 'Wyszukaj';
@@ -478,19 +600,24 @@ class AppLocalizationsPl extends AppLocalizations {
   String get serverSettings => 'Ustawienia serwera';
 
   @override
-  String get settingsHaveBeenSaved => 'Ustawienia zostały zapisane';
+  String get serverStartFailed =>
+      'Nie udało się uruchomić serwera. Sprawdź połączenie z siecią i spróbuj ponownie.';
 
   @override
-  String get showText => 'Wyświetl tekst';
+  String get serverWaitingForNetwork =>
+      'Brak sieci Wi-Fi ani hotspotu. Serwer uruchomi się sam po połączeniu z siecią.';
 
   @override
   String get singersAssistant => 'Pomocnik wokalisty';
 
   @override
+  String get songNotFound => 'Ten utwór nie istnieje - mógł zostać usunięty.';
+
+  @override
   String get songSelection => 'Wybór utworu';
 
   @override
-  String get songsAddedToPlaylist => 'Utwory dodane do listy odtwarzania';
+  String get songsAddedToPlaylist => 'Utwory dodane do playlisty';
 
   @override
   String get songsList => 'Lista utworów';
@@ -500,6 +627,16 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get startServer => 'Uruchom serwer';
+
+  @override
+  String get startupFailed => 'Nie udało się uruchomić aplikacji';
+
+  @override
+  String get startupFailedDescription =>
+      'Nie udało się wczytać zapisanych danych. Spróbuj ponownie, a jeśli to nie pomoże, uruchom ponownie telefon lub zwolnij miejsce w pamięci.';
+
+  @override
+  String get stop => 'Zatrzymaj';
 
   @override
   String get stopRecording => 'Zatrzymaj nagrywanie';
@@ -531,15 +668,11 @@ class AppLocalizationsPl extends AppLocalizations {
       'Playlista nie zawiera utworów';
 
   @override
-  String get theValueEnteredIsNotNumber =>
-      'Wprowadzona wartość nie jest liczbą';
-
-  @override
   String get theme => 'Motyw:';
 
   @override
   String get thereIsAlreadyPlaylistWithThisName =>
-      'Istnieje już lista odtwarzania z tą nazwą';
+      'Istnieje już playlista o tej nazwie';
 
   @override
   String get thereIsAlreadySongWithThisTitle =>
@@ -559,14 +692,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get toAddToPlaylistSelectSongs =>
-      'Aby dodać do listy odtwarzania wybierz utwory';
-
-  @override
-  String get toCreatePlaylistYouNeedToSelectSongs =>
-      'By utworzyć playlistę należy wybrać utwory';
-
-  @override
-  String get toExistingPlaylist => 'Do istniejącej listy';
+      'Aby dodać utwory do playlisty, najpierw je zaznacz';
 
   @override
   String get toNewPlaylist => 'Utwórz nową playlistę';
@@ -595,10 +721,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get unsavedChangesInPlaylist =>
-      'W liście odtwarzania znajdują się niezapisane zmiany. Czy chcesz je zapisać przed uruchomieniem prezentacji?';
+      'W playliście są niezapisane zmiany. Czy chcesz je zapisać przed uruchomieniem prezentacji?';
 
   @override
-  String get wifiHotspotDisabled => 'Hotspot Wifi wyłączony';
+  String get unsavedChangesInSong =>
+      'W utworze są niezapisane zmiany. Czy chcesz je zapisać przed dodaniem utworu do playlisty?';
 
   @override
   String get yes => 'Tak';
@@ -609,7 +736,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get youShouldMarkThePlaylistsToBeDeleted =>
-      'Należy zaznaczyć listy do usunięcia';
+      'Należy zaznaczyć playlisty do usunięcia';
 
   @override
   String get yourPrivacyChoicesHaveBeenUpdated =>

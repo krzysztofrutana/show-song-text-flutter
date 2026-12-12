@@ -3,24 +3,25 @@ import 'dart:ui';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 part 'localization_state.dart';
 
 class LocalizationCubit extends Cubit<LocalizationState> {
-  LocalizationCubit({SharedPreferences? prefs, String? platformLanguageCode})
-    : _prefs = prefs ?? sl<SharedPreferences>(),
-      super(
-        LocalizationState(
-          _initialLocale(
-            prefs ?? sl<SharedPreferences>(),
-            platformLanguageCode ??
-                PlatformDispatcher.instance.locale.languageCode,
-          ),
-        ),
-      );
+  LocalizationCubit({
+    required SharedPreferences prefs,
+    String? platformLanguageCode,
+  }) : _prefs = prefs,
+       super(
+         LocalizationState(
+           _initialLocale(
+             prefs,
+             platformLanguageCode ??
+                 PlatformDispatcher.instance.locale.languageCode,
+           ),
+         ),
+       );
 
   static const String fallbackLanguageCode = 'en';
 

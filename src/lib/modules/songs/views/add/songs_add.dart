@@ -1,19 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/ads/ads_mixin.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/ads/ad_banner.dart';
+import 'package:pomocnik_wokalisty/app_router.dart';
+import 'package:pomocnik_wokalisty/helpers/action_bar.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
-import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
+import 'package:pomocnik_wokalisty/helpers/readable_width.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
+import 'package:pomocnik_wokalisty/modules/songs/helpers/song_validator.dart';
+import 'package:pomocnik_wokalisty/modules/songs/helpers/songs_ui_helper.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/add/cubit/songs_add_cubit.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/add/helpers/song_add_validator.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/common/cubit/song_search_cubit.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/common/models/search_dialog_result_model.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/common/views/dialogs/search_dialog.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/edit/songs_edit.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
-import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
+import 'package:pomocnik_wokalisty/modules/songs/views/common/lyrics_search.dart';
 
 class SongsAdd extends StatefulWidget {
   const SongsAdd({super.key, this.cubit});
@@ -24,21 +22,16 @@ class SongsAdd extends StatefulWidget {
   State<SongsAdd> createState() => _SongsAddState();
 }
 
-class _SongsAddState extends State<SongsAdd>
-    with SongAddValidator, Ads, InterstitialAds {
+class _SongsAddState extends State<SongsAdd> with SongValidator {
   final _formKey = GlobalKey<FormState>();
 
   @override
   void initState() {
     super.initState();
-    initAds();
-    initializeInterstitialMobileAdsSDK();
   }
 
   @override
   void dispose() {
-    disposeAds();
-    disposeInterstitialAds();
     super.dispose();
   }
 
@@ -47,8 +40,15 @@ class _SongsAddState extends State<SongsAdd>
     final localizations = AppLocalizations.of(context)!;
 
     return BlocProvider(
-      create: (context) => widget.cubit ?? SongsAddCubit(),
+      create: (context) =>
+          widget.cubit ?? SongsAddCubit(songsRepository: context.read()),
       child: BlocBuilder<SongsAddCubit, SongsAddState>(
+        // Fields and the audio section rebuild themselves - the screen only
+        // when the edited item or the validation mode changes, not on every
+        // typed letter.
+        buildWhen: (previous, current) =>
+            previous.uuid != current.uuid ||
+            previous.autovalidateMode != current.autovalidateMode,
         builder: (context, state) {
           final cubit = context.read<SongsAddCubit>();
           return PopScope(
@@ -72,7 +72,7 @@ class _SongsAddState extends State<SongsAdd>
                     cubit.updateAutovalidateMode(AutovalidateMode.always);
                     return;
                   }
-                  await cubit.save();
+                  if (!await UIHelper.runGuarded(context, cubit.save)) return;
                 }
                 if (context.mounted) {
                   Navigator.of(context).pop();
@@ -81,8 +81,7 @@ class _SongsAddState extends State<SongsAdd>
             },
             child: Scaffold(
               appBar: AppBar(
-                leading: IconButton(
-                  icon: const Icon(Icons.arrow_back),
+                leading: BackButton(
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
                 title: Text(
@@ -90,219 +89,136 @@ class _SongsAddState extends State<SongsAdd>
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              body: SafeArea(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: SingleChildScrollView(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-                          child: Column(
-                            children: [
-                              IntrinsicHeight(
-                                child: Row(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Expanded(
-                                      child: ElevatedButton(
-                                        onPressed:
-                                            () => _onSearchClick(
-                                              context,
-                                              cubit,
-                                              localizations,
-                                            ),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor:
-                                              Theme.of(
-                                                context,
-                                              ).scaffoldBackgroundColor,
-                                          foregroundColor:
-                                              Theme.of(
-                                                context,
-                                              ).colorScheme.onSurface,
-                                          elevation: 0,
-                                          shape: const RoundedRectangleBorder(),
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 12,
+              body: ReadableWidth(
+                child: SafeArea(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                            child: Column(
+                              children: [
+                                IntrinsicHeight(
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Expanded(
+                                        child: ActionBarButton(
+                                          onPressed: () => _onSearchClick(
+                                            context,
+                                            cubit,
+                                            localizations,
                                           ),
-                                        ),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(Icons.search),
-                                            const SizedBox(height: 4),
-                                            FittedBox(
-                                              child: Text(
-                                                localizations.search,
-                                                style:
-                                                    Theme.of(
-                                                      context,
-                                                    ).textTheme.labelMedium,
-                                              ),
-                                            ),
-                                          ],
+                                          icon: const Icon(Icons.search),
+                                          label: localizations.search,
                                         ),
                                       ),
-                                    ),
-                                    Expanded(
-                                      child: ElevatedButton(
-                                        onPressed: () {
-                                          if (_formKey.currentState!
-                                              .validate()) {
-                                            _saveSong(context, cubit);
-                                          } else {
-                                            cubit.updateAutovalidateMode(
-                                              AutovalidateMode.always,
-                                            );
-                                          }
-                                        },
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor:
-                                              Theme.of(
-                                                context,
-                                              ).scaffoldBackgroundColor,
-                                          foregroundColor:
-                                              Theme.of(
-                                                context,
-                                              ).colorScheme.onSurface,
-                                          elevation: 0,
-                                          shape: const RoundedRectangleBorder(),
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 12,
-                                          ),
-                                        ),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(Icons.save),
-                                            const SizedBox(height: 4),
-                                            FittedBox(
-                                              child: Text(
-                                                localizations.save,
-                                                style:
-                                                    Theme.of(
-                                                      context,
-                                                    ).textTheme.labelMedium,
-                                              ),
-                                            ),
-                                          ],
+                                      Expanded(
+                                        child: ActionBarButton(
+                                          onPressed: () {
+                                            if (_formKey.currentState!
+                                                .validate()) {
+                                              _saveSong(context, cubit);
+                                            } else {
+                                              cubit.updateAutovalidateMode(
+                                                AutovalidateMode.always,
+                                              );
+                                            }
+                                          },
+                                          icon: const Icon(Icons.save),
+                                          label: localizations.save,
                                         ),
                                       ),
-                                    ),
-                                    Expanded(
-                                      child: ElevatedButton(
-                                        onPressed:
-                                            () => Navigator.of(context).pop(),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor:
-                                              Theme.of(
-                                                context,
-                                              ).scaffoldBackgroundColor,
-                                          foregroundColor: Colors.red,
-                                          elevation: 0,
-                                          shape: const RoundedRectangleBorder(),
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 12,
+                                      Expanded(
+                                        child: ActionBarButton(
+                                          onPressed: () =>
+                                              Navigator.of(context).maybePop(),
+                                          icon: const Icon(
+                                            Icons.cancel_outlined,
                                           ),
-                                        ),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(Icons.cancel_outlined),
-                                            const SizedBox(height: 4),
-                                            FittedBox(
-                                              child: Text(
-                                                localizations.cancel,
-                                                style:
-                                                    Theme.of(
-                                                      context,
-                                                    ).textTheme.labelMedium,
-                                              ),
-                                            ),
-                                          ],
+                                          label: localizations.cancel,
+                                          destructive: true,
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 16.0),
-                              Form(
-                                key: _formKey,
-                                autovalidateMode: state.autovalidateMode,
-                                child: Column(
-                                  children: [
-                                    BlocTextFormField<
-                                      SongsAddCubit,
-                                      SongsAddState
-                                    >(
-                                      bloc: cubit,
-                                      selector: (state) => state.author,
-                                      validator:
-                                          (value) => validateAuthor(
-                                            value,
-                                            localizations,
-                                          ),
-                                      onChanged: cubit.updateAuthor,
-                                      textInputAction: TextInputAction.next,
-                                      decoration: InputDecoration(
-                                        labelText: localizations.author,
-                                        border: const OutlineInputBorder(),
+                                const SizedBox(height: 16.0),
+                                Form(
+                                  key: _formKey,
+                                  autovalidateMode: state.autovalidateMode,
+                                  child: Column(
+                                    children: [
+                                      BlocTextFormField<
+                                        SongsAddCubit,
+                                        SongsAddState
+                                      >(
+                                        bloc: cubit,
+                                        selector: (state) => state.author,
+                                        validator: (value) => validateAuthor(
+                                          value,
+                                          localizations,
+                                        ),
+                                        onChanged: cubit.updateAuthor,
+                                        textInputAction: TextInputAction.next,
+                                        decoration: InputDecoration(
+                                          labelText: localizations.author,
+                                          border: const OutlineInputBorder(),
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 8.0),
-                                    BlocTextFormField<
-                                      SongsAddCubit,
-                                      SongsAddState
-                                    >(
-                                      bloc: cubit,
-                                      selector: (state) => state.title,
-                                      validator:
-                                          (value) => validateTitle(
-                                            value,
-                                            localizations,
-                                          ),
-                                      onChanged: cubit.updateTitle,
-                                      textInputAction: TextInputAction.next,
-                                      decoration: InputDecoration(
-                                        labelText: localizations.title,
-                                        border: const OutlineInputBorder(),
+                                      const SizedBox(height: 8.0),
+                                      BlocTextFormField<
+                                        SongsAddCubit,
+                                        SongsAddState
+                                      >(
+                                        bloc: cubit,
+                                        selector: (state) => state.title,
+                                        validator: (value) => validateTitle(
+                                          value,
+                                          localizations,
+                                          isTitleTaken: cubit.isTitleTaken,
+                                        ),
+                                        onChanged: cubit.updateTitle,
+                                        textInputAction: TextInputAction.next,
+                                        decoration: InputDecoration(
+                                          labelText: localizations.title,
+                                          border: const OutlineInputBorder(),
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 8.0),
-                                    BlocTextFormField<
-                                      SongsAddCubit,
-                                      SongsAddState
-                                    >(
-                                      bloc: cubit,
-                                      selector: (state) => state.text,
-                                      validator:
-                                          (value) => validateText(
-                                            value,
-                                            localizations,
-                                          ),
-                                      onChanged: cubit.updateText,
-                                      minLines: 12,
-                                      maxLines: null,
-                                      textInputAction: TextInputAction.newline,
-                                      decoration: InputDecoration(
-                                        labelText: localizations.text,
-                                        alignLabelWithHint: true,
-                                        border: const OutlineInputBorder(),
+                                      const SizedBox(height: 8.0),
+                                      BlocTextFormField<
+                                        SongsAddCubit,
+                                        SongsAddState
+                                      >(
+                                        bloc: cubit,
+                                        selector: (state) => state.text,
+                                        validator: (value) =>
+                                            validateText(value, localizations),
+                                        onChanged: cubit.updateText,
+                                        minLines: 12,
+                                        maxLines: null,
+                                        textInputAction:
+                                            TextInputAction.newline,
+                                        decoration: InputDecoration(
+                                          labelText: localizations.text,
+                                          alignLabelWithHint: true,
+                                          border: const OutlineInputBorder(),
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    getBannerWidget(),
-                  ],
+                      const AdBanner(),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -316,14 +232,14 @@ class _SongsAddState extends State<SongsAdd>
     BuildContext context,
     SongsAddCubit songAddCubit,
   ) async {
-    final songId = await songAddCubit.save();
+    late final String songId;
+    final saved = await UIHelper.runGuarded(
+      context,
+      () async => songId = await songAddCubit.save(),
+    );
 
-    if (context.mounted) {
-      context.read<SongsListComponentBloc>().add(ReloadListEvent());
-
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => SongsEdit(songId: songId)),
-      );
+    if (saved && context.mounted) {
+      context.pushReplacement(AppRoutes.song(songId));
     }
   }
 
@@ -332,72 +248,25 @@ class _SongsAddState extends State<SongsAdd>
     SongsAddCubit songAddCubit,
     AppLocalizations localizations,
   ) async {
-    if (!await ConnectionHelper.checkIfDeviceIsConnectedToInternet()) {
-      if (builderContext.mounted) {
-        _showNotConnectedInfo(localizations);
-      }
+    final searchResult = await searchLyrics(
+      builderContext,
+      author: songAddCubit.state.author,
+      title: songAddCubit.state.title,
+    );
+    if (searchResult == null || !builderContext.mounted) return;
+    if (!await SongsUIHelper.confirmReplaceWithFound(
+      builderContext,
+      currentText: songAddCubit.state.text,
+    )) {
       return;
     }
 
-    if (!builderContext.mounted) return;
-
-    if (songAddCubit.state.author.isEmpty && songAddCubit.state.title.isEmpty) {
-      if (builderContext.mounted) {
-        _showInvalidSearchData(localizations);
-      }
-      return;
+    songAddCubit.updateText(searchResult.text);
+    if (searchResult.author case final author? when author.isNotEmpty) {
+      songAddCubit.updateAuthor(author);
     }
-
-    final songToFind = SongToFindModel(
-      songAddCubit.state.author,
-      songAddCubit.state.title,
-    );
-
-    if (builderContext.mounted) {
-      final searchResult = await showDialog<SearchDialogResultModel>(
-        context: builderContext,
-        builder: (_) {
-          return BlocProvider.value(
-            value: builderContext.read<SongSearchCubit>(),
-            child: SearchDialog(
-              songToFind: songToFind,
-              sourceView: SearchSourceViewEnum.songAddForm,
-            ),
-          );
-        },
-      );
-
-      if (searchResult != null) {
-        showInterstitialAds();
-
-        songAddCubit.updateText(searchResult.text);
-
-        if (searchResult.author != null &&
-            searchResult.author!.isNotEmpty &&
-            searchResult.author != songAddCubit.state.author) {
-          songAddCubit.updateAuthor(searchResult.author);
-        }
-
-        if (searchResult.title != null &&
-            searchResult.title!.isNotEmpty &&
-            searchResult.title != songAddCubit.state.title) {
-          songAddCubit.updateTitle(searchResult.title);
-        }
-      }
+    if (searchResult.title case final title? when title.isNotEmpty) {
+      songAddCubit.updateTitle(title);
     }
-  }
-
-  void _showNotConnectedInfo(AppLocalizations localizations) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(localizations.noActiveInternetConnection)),
-    );
-  }
-
-  void _showInvalidSearchData(AppLocalizations localizations) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(localizations.toSearchForTextYouNeedAtLeastTitleOrAuthor),
-      ),
-    );
   }
 }

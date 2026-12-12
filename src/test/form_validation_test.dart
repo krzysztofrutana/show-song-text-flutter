@@ -1,26 +1,30 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
-import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/views/add_playlist_dialog.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart'
     as playlists_bloc;
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
-
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/recordings_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
+import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/add/cubit/songs_add_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/add/songs_add.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/cubit/songs_edit_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/songs_edit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart'
     as songs_bloc;
+import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
+import 'package:pomocnik_wokalisty/services/recording_service.dart';
+
+import 'helpers/mocks.dart';
+import 'helpers/test_app.dart';
 
 class MockAddPlaylistBloc extends MockBloc<AddPlaylistEvent, AddPlaylistState>
     implements AddPlaylistBloc {}
@@ -47,49 +51,46 @@ class MockSongsListComponentBloc
         >
     implements songs_bloc.SongsListComponentBloc {}
 
-class MockSongsRepository extends Mock implements SongsRepository {}
-
-class MockPlaylistsRepository extends Mock implements PlaylistsRepository {}
-
-class MockRecordingsRepository extends Mock implements RecordingsRepository {}
-
 class SongFake extends Fake implements Song {}
 
 class PlaylistFake extends Fake implements Playlist {}
 
 void main() {
+  final mockSongsRepository = MockSongsRepository();
+  final mockPlaylistsRepository = MockPlaylistsRepository();
+  final mockRecordingsRepository = MockRecordingsRepository();
+
+  /// Screens read repositories from the widget tree.
+  List<RepositoryProvider<Object>> repositories() => [
+    RepositoryProvider<SongsRepository>.value(value: mockSongsRepository),
+    RepositoryProvider<PlaylistsRepository>.value(
+      value: mockPlaylistsRepository,
+    ),
+    RepositoryProvider<RecordingsRepository>.value(
+      value: mockRecordingsRepository,
+    ),
+    RepositoryProvider<SongDeletionService>.value(
+      value: MockSongDeletionService(),
+    ),
+    RepositoryProvider<RecordingService>.value(value: MockRecordingService()),
+    RepositoryProvider<AudioDownloadService>.value(
+      value: MockAudioDownloadService(),
+    ),
+  ];
+
   setUpAll(() {
     registerFallbackValue(SongFake());
     registerFallbackValue(PlaylistFake());
-    final mockSongsRepository = MockSongsRepository();
-    final mockPlaylistsRepository = MockPlaylistsRepository();
-    final mockSongsEditCubit = MockSongsEditCubit();
-    final mockRecordingsRepository = MockRecordingsRepository();
-
-    sl.registerLazySingleton<SongsRepository>(() => mockSongsRepository);
-    sl.registerLazySingleton<PlaylistsRepository>(
-      () => mockPlaylistsRepository,
-    );
-    sl.registerLazySingleton<RecordingsRepository>(
-      () => mockRecordingsRepository,
-    );
-    sl.registerFactory<SongsEditCubit>(() => mockSongsEditCubit);
 
     when(() => mockPlaylistsRepository.getAllPlaylists()).thenReturn([]);
     when(() => mockPlaylistsRepository.getBySongId(any())).thenReturn([]);
-    when(() => mockRecordingsRepository.getBySongUuid(any())).thenReturn([]);
+    when(
+      () => mockPlaylistsRepository.watchBySongId(any()),
+    ).thenAnswer((_) => Stream.value(const []));
+    when(
+      () => mockRecordingsRepository.watchBySongUuid(any()),
+    ).thenAnswer((_) => Stream.value(const []));
     when(() => mockSongsRepository.getAllSongs()).thenReturn([]);
-    when(() => mockSongsEditCubit.state).thenReturn(
-      const SongsEditState(
-        autovalidateMode: AutovalidateMode.disabled,
-        uuid: '1',
-        author: '',
-        title: '',
-        text: '',
-        key: '',
-      ),
-    );
-    when(() => mockSongsEditCubit.initForm(any())).thenReturn(null);
   });
 
   group('AddPlaylistDialog Validation', () {
@@ -98,6 +99,7 @@ void main() {
 
     setUp(() {
       mockAddPlaylistBloc = MockAddPlaylistBloc();
+      when(() => mockAddPlaylistBloc.isNameTaken(any())).thenReturn(false);
       mockPlaylistsListComponentBloc = MockPlaylistsListComponentBloc();
 
       when(() => mockAddPlaylistBloc.state).thenReturn(
@@ -107,53 +109,35 @@ void main() {
       );
     });
 
-    testWidgets('shows validation error when name is empty and save is pressed', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('en'),
-          home: MultiBlocProvider(
-            providers: [
-              BlocProvider<AddPlaylistBloc>.value(value: mockAddPlaylistBloc),
-              BlocProvider<playlists_bloc.PlaylistsListComponentBloc>.value(
-                value: mockPlaylistsListComponentBloc,
-              ),
-            ],
-            child: Scaffold(body: AddPlaylistDialog()),
+    testWidgets(
+      'shows validation error when name is empty and save is pressed',
+      (tester) async {
+        await tester.pumpApp(
+          Scaffold(body: AddPlaylistDialog()),
+          providers: [
+            ...repositories(),
+            BlocProvider<AddPlaylistBloc>.value(value: mockAddPlaylistBloc),
+            BlocProvider<playlists_bloc.PlaylistsListComponentBloc>.value(
+              value: mockPlaylistsListComponentBloc,
+            ),
+          ],
+        );
+
+        expect(find.text('Adding a playlist'), findsOneWidget);
+
+        await tester.tap(find.text('Yes'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Name is required'), findsOneWidget);
+
+        // Verify that AddPlaylistUpdateAutovalidateMode was added
+        verify(
+          () => mockAddPlaylistBloc.add(
+            const AddPlaylistUpdateAutovalidateMode(AutovalidateMode.always),
           ),
-        ),
-      );
-
-      // Verify initial state
-      expect(
-        find.text('Add Playlist'),
-        findsNothing,
-      ); // It's in the dialog title
-      // Wait, the title in English is 'Adding playlist'? Let's check AppLocalizations
-      // line 101: pl: 'Dodawanie playlisty', so en is likely 'Adding playlist'
-
-      // Since it's an AlertDialog, it might not be visible immediately if not shown correctly
-      // But here it's the home widget, so it should be visible.
-
-      await tester.tap(
-        find.text('Yes'),
-      ); // The save button text is 'Yes' (Tak in PL)
-      await tester.pumpAndSettle();
-
-      // Should find 'Name is required' (localizations.nameIsRequired)
-      // pl: 'Nazwa jest wymagana', en: likely 'Name is required'
-      expect(find.text('Name is required'), findsOneWidget);
-
-      // Verify that AddPlaylistUpdateAutovalidateMode was added
-      verify(
-        () => mockAddPlaylistBloc.add(
-          const AddPlaylistUpdateAutovalidateMode(AutovalidateMode.always),
-        ),
-      ).called(1);
-    });
+        ).called(1);
+      },
+    );
 
     testWidgets('calls save when name is provided', (tester) async {
       when(() => mockAddPlaylistBloc.state).thenReturn(
@@ -161,28 +145,23 @@ void main() {
           playlist: Playlist(uuid: '', name: 'My Playlist', songsIds: []),
         ),
       );
+      when(() => mockAddPlaylistBloc.save()).thenAnswer((_) async => 'p1');
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('en'),
-          home: MultiBlocProvider(
-            providers: [
-              BlocProvider<AddPlaylistBloc>.value(value: mockAddPlaylistBloc),
-              BlocProvider<playlists_bloc.PlaylistsListComponentBloc>.value(
-                value: mockPlaylistsListComponentBloc,
-              ),
-            ],
-            child: Scaffold(body: AddPlaylistDialog()),
+      await tester.pumpApp(
+        Scaffold(body: AddPlaylistDialog()),
+        providers: [
+          ...repositories(),
+          BlocProvider<AddPlaylistBloc>.value(value: mockAddPlaylistBloc),
+          BlocProvider<playlists_bloc.PlaylistsListComponentBloc>.value(
+            value: mockPlaylistsListComponentBloc,
           ),
-        ),
+        ],
       );
 
       await tester.tap(find.text('Yes'));
       await tester.pumpAndSettle();
 
-      verify(() => mockAddPlaylistBloc.add(AddPlaylistSave())).called(1);
+      verify(() => mockAddPlaylistBloc.save()).called(1);
     });
   });
 
@@ -193,6 +172,7 @@ void main() {
 
     setUp(() {
       mockSongsAddCubit = MockSongsAddCubit();
+      when(() => mockSongsAddCubit.isTitleTaken(any())).thenReturn(false);
       mockSongsListComponentBloc = MockSongsListComponentBloc();
       mockSongsEditCubit = MockSongsEditCubit();
 
@@ -218,25 +198,20 @@ void main() {
         ),
       );
       when(() => mockSongsEditCubit.initForm(any())).thenReturn(null);
+      when(() => mockSongsEditCubit.isTitleTaken(any())).thenReturn(false);
     });
 
     testWidgets(
       'shows validation error when fields are empty and save is pressed',
       (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: MultiBlocProvider(
-              providers: [
-                BlocProvider<songs_bloc.SongsListComponentBloc>.value(
-                  value: mockSongsListComponentBloc,
-                ),
-              ],
-              child: SongsAdd(cubit: mockSongsAddCubit),
+        await tester.pumpApp(
+          SongsAdd(cubit: mockSongsAddCubit),
+          providers: [
+            ...repositories(),
+            BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+              value: mockSongsListComponentBloc,
             ),
-          ),
+          ],
         );
 
         await tester.tap(find.byIcon(Icons.save));
@@ -253,7 +228,7 @@ void main() {
       },
     );
 
-    testWidgets('calls save when all fields are provided', (tester) async {
+    testWidgets('saves the song and opens it for editing', (tester) async {
       when(() => mockSongsAddCubit.state).thenReturn(
         const SongsAddState(
           autovalidateMode: AutovalidateMode.disabled,
@@ -265,21 +240,29 @@ void main() {
         ),
       );
       when(() => mockSongsAddCubit.save()).thenAnswer((_) async => '1');
-      when(() => mockSongsEditCubit.save()).thenAnswer((_) async {});
+
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => SongsAdd(cubit: mockSongsAddCubit),
+          ),
+          GoRoute(
+            path: '/songs/:id',
+            builder: (_, state) => Text('edit ${state.pathParameters['id']}'),
+          ),
+        ],
+      );
 
       await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('en'),
-          home: MultiBlocProvider(
-            providers: [
-              BlocProvider<songs_bloc.SongsListComponentBloc>.value(
-                value: mockSongsListComponentBloc,
-              ),
-            ],
-            child: SongsAdd(cubit: mockSongsAddCubit),
-          ),
+        testRouterApp(
+          router,
+          providers: [
+            ...repositories(),
+            BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+              value: mockSongsListComponentBloc,
+            ),
+          ],
         ),
       );
 
@@ -287,10 +270,9 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => mockSongsAddCubit.save()).called(1);
-      verify(
-        () => mockSongsListComponentBloc.add(songs_bloc.ReloadListEvent()),
-      ).called(1);
+      expect(find.text('edit 1'), findsOneWidget);
     });
+
     testWidgets('"save and exit" does not save an invalid form', (
       tester,
     ) async {
@@ -306,20 +288,14 @@ void main() {
       );
       when(() => mockSongsAddCubit.isModified).thenReturn(true);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('en'),
-          home: MultiBlocProvider(
-            providers: [
-              BlocProvider<songs_bloc.SongsListComponentBloc>.value(
-                value: mockSongsListComponentBloc,
-              ),
-            ],
-            child: SongsAdd(cubit: mockSongsAddCubit),
+      await tester.pumpApp(
+        SongsAdd(cubit: mockSongsAddCubit),
+        providers: [
+          ...repositories(),
+          BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+            value: mockSongsListComponentBloc,
           ),
-        ),
+        ],
       );
 
       await tester.tap(find.byIcon(Icons.arrow_back));
@@ -330,6 +306,62 @@ void main() {
       verifyNever(() => mockSongsAddCubit.save());
       expect(find.text('Title is required'), findsOneWidget);
       expect(find.byType(SongsAdd), findsOneWidget);
+    });
+
+    testWidgets('Cancel asks before throwing away unsaved changes', (
+      tester,
+    ) async {
+      when(() => mockSongsAddCubit.isModified).thenReturn(true);
+
+      await tester.pumpApp(
+        SongsAdd(cubit: mockSongsAddCubit),
+        providers: [
+          ...repositories(),
+          BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+            value: mockSongsListComponentBloc,
+          ),
+        ],
+      );
+
+      await tester.tap(find.byIcon(Icons.cancel_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Save and exit'), findsOneWidget);
+    });
+
+    testWidgets('does not save a song with a title that is already taken', (
+      tester,
+    ) async {
+      when(() => mockSongsAddCubit.state).thenReturn(
+        const SongsAddState(
+          autovalidateMode: AutovalidateMode.disabled,
+          uuid: '1',
+          author: 'Author',
+          title: 'Taken',
+          text: 'Text',
+          key: '',
+        ),
+      );
+      when(() => mockSongsAddCubit.isTitleTaken('Taken')).thenReturn(true);
+
+      await tester.pumpApp(
+        SongsAdd(cubit: mockSongsAddCubit),
+        providers: [
+          ...repositories(),
+          BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+            value: MockSongsListComponentBloc(),
+          ),
+        ],
+      );
+
+      await tester.tap(find.byIcon(Icons.save));
+      await tester.pumpAndSettle();
+
+      verifyNever(() => mockSongsAddCubit.save());
+      expect(
+        find.text('There is already a song with this title'),
+        findsOneWidget,
+      );
     });
   });
 
@@ -352,25 +384,20 @@ void main() {
         ),
       );
       when(() => mockSongsEditCubit.initForm(any())).thenReturn(null);
+      when(() => mockSongsEditCubit.isTitleTaken(any())).thenReturn(false);
     });
 
     testWidgets(
       'shows validation error when fields are empty and save is pressed',
       (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: MultiBlocProvider(
-              providers: [
-                BlocProvider<songs_bloc.SongsListComponentBloc>.value(
-                  value: mockSongsListComponentBloc,
-                ),
-              ],
-              child: SongsEdit(songId: '1', cubit: mockSongsEditCubit),
+        await tester.pumpApp(
+          SongsEdit(songId: '1', cubit: mockSongsEditCubit),
+          providers: [
+            ...repositories(),
+            BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+              value: mockSongsListComponentBloc,
             ),
-          ),
+          ],
         );
 
         await tester.tap(find.byIcon(Icons.save));
@@ -401,29 +428,20 @@ void main() {
       );
       when(() => mockSongsEditCubit.save()).thenAnswer((_) async {});
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('en'),
-          home: MultiBlocProvider(
-            providers: [
-              BlocProvider<songs_bloc.SongsListComponentBloc>.value(
-                value: mockSongsListComponentBloc,
-              ),
-            ],
-            child: SongsEdit(songId: '1', cubit: mockSongsEditCubit),
+      await tester.pumpApp(
+        SongsEdit(songId: '1', cubit: mockSongsEditCubit),
+        providers: [
+          ...repositories(),
+          BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+            value: mockSongsListComponentBloc,
           ),
-        ),
+        ],
       );
 
       await tester.tap(find.byIcon(Icons.save));
       await tester.pumpAndSettle();
 
       verify(() => mockSongsEditCubit.save()).called(1);
-      verify(
-        () => mockSongsListComponentBloc.add(songs_bloc.ReloadListEvent()),
-      ).called(1);
     });
   });
 }

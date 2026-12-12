@@ -1,0 +1,229 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:encoder/encoder.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
+import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
+import 'package:pomocnik_wokalisty/helpers/local_storage.dart';
+import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
+import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
+import 'package:pomocnik_wokalisty/modules/presentation/models/send_to_client_model.dart';
+import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
+import 'package:pomocnik_wokalisty/services/recording_service.dart';
+import 'package:pomocnik_wokalisty/socket_connection/cubit/server_cubit/server_cubit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/songs_helper.dart';
+import 'helpers/test_app.dart';
+
+class MockPresentationBloc
+    extends MockBloc<PresentationEvent, PresentationState>
+    implements PresentationBloc {}
+
+class MockServerCubit extends MockCubit<ServerState> implements ServerCubit {}
+
+class SharedPreferencesMock extends Mock implements SharedPreferences {}
+
+class RecordingServiceMock extends Mock implements RecordingService {}
+
+class FullScreenHelperMock extends Mock implements FullScreenHelper {}
+
+class WakelockHelperMock extends Mock implements WakelockHelper {}
+
+class InterstitialAdServiceMock extends Mock implements InterstitialAdService {}
+
+late InterstitialAdServiceMock ads;
+
+/// Pumps the presentation with its dependencies.
+Future<void> pumpPresentation(
+  WidgetTester tester,
+  PresentationBloc presentationBloc,
+  ServerCubit serverCubit,
+) => tester.pumpApp(
+  const PresentationView(),
+  providers: [
+    RepositoryProvider<SharedPreferences>.value(value: LocalStorage.instance),
+    RepositoryProvider<RecordingService>.value(value: RecordingServiceMock()),
+    RepositoryProvider<InterstitialAdService>.value(value: ads),
+    BlocProvider.value(value: presentationBloc),
+    BlocProvider.value(value: serverCubit),
+  ],
+);
+
+void main() {
+  setUp(() => ads = InterstitialAdServiceMock());
+
+  setUpAll(() async {
+    LocalStorage.instance = SharedPreferencesMock();
+    FullScreenHelper.instance = FullScreenHelperMock();
+    WakelockHelper.instance = WakelockHelperMock();
+  });
+
+  group("PresentationView with one song", () {
+    late PresentationBloc presentationBlock;
+    late ServerCubit serverCubit;
+
+    setUp(() {
+      final mockPrefs = LocalStorage.instance;
+      when(() => mockPrefs.getInt(any())).thenReturn(15);
+
+      presentationBlock = MockPresentationBloc();
+      serverCubit = MockServerCubit();
+      final song = SongsHelper.songHappysad30Raz;
+      when(
+        () => presentationBlock.state,
+      ).thenReturn(PresentationActive(songs: [song]));
+      when(() => serverCubit.state).thenReturn(const ServerState());
+
+      when(
+        () => FullScreenHelper.instance.setFullScreen(any()),
+      ).thenAnswer((_) async {});
+    });
+
+    testWidgets('shows PageView with full song text', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      tester.view.physicalSize = const Size(1080, 1920);
+
+      await pumpPresentation(tester, presentationBlock, serverCubit);
+
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PageView), findsOneWidget);
+      expect(find.textContaining('30 raz'), findsWidgets);
+
+      tester.view.resetPhysicalSize();
+      debugDefaultTargetPlatformOverride = null;
+    });
+    testWidgets('shows songs that arrive after the screen opened', (
+      tester,
+    ) async {
+      whenListen(
+        presentationBlock,
+        Stream<PresentationState>.fromIterable([
+          PresentationActive(songs: [SongsHelper.songHappysad30Raz]),
+        ]),
+        initialState: PresentationInitial(),
+      );
+
+      await pumpPresentation(tester, presentationBlock, serverCubit);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PageView), findsOneWidget);
+      expect(find.textContaining('30 raz'), findsWidgets);
+    });
+    testWidgets('clears the connected screens when it ends', (tester) async {
+      when(
+        () => serverCubit.state,
+      ).thenReturn(const ServerState(serverStarted: true));
+
+      await pumpPresentation(tester, presentationBlock, serverCubit);
+      await tester.pumpAndSettle();
+
+      verifyNever(() => ads.maybeShow());
+      await tester.pumpWidget(const SizedBox());
+
+      // An ad may come only when the presentation is over.
+      verify(() => ads.maybeShow()).called(1);
+      final sent = verify(
+        () => serverCubit.send(captureAny()),
+      ).captured.cast<String>();
+      expect(
+        SendToClientModel.tryDecode(Encoder.encodeString(sent.last)),
+        const SendToClientModel(text: '', title: ''),
+      );
+    });
+  });
+
+  group("PresentationView with several songs", () {
+    late PresentationBloc presentationBlock;
+    late ServerCubit serverCubit;
+
+    setUp(() {
+      final mockPrefs = LocalStorage.instance;
+      when(() => mockPrefs.getInt(any())).thenReturn(15);
+
+      presentationBlock = MockPresentationBloc();
+      serverCubit = MockServerCubit();
+      final songs = [
+        SongsHelper.songHappysad30Raz,
+        SongsHelper.songHappysadDlugaDrogaWDol,
+      ];
+      when(
+        () => presentationBlock.state,
+      ).thenReturn(PresentationActive(songs: songs));
+      when(() => serverCubit.state).thenReturn(const ServerState());
+
+      when(
+        () => FullScreenHelper.instance.setFullScreen(any()),
+      ).thenAnswer((_) async {});
+    });
+
+    testWidgets('shows PageView with first song visible', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      tester.view.physicalSize = const Size(1080, 1920);
+
+      await pumpPresentation(tester, presentationBlock, serverCubit);
+
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PageView), findsOneWidget);
+      expect(find.textContaining('30 raz'), findsWidgets);
+
+      tester.view.resetPhysicalSize();
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('a pedal scrolls the song, then moves to the next one', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await pumpPresentation(tester, presentationBlock, serverCubit);
+      await tester.pumpAndSettle();
+
+      ScrollPosition songPosition() => tester
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byType(PageView),
+                  matching: find.byType(Scrollable),
+                )
+                .at(1),
+          )
+          .position;
+
+      expect(songPosition().maxScrollExtent, greaterThan(0));
+      expect(songPosition().pixels, 0);
+
+      // Down scrolls within the song, the title stays.
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+      await tester.pumpAndSettle(const Duration(milliseconds: 300));
+      expect(songPosition().pixels, greaterThan(0));
+      expect(find.text('1/2'), findsOneWidget);
+
+      // Up at the beginning of the first song stays on it.
+      for (var i = 0; i < 3; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+        await tester.pumpAndSettle(const Duration(milliseconds: 300));
+      }
+      expect(songPosition().pixels, 0);
+      expect(find.text('1/2'), findsOneWidget);
+
+      // Pressing down until the end moves to the next song.
+      for (var i = 0; i < 30 && find.text('1/2').evaluate().isNotEmpty; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle(const Duration(milliseconds: 300));
+      }
+      expect(find.text('2/2'), findsOneWidget);
+    });
+  });
+}

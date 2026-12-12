@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/adapters.dart';
 import 'package:mocktail/mocktail.dart';
@@ -62,5 +64,35 @@ void main() {
       expect(result, testSong);
       verify(() => mockBox.get('1')).called(1);
     });
+
+    test(
+      'watchAllSongs emits current songs and again after a change',
+      () async {
+        final changes = StreamController<BoxEvent>();
+        const otherSong = Song(uuid: '2', title: 'B', author: 'B', text: '');
+        var stored = <Song>[testSong];
+        when(() => mockBox.values).thenAnswer((_) => stored);
+        when(() => mockBox.watch()).thenAnswer((_) => changes.stream);
+
+        final emitted = <List<Song>>[];
+        final subscription = songsRepository.watchAllSongs().listen(
+          emitted.add,
+        );
+        await pumpEventQueue();
+
+        stored = [testSong, otherSong];
+        changes.add(const BoxEvent('2', otherSong, false));
+        await pumpEventQueue();
+
+        expect(emitted, [
+          [testSong],
+          [testSong, otherSong],
+        ]);
+
+        await subscription.cancel();
+        expect(changes.hasListener, isFalse);
+        await changes.close();
+      },
+    );
   });
 }

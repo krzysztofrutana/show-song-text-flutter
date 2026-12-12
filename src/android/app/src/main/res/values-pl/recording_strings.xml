@@ -1,0 +1,4 @@
+<resources>
+  <string name="recording_channel_name">Nagrywanie</string>
+  <string name="recording_notification_text">Trwa nagrywanie…</string>
+</resources>

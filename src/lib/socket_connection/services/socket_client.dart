@@ -6,6 +6,14 @@ import 'dart:typed_data';
 import 'package:encoder/encoder.dart';
 import 'package:pomocnik_wokalisty/socket_connection/services/socket_constants.dart';
 
+/// The server sent nothing (not even a heartbeat) for too long.
+class ConnectionTimeoutException implements Exception {
+  const ConnectionTimeoutException();
+
+  @override
+  String toString() => 'ConnectionTimeoutException: no data received';
+}
+
 class Client {
   Client({Duration? watchdogTimeout, this.port = SocketConstants.defaultPort})
     : _watchdogTimeout =
@@ -95,7 +103,7 @@ class Client {
     _watchdogTimer = Timer(_watchdogTimeout, () {
       _watchdogTimer = null;
       if (!_dataController.isClosed) {
-        _dataController.addError('Connection lost - no data received');
+        _dataController.addError(const ConnectionTimeoutException());
       }
       _handleConnectionLost();
     });

@@ -1,4 +1,7 @@
-import 'package:chaleno/chaleno.dart';
+import 'package:flutter/foundation.dart';
+import 'package:html/dom.dart';
+import 'package:pomocnik_wokalisty/helpers/search_text.dart';
+import 'package:pomocnik_wokalisty/webscraping/helpers/html_page_loader.dart';
 import 'package:pomocnik_wokalisty/webscraping/helpers/text_helper.dart';
 import 'package:pomocnik_wokalisty/webscraping/models/search_result_model.dart';
 import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
@@ -6,6 +9,9 @@ import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
 class TekstowoHelper {
   static const String _baseUrl = 'https://www.tekstowo.pl';
 
+  /// Loads the pages. Tests replace it.
+  @visibleForTesting
+  static HtmlPageLoader loader = HtmlPageLoader();
   // Note: the query must not end with ".html" - tekstowo.pl redirects
   // single-word queries with that suffix to an empty advanced-search page.
   static String _searchUrl(String encodedQuery) =>
@@ -81,18 +87,10 @@ class TekstowoHelper {
     required ResultState foundState,
     required ResultState notFoundState,
   }) async {
-    Parser? parser;
-
+    final Document parser;
     try {
-      parser = await Chaleno().load(url);
-    } catch (e) {
-      return SearchResultModel(
-        song: songToFind,
-        state: ResultState.connectionError,
-      );
-    }
-
-    if (parser == null) {
+      parser = await loader.load(url);
+    } on PageLoadException {
       return SearchResultModel(
         song: songToFind,
         state: ResultState.connectionError,
@@ -106,7 +104,11 @@ class TekstowoHelper {
       );
     }
 
-    final findedSongs = await getSongsListFromHtmlDocument(url, parser);
+    final findedSongs = rankByMatch(
+      await getSongsListFromHtmlDocument(url, parser),
+      artist: songToFind.artist,
+      title: songToFind.title,
+    );
 
     if (findedSongs.isNotEmpty) {
       return SearchResultModel(song: songToFind, state: foundState)
@@ -129,17 +131,17 @@ class TekstowoHelper {
       );
     }
 
-    Parser? parser;
+    final Document parser;
     try {
-      parser = await Chaleno().load(_absoluteUrl(link));
-    } catch (e) {
+      parser = await loader.load(_absoluteUrl(link));
+    } on PageLoadException {
       return SearchResultModel(
         song: songToFind,
         state: ResultState.connectionError,
       );
     }
 
-    var text = parser?.querySelector("#songText > .inner-text").text;
+    var text = parser.querySelector("#songText > .inner-text")?.text;
 
     if (text == null || text.trim().isEmpty) {
       return SearchResultModel(
@@ -156,14 +158,14 @@ class TekstowoHelper {
 
   static Future<List<FindedSongModel>> getSongsListFromHtmlDocument(
     String url,
-    Parser parser,
+    Document parser,
   ) async {
     final pageLinks = <String>[url];
 
     final pageItems = parser.querySelectorAll(".content > .card .page-item");
     for (final pageItem in pageItems.skip(1)) {
       // Elements with tabindex are "next"/"previous" buttons, not pages.
-      if (pageItem.html?.contains('tabindex=') ?? false) continue;
+      if (pageItem.outerHtml.contains('tabindex=')) continue;
 
       final href = _firstHref(pageItem);
       if (href == null || href.isEmpty) continue;
@@ -178,31 +180,37 @@ class TekstowoHelper {
       return getSongsFromCurrentPage(parser);
     }
 
-    final findedSongs = <FindedSongModel>[];
-    for (final pageLink in pageLinks) {
-      try {
-        final pageParser = pageLink == url
-            ? parser
-            : await Chaleno().load(pageLink);
-        if (pageParser == null) continue;
-        findedSongs.addAll(getSongsFromCurrentPage(pageParser));
-      } catch (e) {
-        continue;
-      }
-    }
+    // All result pages at once - one after another took seconds.
+    final pages = await Future.wait([
+      for (final pageLink in pageLinks)
+        pageLink == url ? Future<Document?>.value(parser) : _tryLoad(pageLink),
+    ]);
 
-    return findedSongs;
+    return [
+      for (final page in pages)
+        if (page != null) ...getSongsFromCurrentPage(page),
+    ];
   }
 
-  static List<FindedSongModel> getSongsFromCurrentPage(Parser parser) {
+  /// The page, or `null` when it cannot be loaded - the songs of the
+  /// pages that did load are still shown.
+  static Future<Document?> _tryLoad(String url) async {
+    try {
+      return await loader.load(url);
+    } on PageLoadException {
+      return null;
+    }
+  }
+
+  static List<FindedSongModel> getSongsFromCurrentPage(Document parser) {
     final result = <FindedSongModel>[];
 
     final anchors = parser.querySelectorAll(".box-przeboje > .flex-group a");
 
     for (final anchor in anchors) {
-      final href = anchor.href;
-      final rawName = anchor.title ?? anchor.text;
-      if (href == null || href.isEmpty || rawName == null) continue;
+      final href = anchor.attributes['href'];
+      final rawName = anchor.attributes['title'] ?? anchor.text;
+      if (href == null || href.isEmpty) continue;
 
       final songName = TextHelper.decodeFromUri(rawName.trim());
       if (songName.isEmpty) continue;
@@ -228,14 +236,45 @@ class TekstowoHelper {
     return result;
   }
 
-  static bool validateIfToManyResultsOnPage(Parser parser) {
+  /// [songs] with the ones matching the searched [artist] and [title] first:
+  /// both, then the title, then the artist; otherwise in the site's order.
+  /// The site lists results alphabetically, so the wanted song could be far
+  /// down the list.
+  static List<FindedSongModel> rankByMatch(
+    List<FindedSongModel> songs, {
+    String? artist,
+    String? title,
+  }) {
+    final wantedArtist = foldForSearch(artist?.trim() ?? '');
+    final wantedTitle = foldForSearch(title?.trim() ?? '');
+    int rank(FindedSongModel song) {
+      final sameTitle =
+          wantedTitle.isNotEmpty && foldForSearch(song.title) == wantedTitle;
+      final sameArtist =
+          wantedArtist.isNotEmpty &&
+          foldForSearch(song.artist ?? '') == wantedArtist;
+      if (sameTitle && sameArtist) return 0;
+      if (sameTitle) return 1;
+      if (sameArtist) return 2;
+      return 3;
+    }
+
+    final ranks = [for (final song in songs) rank(song)];
+    final order = List<int>.generate(songs.length, (i) => i)
+      // Stable - equal ranks keep the site's order.
+      ..sort((a, b) {
+        final byRank = ranks[a].compareTo(ranks[b]);
+        return byRank != 0 ? byRank : a.compareTo(b);
+      });
+    return [for (final i in order) songs[i]];
+  }
+
+  static bool validateIfToManyResultsOnPage(Document parser) {
     return parser.getElementsByClassName("page-item disbled").isNotEmpty;
   }
 
-  static String? _firstHref(Result element) {
-    final html = element.html;
-    if (html == null) return null;
-    final match = RegExp(r'href="([^"]*)"').firstMatch(html);
+  static String? _firstHref(Element element) {
+    final match = RegExp(r'href="([^"]*)"').firstMatch(element.outerHtml);
     return match?.group(1)?.replaceAll('&amp;', '&');
   }
 

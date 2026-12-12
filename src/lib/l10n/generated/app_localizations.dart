@@ -104,17 +104,17 @@ abstract class AppLocalizations {
   /// **'Dodaj pierwsze nagranie'**
   String get addFirstRecording;
 
+  /// No description provided for @addPlaylist.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodaj playlistę'**
+  String get addPlaylist;
+
   /// No description provided for @addSong.
   ///
   /// In pl, this message translates to:
   /// **'Dodaj utwór'**
   String get addSong;
-
-  /// No description provided for @addTo.
-  ///
-  /// In pl, this message translates to:
-  /// **'Dodaj do'**
-  String get addTo;
 
   /// No description provided for @addToFirstPlaylist.
   ///
@@ -173,19 +173,19 @@ abstract class AppLocalizations {
   /// No description provided for @areYouSureYouWantDeletSelectedLists.
   ///
   /// In pl, this message translates to:
-  /// **'Czy na pewno chcesz usunąć zaznaczone listy?'**
+  /// **'Czy na pewno chcesz usunąć zaznaczone playlisty? Utwory zostaną w bibliotece.'**
   String get areYouSureYouWantDeletSelectedLists;
 
   /// No description provided for @areYouSureYouWantDeleteSelectedSongs.
   ///
   /// In pl, this message translates to:
-  /// **'Czy na pewno chcesz usunąć zaznaczone utwory?'**
+  /// **'Czy na pewno chcesz usunąć zaznaczone utwory? Razem z nimi znikną ich nagrania i zapisane pliki audio.'**
   String get areYouSureYouWantDeleteSelectedSongs;
 
   /// No description provided for @areYouSureYouWantRemoveCurrentSongFromPlaylistAtPosition.
   ///
   /// In pl, this message translates to:
-  /// **'Czy na pewno chcesz usunąć utwór z listy odtwarzania {name} z pozycji {position}?'**
+  /// **'Czy na pewno chcesz usunąć utwór z playlisty {name} z pozycji {position}?'**
   String areYouSureYouWantRemoveCurrentSongFromPlaylistAtPosition(
     Object name,
     Object position,
@@ -194,7 +194,7 @@ abstract class AppLocalizations {
   /// No description provided for @areYouSureYouWantRemoveSongFromPlaylistAtPosition.
   ///
   /// In pl, this message translates to:
-  /// **'Czy na pewno chcesz usunąć utwór {title}, artysty {author} z listy odtwarzania?'**
+  /// **'Czy na pewno chcesz usunąć utwór {title}, artysty {author} z playlisty?'**
   String areYouSureYouWantRemoveSongFromPlaylistAtPosition(
     Object author,
     Object title,
@@ -203,13 +203,13 @@ abstract class AppLocalizations {
   /// No description provided for @areYouSureYouWantToDeleteThisPlaylist.
   ///
   /// In pl, this message translates to:
-  /// **'Czy na pewno chcesz usunąć tę playlistę?'**
+  /// **'Czy na pewno chcesz usunąć tę playlistę? Utwory zostaną w bibliotece.'**
   String get areYouSureYouWantToDeleteThisPlaylist;
 
   /// No description provided for @areYouSureYouWantToDeleteThisSong.
   ///
   /// In pl, this message translates to:
-  /// **'Czy na pewno chcesz usunąć ten utwór?'**
+  /// **'Czy na pewno chcesz usunąć ten utwór? Razem z nim znikną jego nagrania i zapisany plik audio.'**
   String get areYouSureYouWantToDeleteThisSong;
 
   /// No description provided for @areYouSureYouWantToExitWithoutSaving.
@@ -242,11 +242,41 @@ abstract class AppLocalizations {
   /// **'Plik audio'**
   String get audioFile;
 
+  /// No description provided for @audioFileCopyFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się skopiować pliku audio'**
+  String get audioFileCopyFailed;
+
+  /// No description provided for @audioFileMissing.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie znaleziono pliku audio - wybierz go ponownie w edycji utworu'**
+  String get audioFileMissing;
+
+  /// No description provided for @audioFileNotFound.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie znaleziono tego pliku - wybierz go ponownie'**
+  String get audioFileNotFound;
+
   /// No description provided for @audioFileSelected.
   ///
   /// In pl, this message translates to:
   /// **'Wybrano plik: {path}'**
   String audioFileSelected(Object path);
+
+  /// No description provided for @audioLinkIsNotAudio.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ten link nie prowadzi do pliku audio ani filmu na YouTube'**
+  String get audioLinkIsNotAudio;
+
+  /// No description provided for @audioLinkMustBeHttps.
+  ///
+  /// In pl, this message translates to:
+  /// **'Podaj link do YouTube albo link https:// do pliku audio'**
+  String get audioLinkMustBeHttps;
 
   /// No description provided for @audioNoFile.
   ///
@@ -296,6 +326,18 @@ abstract class AppLocalizations {
   /// **'Po tytule'**
   String get byTitle;
 
+  /// No description provided for @cameraPermissionDenied.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak dostępu do aparatu - zezwól na jego użycie w ustawieniach aplikacji, aby zeskanować kod QR'**
+  String get cameraPermissionDenied;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się uruchomić aparatu'**
+  String get cameraUnavailable;
+
   /// No description provided for @cancel.
   ///
   /// In pl, this message translates to:
@@ -344,35 +386,29 @@ abstract class AppLocalizations {
   /// **'Trwa łączenie'**
   String get connecting;
 
-  /// No description provided for @connectionError.
-  ///
-  /// In pl, this message translates to:
-  /// **'Błąd połączenia: {error}'**
-  String connectionError(Object error);
-
-  /// No description provided for @connectionFailed.
-  ///
-  /// In pl, this message translates to:
-  /// **'Połączenie nieudane'**
-  String get connectionFailed;
-
   /// No description provided for @connectionFailedCheckIp.
   ///
   /// In pl, this message translates to:
   /// **'Połączenie nieudane, sprawdź IP'**
   String get connectionFailedCheckIp;
 
-  /// No description provided for @connectionFailedPleaseReenterIp.
+  /// No description provided for @connectionLost.
   ///
   /// In pl, this message translates to:
-  /// **'Połączenie nieudane, wprowadź ponownie IP'**
-  String get connectionFailedPleaseReenterIp;
+  /// **'Utracono połączenie z serwerem'**
+  String get connectionLost;
 
   /// No description provided for @connectionToTheServer.
   ///
   /// In pl, this message translates to:
   /// **'Podłączenie do serwera'**
   String get connectionToTheServer;
+
+  /// No description provided for @copyingAudioFile.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kopiowanie pliku audio…'**
+  String get copyingAudioFile;
 
   /// No description provided for @couldNotFindTextForGivenParameters.
   ///
@@ -398,18 +434,6 @@ abstract class AppLocalizations {
   /// **'Utwórz'**
   String get create;
 
-  /// No description provided for @createPlaylist.
-  ///
-  /// In pl, this message translates to:
-  /// **'Utwórz playlistę'**
-  String get createPlaylist;
-
-  /// No description provided for @createdPlaylist.
-  ///
-  /// In pl, this message translates to:
-  /// **'Utworzono nową playlistę'**
-  String get createdPlaylist;
-
   /// No description provided for @currentIP.
   ///
   /// In pl, this message translates to:
@@ -428,11 +452,29 @@ abstract class AppLocalizations {
   /// **'Usuń'**
   String get delete;
 
+  /// No description provided for @deleteFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się usunąć'**
+  String get deleteFailed;
+
   /// No description provided for @deletePlaylist.
   ///
   /// In pl, this message translates to:
   /// **'Usuń playlistę'**
   String get deletePlaylist;
+
+  /// No description provided for @deleteRecording.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usunąć nagranie?'**
+  String get deleteRecording;
+
+  /// No description provided for @deleteRecordingDescription.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nagranie z {date} zostanie trwale usunięte.'**
+  String deleteRecordingDescription(String date);
 
   /// No description provided for @deleteSong.
   ///
@@ -449,7 +491,7 @@ abstract class AppLocalizations {
   /// No description provided for @deletingPlaylists.
   ///
   /// In pl, this message translates to:
-  /// **'Usuwanie list odtwarzania'**
+  /// **'Usuwanie playlist'**
   String get deletingPlaylists;
 
   /// No description provided for @deletingSongs.
@@ -458,16 +500,16 @@ abstract class AppLocalizations {
   /// **'Usuwanie utworów'**
   String get deletingSongs;
 
-  /// No description provided for @downloadingAudio.
+  /// No description provided for @discard.
   ///
   /// In pl, this message translates to:
-  /// **'Pobieranie audio...'**
-  String get downloadingAudio;
+  /// **'Odrzuć'**
+  String get discard;
 
   /// No description provided for @editPlaylist.
   ///
   /// In pl, this message translates to:
-  /// **'Edytuj listę odtwarzania'**
+  /// **'Edytuj playlistę'**
   String get editPlaylist;
 
   /// No description provided for @editSong.
@@ -536,17 +578,23 @@ abstract class AppLocalizations {
   /// **'Wyjście z aplikacji'**
   String get exitApplication;
 
+  /// No description provided for @exportLibrary.
+  ///
+  /// In pl, this message translates to:
+  /// **'Eksportuj bibliotekę'**
+  String get exportLibrary;
+
   /// No description provided for @fontSize.
   ///
   /// In pl, this message translates to:
   /// **'Wielkość czcionki'**
   String get fontSize;
 
-  /// No description provided for @fontSizeMustBeGreaterThan5.
+  /// No description provided for @fontSizeOutOfRange.
   ///
   /// In pl, this message translates to:
-  /// **'Wielkość czcionki musi być większa od 5'**
-  String get fontSizeMustBeGreaterThan5;
+  /// **'Wielkość czcionki musi być liczbą od {min} do {max}'**
+  String fontSizeOutOfRange(int min, int max);
 
   /// No description provided for @help.
   ///
@@ -626,6 +674,36 @@ abstract class AppLocalizations {
   /// **'Zarządzanie utworami'**
   String get helpSongsTitle;
 
+  /// No description provided for @importAction.
+  ///
+  /// In pl, this message translates to:
+  /// **'Importuj'**
+  String get importAction;
+
+  /// No description provided for @importLibrary.
+  ///
+  /// In pl, this message translates to:
+  /// **'Importuj bibliotekę'**
+  String get importLibrary;
+
+  /// No description provided for @importLibraryExplanation.
+  ///
+  /// In pl, this message translates to:
+  /// **'Utwory i playlisty z pliku zostaną dodane do biblioteki, a te, które już są w aplikacji, zostaną zaktualizowane z pliku. Pliki audio i nagrania nie są częścią kopii.'**
+  String get importLibraryExplanation;
+
+  /// No description provided for @invalidBackupFile.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ten plik nie jest kopią biblioteki Pomocnika wokalisty.'**
+  String get invalidBackupFile;
+
+  /// No description provided for @invalidIpAddress.
+  ///
+  /// In pl, this message translates to:
+  /// **'To nie jest poprawny adres IP (np. 192.168.1.10)'**
+  String get invalidIpAddress;
+
   /// No description provided for @ipIsRequired.
   ///
   /// In pl, this message translates to:
@@ -650,6 +728,30 @@ abstract class AppLocalizations {
   /// **'Wyjdź'**
   String get leave;
 
+  /// No description provided for @libraryExportFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się zapisać biblioteki'**
+  String get libraryExportFailed;
+
+  /// No description provided for @libraryExported.
+  ///
+  /// In pl, this message translates to:
+  /// **'Biblioteka została zapisana'**
+  String get libraryExported;
+
+  /// No description provided for @libraryImportFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się wczytać pliku'**
+  String get libraryImportFailed;
+
+  /// No description provided for @libraryImported.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodano utwory: {songs}, playlisty: {playlists}. Zaktualizowano: {updated}. Pominięto (ta sama nazwa): {skipped}.'**
+  String libraryImported(int songs, int playlists, int updated, int skipped);
+
   /// Label for light theme
   ///
   /// In pl, this message translates to:
@@ -662,6 +764,12 @@ abstract class AppLocalizations {
   /// **'Ładowanie...'**
   String get loading;
 
+  /// No description provided for @microphonePermissionDenied.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak dostępu do mikrofonu - zezwól na nagrywanie dźwięku w ustawieniach aplikacji'**
+  String get microphonePermissionDenied;
+
   /// No description provided for @name.
   ///
   /// In pl, this message translates to:
@@ -673,6 +781,12 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Nazwa jest wymagana'**
   String get nameIsRequired;
+
+  /// No description provided for @nextSong.
+  ///
+  /// In pl, this message translates to:
+  /// **'Następny utwór'**
+  String get nextSong;
 
   /// No description provided for @noActiveInternetConnection.
   ///
@@ -695,7 +809,7 @@ abstract class AppLocalizations {
   /// No description provided for @noPlaylistsSelected.
   ///
   /// In pl, this message translates to:
-  /// **'Brak zaznaczonych list odtwarzania'**
+  /// **'Brak zaznaczonych playlist'**
   String get noPlaylistsSelected;
 
   /// No description provided for @noRecordings.
@@ -703,6 +817,12 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Brak dostępnych nagrań'**
   String get noRecordings;
+
+  /// No description provided for @noSearchResults.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nic nie pasuje do wyszukiwania'**
+  String get noSearchResults;
 
   /// No description provided for @noSongs.
   ///
@@ -737,7 +857,7 @@ abstract class AppLocalizations {
   /// No description provided for @numberOfPlaylists.
   ///
   /// In pl, this message translates to:
-  /// **'Liczba list: {number}'**
+  /// **'Liczba playlist: {number}'**
   String numberOfPlaylists(Object number);
 
   /// No description provided for @numberOfSongs.
@@ -758,11 +878,29 @@ abstract class AppLocalizations {
   /// **'Najstarsze'**
   String get oldest;
 
+  /// No description provided for @openSettings.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ustawienia'**
+  String get openSettings;
+
   /// No description provided for @parametersProvidedAreIncorrect.
   ///
   /// In pl, this message translates to:
   /// **'Podane parametry są niepoprawne'**
   String get parametersProvidedAreIncorrect;
+
+  /// No description provided for @pause.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wstrzymaj'**
+  String get pause;
+
+  /// No description provided for @play.
+  ///
+  /// In pl, this message translates to:
+  /// **'Odtwórz'**
+  String get play;
 
   /// No description provided for @playerLoading.
   ///
@@ -770,28 +908,34 @@ abstract class AppLocalizations {
   /// **'Ładowanie odtwarzacza...'**
   String get playerLoading;
 
+  /// No description provided for @playlistNotFound.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ta playlista nie istnieje - mogła zostać usunięta.'**
+  String get playlistNotFound;
+
   /// No description provided for @playlists.
   ///
   /// In pl, this message translates to:
-  /// **'Listy odtwarzania'**
+  /// **'Playlisty'**
   String get playlists;
 
   /// No description provided for @playlistsToWhichSongHasBeenAdded.
   ///
   /// In pl, this message translates to:
-  /// **'Listy odtwarzania, do których dodano utwór'**
+  /// **'Playlisty, do których dodano utwór'**
   String get playlistsToWhichSongHasBeenAdded;
 
   /// No description provided for @pleaseSelectOnlyOneListForPresentation.
   ///
   /// In pl, this message translates to:
-  /// **'Należy zaznaczyć tylko jedną listę do prezentacji'**
+  /// **'Należy zaznaczyć tylko jedną playlistę do prezentacji'**
   String get pleaseSelectOnlyOneListForPresentation;
 
   /// No description provided for @pleaseSelectPlaylistForPresentation.
   ///
   /// In pl, this message translates to:
-  /// **'Należy zaznaczyć listę do prezentacji'**
+  /// **'Należy zaznaczyć playlistę do prezentacji'**
   String get pleaseSelectPlaylistForPresentation;
 
   /// No description provided for @position.
@@ -803,7 +947,7 @@ abstract class AppLocalizations {
   /// No description provided for @presentationIsOnlyPossibleForOneList.
   ///
   /// In pl, this message translates to:
-  /// **'Prezentacja możliwa tylko dla jednej listy'**
+  /// **'Prezentacja możliwa tylko dla jednej playlisty'**
   String get presentationIsOnlyPossibleForOneList;
 
   /// No description provided for @presentationScreen.
@@ -818,6 +962,12 @@ abstract class AppLocalizations {
   /// **'Ustawienia prezentacji'**
   String get presentationSettings;
 
+  /// No description provided for @previousSong.
+  ///
+  /// In pl, this message translates to:
+  /// **'Poprzedni utwór'**
+  String get previousSong;
+
   /// No description provided for @privacyPolicy.
   ///
   /// In pl, this message translates to:
@@ -830,17 +980,35 @@ abstract class AppLocalizations {
   /// **'Szybkie wyszukiwanie'**
   String get quickSearch;
 
+  /// No description provided for @reconnecting.
+  ///
+  /// In pl, this message translates to:
+  /// **'Utracono połączenie - łączenie ponownie…'**
+  String get reconnecting;
+
   /// No description provided for @record.
   ///
   /// In pl, this message translates to:
   /// **'Nagraj'**
   String get record;
 
+  /// No description provided for @recordingInProgress.
+  ///
+  /// In pl, this message translates to:
+  /// **'Trwa nagrywanie'**
+  String get recordingInProgress;
+
   /// No description provided for @recordingSaveError.
   ///
   /// In pl, this message translates to:
   /// **'Nie udało się zapisać nagrania'**
   String get recordingSaveError;
+
+  /// No description provided for @recordingSaved.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nagranie zapisane'**
+  String get recordingSaved;
 
   /// No description provided for @recordings.
   ///
@@ -854,11 +1022,41 @@ abstract class AppLocalizations {
   /// **'Lista nagrań'**
   String get recordingsList;
 
+  /// No description provided for @removeAudioFile.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń plik audio'**
+  String get removeAudioFile;
+
+  /// No description provided for @removeFromPlaylist.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń z playlisty'**
+  String get removeFromPlaylist;
+
   /// No description provided for @removingSongFromPlaylist.
   ///
   /// In pl, this message translates to:
-  /// **'Usuwanie utworu z listy odtwarzania'**
+  /// **'Usuwanie utworu z playlisty'**
   String get removingSongFromPlaylist;
+
+  /// No description provided for @replace.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zastąp'**
+  String get replace;
+
+  /// No description provided for @replaceSongText.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zastąpić tekst utworu?'**
+  String get replaceSongText;
+
+  /// No description provided for @replaceSongTextDescription.
+  ///
+  /// In pl, this message translates to:
+  /// **'Znaleziony tekst zastąpi obecny, a tytuł i autor zostaną zmienione na znalezione.'**
+  String get replaceSongTextDescription;
 
   /// No description provided for @reuseThisAddress.
   ///
@@ -890,11 +1088,29 @@ abstract class AppLocalizations {
   /// **'Zapisz i prezentuj'**
   String get saveAndLunchPresentation;
 
+  /// No description provided for @saveFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się zapisać zmian'**
+  String get saveFailed;
+
+  /// No description provided for @saveRecordingBeforeLeaving.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zapisać nagranie przed wyjściem? Odrzucone nagranie zostanie usunięte.'**
+  String get saveRecordingBeforeLeaving;
+
   /// No description provided for @savedSuccessfully.
   ///
   /// In pl, this message translates to:
   /// **'Zapisano pomyślnie'**
   String get savedSuccessfully;
+
+  /// No description provided for @scanQrCode.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zeskanuj kod QR serwera'**
+  String get scanQrCode;
 
   /// No description provided for @search.
   ///
@@ -932,23 +1148,29 @@ abstract class AppLocalizations {
   /// **'Ustawienia serwera'**
   String get serverSettings;
 
-  /// No description provided for @settingsHaveBeenSaved.
+  /// No description provided for @serverStartFailed.
   ///
   /// In pl, this message translates to:
-  /// **'Ustawienia zostały zapisane'**
-  String get settingsHaveBeenSaved;
+  /// **'Nie udało się uruchomić serwera. Sprawdź połączenie z siecią i spróbuj ponownie.'**
+  String get serverStartFailed;
 
-  /// No description provided for @showText.
+  /// No description provided for @serverWaitingForNetwork.
   ///
   /// In pl, this message translates to:
-  /// **'Wyświetl tekst'**
-  String get showText;
+  /// **'Brak sieci Wi-Fi ani hotspotu. Serwer uruchomi się sam po połączeniu z siecią.'**
+  String get serverWaitingForNetwork;
 
   /// No description provided for @singersAssistant.
   ///
   /// In pl, this message translates to:
   /// **'Pomocnik wokalisty'**
   String get singersAssistant;
+
+  /// No description provided for @songNotFound.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ten utwór nie istnieje - mógł zostać usunięty.'**
+  String get songNotFound;
 
   /// No description provided for @songSelection.
   ///
@@ -959,7 +1181,7 @@ abstract class AppLocalizations {
   /// No description provided for @songsAddedToPlaylist.
   ///
   /// In pl, this message translates to:
-  /// **'Utwory dodane do listy odtwarzania'**
+  /// **'Utwory dodane do playlisty'**
   String get songsAddedToPlaylist;
 
   /// No description provided for @songsList.
@@ -979,6 +1201,24 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Uruchom serwer'**
   String get startServer;
+
+  /// No description provided for @startupFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się uruchomić aplikacji'**
+  String get startupFailed;
+
+  /// No description provided for @startupFailedDescription.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się wczytać zapisanych danych. Spróbuj ponownie, a jeśli to nie pomoże, uruchom ponownie telefon lub zwolnij miejsce w pamięci.'**
+  String get startupFailedDescription;
+
+  /// No description provided for @stop.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zatrzymaj'**
+  String get stop;
 
   /// No description provided for @stopRecording.
   ///
@@ -1034,12 +1274,6 @@ abstract class AppLocalizations {
   /// **'Playlista nie zawiera utworów'**
   String get thePlaylistDoesNotContainAnySongs;
 
-  /// No description provided for @theValueEnteredIsNotNumber.
-  ///
-  /// In pl, this message translates to:
-  /// **'Wprowadzona wartość nie jest liczbą'**
-  String get theValueEnteredIsNotNumber;
-
   /// Label for theme selection
   ///
   /// In pl, this message translates to:
@@ -1049,7 +1283,7 @@ abstract class AppLocalizations {
   /// No description provided for @thereIsAlreadyPlaylistWithThisName.
   ///
   /// In pl, this message translates to:
-  /// **'Istnieje już lista odtwarzania z tą nazwą'**
+  /// **'Istnieje już playlista o tej nazwie'**
   String get thereIsAlreadyPlaylistWithThisName;
 
   /// No description provided for @thereIsAlreadySongWithThisTitle.
@@ -1085,20 +1319,8 @@ abstract class AppLocalizations {
   /// No description provided for @toAddToPlaylistSelectSongs.
   ///
   /// In pl, this message translates to:
-  /// **'Aby dodać do listy odtwarzania wybierz utwory'**
+  /// **'Aby dodać utwory do playlisty, najpierw je zaznacz'**
   String get toAddToPlaylistSelectSongs;
-
-  /// No description provided for @toCreatePlaylistYouNeedToSelectSongs.
-  ///
-  /// In pl, this message translates to:
-  /// **'By utworzyć playlistę należy wybrać utwory'**
-  String get toCreatePlaylistYouNeedToSelectSongs;
-
-  /// No description provided for @toExistingPlaylist.
-  ///
-  /// In pl, this message translates to:
-  /// **'Do istniejącej listy'**
-  String get toExistingPlaylist;
 
   /// No description provided for @toNewPlaylist.
   ///
@@ -1145,14 +1367,14 @@ abstract class AppLocalizations {
   /// No description provided for @unsavedChangesInPlaylist.
   ///
   /// In pl, this message translates to:
-  /// **'W liście odtwarzania znajdują się niezapisane zmiany. Czy chcesz je zapisać przed uruchomieniem prezentacji?'**
+  /// **'W playliście są niezapisane zmiany. Czy chcesz je zapisać przed uruchomieniem prezentacji?'**
   String get unsavedChangesInPlaylist;
 
-  /// No description provided for @wifiHotspotDisabled.
+  /// No description provided for @unsavedChangesInSong.
   ///
   /// In pl, this message translates to:
-  /// **'Hotspot Wifi wyłączony'**
-  String get wifiHotspotDisabled;
+  /// **'W utworze są niezapisane zmiany. Czy chcesz je zapisać przed dodaniem utworu do playlisty?'**
+  String get unsavedChangesInSong;
 
   /// No description provided for @yes.
   ///
@@ -1169,7 +1391,7 @@ abstract class AppLocalizations {
   /// No description provided for @youShouldMarkThePlaylistsToBeDeleted.
   ///
   /// In pl, this message translates to:
-  /// **'Należy zaznaczyć listy do usunięcia'**
+  /// **'Należy zaznaczyć playlisty do usunięcia'**
   String get youShouldMarkThePlaylistsToBeDeleted;
 
   /// No description provided for @yourPrivacyChoicesHaveBeenUpdated.

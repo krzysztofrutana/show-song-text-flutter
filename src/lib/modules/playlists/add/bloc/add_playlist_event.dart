@@ -27,8 +27,6 @@ class PlaylistAddNameChange extends AddPlaylistEvent {
   List<Object?> get props => [name];
 }
 
-class AddPlaylistSave extends AddPlaylistEvent {}
-
 class AddPlaylistUpdateAutovalidateMode extends AddPlaylistEvent {
   const AddPlaylistUpdateAutovalidateMode(this.autovalidateMode);
 

@@ -1,22 +1,22 @@
-import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
-import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/app_router.dart';
+import 'package:pomocnik_wokalisty/helpers/action_bar.dart';
+import 'package:pomocnik_wokalisty/helpers/name_compare.dart';
+import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
+import 'package:pomocnik_wokalisty/modules/songs/helpers/song_validator.dart';
 import 'package:pomocnik_wokalisty/modules/songs/helpers/songs_ui_helper.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/add/songs_add.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/common/cubit/song_search_cubit.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/common/models/search_dialog_result_model.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/common/views/dialogs/search_dialog.dart';
+import 'package:pomocnik_wokalisty/modules/songs/views/common/lyrics_search.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/songs_list_component.dart';
-import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
+import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
 import 'package:uuid/uuid.dart';
 
 class SongsList extends StatefulWidget {
@@ -26,19 +26,17 @@ class SongsList extends StatefulWidget {
   State<SongsList> createState() => _SongsListState();
 }
 
-class _SongsListState extends State<SongsList> with InterstitialAds {
+class _SongsListState extends State<SongsList> with SongValidator {
   final _quickSearchFormKey = GlobalKey<FormState>();
   bool _isAtEnd = false;
 
   @override
   void initState() {
     super.initState();
-    initializeInterstitialMobileAdsSDK();
   }
 
   @override
   void dispose() {
-    disposeInterstitialAds();
     super.dispose();
   }
 
@@ -52,208 +50,138 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
       ),
       floatingActionButton:
           BlocBuilder<SongsListComponentBloc, SongsListComponentState>(
-            builder:
-                (context, state) => Visibility(
-                  visible: state.chooseSongs == false && !_isAtEnd,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    spacing: 10,
-                    children: [
-                      FloatingActionButton(
-                        heroTag: "quickSearch",
-                        backgroundColor: Colors.orange,
-                        foregroundColor: Colors.white,
-                        child: const Icon(Icons.manage_search, size: 30),
-                        onPressed: () => _showQuickAddModal(context),
-                      ),
-                      Visibility(
-                        visible: state.data.isNotEmpty,
-                        child: FloatingActionButton(
-                          heroTag: "add",
-                          backgroundColor: Colors.red,
-                          foregroundColor: Colors.white,
-                          child: const Icon(Icons.add, size: 30),
-                          onPressed: () => _redirectToSongsAdd(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-          ),
-      bottomNavigationBar: BlocBuilder<
-        SongsListComponentBloc,
-        SongsListComponentState
-      >(
-        builder: (internalContext, state) {
-          final localizations = AppLocalizations.of(context)!;
-          const double iconSize = 18;
-
-          return Visibility(
-            visible: state.chooseSongs == true,
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+            builder: (context, state) => Visibility(
+              visible: state.chooseSongs == false && !_isAtEnd,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: 10,
                 children: [
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        internalContext.read<SongsListComponentBloc>().add(
-                          ClearSelectedSongs(),
-                        );
-
-                        internalContext.read<SongsListComponentBloc>().add(
-                          ChooseSongChangeEvent(value: false),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        foregroundColor:
-                            Theme.of(context).colorScheme.onSurface,
-                        elevation: 0,
-                        shape: const RoundedRectangleBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                      child: Column(
-                        children: [
-                          const Icon(Icons.cancel_outlined, size: iconSize),
-                          const SizedBox(height: 5),
-                          Text(
-                            localizations.cancel,
-                            style: Theme.of(context).textTheme.labelMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
+                  FloatingActionButton(
+                    heroTag: "quickSearch",
+                    tooltip: AppLocalizations.of(context)!.quickSearch,
+                    backgroundColor: AppColors.of(context).accent,
+                    foregroundColor: AppColors.of(context).onAccent,
+                    child: const Icon(Icons.manage_search, size: 30),
+                    onPressed: () => _showQuickAddModal(context),
                   ),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () => _showDeleteConfirmModal(internalContext),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        foregroundColor: Colors.red,
-                        elevation: 0,
-                        shape: const RoundedRectangleBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                      child: Column(
-                        children: [
-                          const ImageIcon(
-                            AssetImage('assets/images/icons/delete.png'),
-                            size: iconSize,
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            localizations.delete,
-                            style: Theme.of(context).textTheme.labelMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        SongsUIHelper.showAddSongsToPlaylistModal(
-                          context: context,
-                          selectedSongsIds:
-                              internalContext
-                                  .read<SongsListComponentBloc>()
-                                  .state
-                                  .selectedSongs,
-                          onSuccess: () {
-                            internalContext.read<SongsListComponentBloc>().add(
-                              ClearSelectedSongs(),
-                            );
-                            internalContext.read<SongsListComponentBloc>().add(
-                              ChooseSongChangeEvent(value: false),
-                            );
-                          },
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        foregroundColor:
-                            Theme.of(context).colorScheme.onSurface,
-                        elevation: 0,
-                        shape: const RoundedRectangleBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                      child: Column(
-                        children: [
-                          const ImageIcon(
-                            AssetImage('assets/images/icons/playlist.png'),
-                            size: iconSize,
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            localizations.addToPlaylistSentence,
-                            style: Theme.of(context).textTheme.labelMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed:
-                          () => _runPresentationForSelected(internalContext),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        foregroundColor:
-                            Theme.of(context).colorScheme.onSurface,
-                        elevation: 0,
-                        shape: const RoundedRectangleBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                      child: Column(
-                        children: [
-                          const ImageIcon(
-                            AssetImage('assets/images/icons/presentation.png'),
-                            size: iconSize,
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            localizations.presentationScreen,
-                            style: Theme.of(context).textTheme.labelMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
+                  Visibility(
+                    visible: state.data.isNotEmpty,
+                    child: FloatingActionButton(
+                      heroTag: "add",
+                      tooltip: AppLocalizations.of(context)!.addSong,
+                      child: const Icon(Icons.add, size: 30),
+                      onPressed: () => _redirectToSongsAdd(context),
                     ),
                   ),
                 ],
               ),
             ),
-          );
-        },
-      ),
+          ),
+      bottomNavigationBar:
+          BlocBuilder<SongsListComponentBloc, SongsListComponentState>(
+            builder: (internalContext, state) {
+              final localizations = AppLocalizations.of(context)!;
+              const double iconSize = 18;
+
+              return Visibility(
+                visible: state.chooseSongs == true,
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: ActionBarButton(
+                          onPressed: () {
+                            internalContext.read<SongsListComponentBloc>().add(
+                              ClearSelectedSongs(),
+                            );
+
+                            internalContext.read<SongsListComponentBloc>().add(
+                              ChooseSongChangeEvent(value: false),
+                            );
+                          },
+                          icon: const Icon(
+                            Icons.cancel_outlined,
+                            size: iconSize,
+                          ),
+                          label: localizations.cancel,
+                        ),
+                      ),
+                      Expanded(
+                        child: ActionBarButton(
+                          onPressed: () =>
+                              _showDeleteConfirmModal(internalContext),
+                          icon: const ImageIcon(
+                            AssetImage('assets/images/icons/delete.png'),
+                            size: iconSize,
+                          ),
+                          label: localizations.delete,
+                          destructive: true,
+                        ),
+                      ),
+                      Expanded(
+                        child: ActionBarButton(
+                          onPressed: () {
+                            SongsUIHelper.showAddSongsToPlaylistModal(
+                              context: context,
+                              selectedSongsIds: internalContext
+                                  .read<SongsListComponentBloc>()
+                                  .state
+                                  .selectedSongs,
+                              onSuccess: () {
+                                internalContext
+                                    .read<SongsListComponentBloc>()
+                                    .add(ClearSelectedSongs());
+                                internalContext
+                                    .read<SongsListComponentBloc>()
+                                    .add(ChooseSongChangeEvent(value: false));
+                              },
+                            );
+                          },
+                          icon: const ImageIcon(
+                            AssetImage('assets/images/icons/playlist.png'),
+                            size: iconSize,
+                          ),
+                          label: localizations.addToPlaylistSentence,
+                        ),
+                      ),
+                      Expanded(
+                        child: ActionBarButton(
+                          onPressed: () =>
+                              _runPresentationForSelected(internalContext),
+                          icon: const ImageIcon(
+                            AssetImage('assets/images/icons/presentation.png'),
+                            size: iconSize,
+                          ),
+                          label: localizations.presentationScreen,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
     );
   }
 
   void _redirectToSongsAdd(BuildContext context) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (context) => const SongsAdd())).then((_) {
-      if (context.mounted) {
-        context.read<SongsListComponentBloc>().add(LoadSongsEvent());
-      }
-    });
+    context.push(AppRoutes.newSong);
   }
 
   Future<void> _showDeleteConfirmModal(BuildContext parentContext) async {
     final localizations = AppLocalizations.of(context)!;
-    final selectedSongsLength =
-        parentContext.read<SongsListComponentBloc>().state.selectedSongs.length;
+    final selectedSongsLength = parentContext
+        .read<SongsListComponentBloc>()
+        .state
+        .selectedSongs
+        .length;
 
     if (selectedSongsLength == 0) {
-      return SongsUIHelper.showNoSongsSelectedDialog(context);
+      return SongsUIHelper.showNoSongsSelectedDialog(
+        context,
+        message: localizations.youMustMarkSongsToBeDeleted,
+      );
     } else {
       return showDialog<void>(
         context: context,
@@ -275,17 +203,27 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
                 onPressed: () => Navigator.of(context).pop(),
               ),
               TextButton(
-                child: Text(localizations.yes),
-                onPressed: () {
+                child: Text(localizations.delete),
+                onPressed: () async {
+                  // A second tap while the dialog closes is ignored.
+                  if (!ModalRoute.of(context)!.isCurrent) return;
+                  final done = Completer<void>();
                   parentContext.read<SongsListComponentBloc>().add(
-                    RemoveSelectedSongsEvent(),
+                    RemoveSelectedSongsEvent(done: done),
                   );
-
                   Navigator.of(context).pop();
 
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(localizations.deletedSuccessfully)),
+                  final deleted = await UIHelper.runGuarded(
+                    parentContext,
+                    () => done.future,
+                    kind: GuardedAction.delete,
                   );
+                  if (deleted && parentContext.mounted) {
+                    UIHelper.showSuccessSnackBar(
+                      parentContext,
+                      localizations.deletedSuccessfully,
+                    );
+                  }
                 },
               ),
             ],
@@ -296,33 +234,22 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
   }
 
   void _runPresentationForSelected(BuildContext parentContext) async {
-    final selectedSongs =
-        parentContext.read<SongsListComponentBloc>().state.selectedSongs;
+    final selectedSongs = parentContext
+        .read<SongsListComponentBloc>()
+        .state
+        .selectedSongs;
 
     if (selectedSongs.isEmpty) {
-      return SongsUIHelper.showNoSongsSelectedDialog(context);
+      return SongsUIHelper.showNoSongsSelectedDialog(
+        context,
+        message: AppLocalizations.of(context)!.toRunPresentationSelectSongs,
+      );
     }
-    final songsRepository = sl<SongsRepository>();
-    final allSongs = songsRepository.getAllSongs();
-
-    final toPresentation = List<Song>.empty(growable: true);
-
-    for (var selectedSongId in selectedSongs) {
-      final song = allSongs.firstWhereOrNull((x) => x.uuid == selectedSongId);
-      if (song != null) {
-        toPresentation.add(song);
-      }
-    }
-
     parentContext.read<PresentationBloc>().add(
-      SongsPresentation(songs: toPresentation),
+      SongIdsPresentation(songIds: selectedSongs),
     );
 
-    showInterstitialAds();
-
-    Navigator.of(parentContext).push(
-      MaterialPageRoute(builder: (parentContext) => const PresentationView()),
-    );
+    unawaited(parentContext.push(AppRoutes.presentation));
   }
 
   Future<void> _showQuickAddModal(BuildContext parentContext) async {
@@ -417,69 +344,21 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
   }
 
   Future<void> _onSearchClick(BuildContext builderContext, Song newSong) async {
-    final localizations = AppLocalizations.of(builderContext)!;
-    if (!await ConnectionHelper.checkIfDeviceIsConnectedToInternet()) {
-      _showNotConnectedInfo(localizations);
-      return;
-    }
-
-    if (newSong.author.isEmpty && newSong.title.isEmpty) {
-      _showInvalidSearchData(localizations);
-      return;
-    }
-
-    final songToFind = SongToFindModel(newSong.author, newSong.title);
-
-    if (builderContext.mounted) {
-      final searchResult = await showDialog<SearchDialogResultModel>(
-        context: builderContext,
-        builder: (_) {
-          return BlocProvider.value(
-            value: builderContext.read<SongSearchCubit>(),
-            child: SearchDialog(
-              songToFind: songToFind,
-              sourceView: SearchSourceViewEnum.songAddForm,
-            ),
-          );
-        },
-      );
-
-      if (searchResult != null) {
-        showInterstitialAds();
-
-        if (searchResult.author != null &&
-            searchResult.author!.isNotEmpty &&
-            newSong.author != searchResult.author) {
-          newSong = newSong.copyWith(author: searchResult.author);
-        }
-
-        if (searchResult.title != null &&
-            searchResult.title!.isNotEmpty &&
-            newSong.title != searchResult.title) {
-          newSong = newSong.copyWith(title: searchResult.title);
-        }
-
-        newSong = newSong.copyWith(text: searchResult.text);
-
-        if (builderContext.mounted) {
-          _quickSearchResultPreviewModal(builderContext, newSong);
-        }
-      }
-    }
-  }
-
-  void _showNotConnectedInfo(AppLocalizations localizations) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(localizations.noActiveInternetConnection)),
+    final searchResult = await searchLyrics(
+      builderContext,
+      author: newSong.author,
+      title: newSong.title,
     );
-  }
+    if (searchResult == null || !builderContext.mounted) return;
 
-  void _showInvalidSearchData(AppLocalizations localizations) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(localizations.toSearchForTextYouNeedAtLeastTitleOrAuthor),
-      ),
-    );
+    if (searchResult.author case final author? when author.isNotEmpty) {
+      newSong = newSong.copyWith(author: author);
+    }
+    if (searchResult.title case final title? when title.isNotEmpty) {
+      newSong = newSong.copyWith(title: title);
+    }
+    newSong = newSong.copyWith(text: searchResult.text);
+    await _quickSearchResultPreviewModal(builderContext, newSong);
   }
 
   final _previewFormKey = GlobalKey<FormState>();
@@ -507,31 +386,24 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
                         decoration: InputDecoration(
                           labelText: localizations.author,
                         ),
-                        validator: (value) {
-                          if (newSong.title.isEmpty &&
-                              (value == null || value.trim().isEmpty)) {
-                            return localizations.authorIsRequired;
-                          }
-                          return null;
-                        },
-                        onChanged:
-                            (value) =>
-                                newSong = newSong.copyWith(author: value),
+                        // The same rules as the song form.
+                        validator: (value) =>
+                            validateAuthor(value, localizations),
+                        onChanged: (value) =>
+                            newSong = newSong.copyWith(author: value),
                       ),
                       TextFormField(
                         initialValue: newSong.title,
                         decoration: InputDecoration(
                           labelText: localizations.title,
                         ),
-                        validator: (value) {
-                          if (newSong.author.isEmpty &&
-                              (value == null || value.trim().isEmpty)) {
-                            return localizations.titleIsRequired;
-                          }
-                          return null;
-                        },
-                        onChanged:
-                            (value) => newSong = newSong.copyWith(title: value),
+                        validator: (value) => validateTitle(
+                          value,
+                          localizations,
+                          isTitleTaken: _isTitleTaken,
+                        ),
+                        onChanged: (value) =>
+                            newSong = newSong.copyWith(title: value),
                       ),
                       const SizedBox(height: 10),
                       TextFormField(
@@ -543,14 +415,10 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
                           alignLabelWithHint: true,
                           border: const OutlineInputBorder(),
                         ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return localizations.textIsRequired;
-                          }
-                          return null;
-                        },
-                        onChanged:
-                            (value) => newSong = newSong.copyWith(text: value),
+                        validator: (value) =>
+                            validateText(value, localizations),
+                        onChanged: (value) =>
+                            newSong = newSong.copyWith(text: value),
                       ),
                     ],
                   ),
@@ -567,11 +435,9 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
               child: Text(localizations.save),
               onPressed: () async {
                 if (!_previewFormKey.currentState!.validate()) return;
-                final listBloc = parentContext.read<SongsListComponentBloc>();
                 final navigator = Navigator.of(context);
 
-                await _saveSong(newSong);
-                listBloc.add(ReloadListEvent());
+                if (await _saveSong(newSong) == null) return;
                 navigator.pop();
               },
             ),
@@ -579,21 +445,16 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
               child: Text(localizations.saveAndLunchPresentation),
               onPressed: () async {
                 if (!_previewFormKey.currentState!.validate()) return;
-                final listBloc = parentContext.read<SongsListComponentBloc>();
                 final presentationBloc = parentContext.read<PresentationBloc>();
                 final dialogNavigator = Navigator.of(context);
-                final parentNavigator = Navigator.of(parentContext);
+                final router = GoRouter.of(parentContext);
 
-                await _saveSong(newSong);
-                listBloc.add(ReloadListEvent());
-                presentationBloc.add(SongsPresentation(songs: [newSong]));
+                final saved = await _saveSong(newSong);
+                if (saved == null) return;
+                presentationBloc.add(SongsPresentation(songs: [saved]));
 
                 dialogNavigator.pop();
-                parentNavigator.push(
-                  MaterialPageRoute(
-                    builder: (parentContext) => const PresentationView(),
-                  ),
-                );
+                unawaited(router.push(AppRoutes.presentation));
               },
             ),
           ],
@@ -602,7 +463,23 @@ class _SongsListState extends State<SongsList> with InterstitialAds {
     );
   }
 
-  Future<void> _saveSong(Song newSong) {
-    return sl<SongsRepository>().addSong(newSong);
+  bool _isTitleTaken(String title) => context
+      .read<SongsRepository>()
+      .getAllSongs()
+      .any((song) => isSameName(song.title, title));
+
+  /// Saves the song found by the quick search, trimmed like in the song
+  /// form. Returns the saved song, `null` when saving failed.
+  Future<Song?> _saveSong(Song newSong) async {
+    final song = newSong.copyWith(
+      title: newSong.title.trim(),
+      author: newSong.author.trim(),
+    );
+    final repository = context.read<SongsRepository>();
+    final saved = await UIHelper.runGuarded(
+      context,
+      () => repository.addSong(song),
+    );
+    return saved ? song : null;
   }
 }

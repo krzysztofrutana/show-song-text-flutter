@@ -52,8 +52,12 @@ void main() {
     await cubit.close();
   });
 
-  test('reports a lost connection', () async {
-    final cubit = ClientCubit(client: client, prefs: prefs)..setIp(localhost);
+  test('reports a lost connection it cannot get back', () async {
+    final cubit = ClientCubit(
+      client: client,
+      prefs: prefs,
+      reconnectDelays: const [],
+    )..setIp(localhost);
     await cubit.startConnection();
     expect(cubit.state.isConnected, isTrue);
 
@@ -89,6 +93,50 @@ void main() {
 
     expect(cubit.state.isConnected, isFalse);
     expect(cubit.state.connectionError, isTrue);
+    await cubit.close();
+  });
+
+  test('gets a lost connection back while the server listens', () async {
+    final cubit = ClientCubit(
+      client: client,
+      prefs: prefs,
+      reconnectDelays: const [Duration(milliseconds: 20)],
+    )..setIp(localhost);
+    await cubit.startConnection();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final reconnected = cubit.stream.firstWhere(
+      (state) => state.isConnected && !state.reconnecting,
+    );
+
+    // The connection drops, the server keeps running.
+    for (final socket in List.of(serverSockets)) {
+      await socket.close();
+    }
+
+    await reconnected.timeout(const Duration(seconds: 2));
+    expect(cubit.state.connectionError, isFalse);
+    await cubit.stop();
+    await cubit.close();
+  });
+
+  test('reports an error when the server does not come back', () async {
+    final cubit = ClientCubit(
+      client: client,
+      prefs: prefs,
+      reconnectDelays: const [Duration(milliseconds: 20)],
+    )..setIp(localhost);
+    await cubit.startConnection();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    await server.close();
+    for (final socket in List.of(serverSockets)) {
+      await socket.close();
+    }
+    await cubit.stream
+        .firstWhere((state) => state.connectionError)
+        .timeout(const Duration(seconds: 2));
+
+    expect(cubit.state.reconnecting, isFalse);
     await cubit.close();
   });
 }

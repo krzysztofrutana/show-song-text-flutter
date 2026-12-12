@@ -8,7 +8,6 @@ class PlaylistsListComponentState extends Equatable {
     required this.choosePlaylists,
     required this.selectedPlaylists,
     this.status = PlaylistsListStatus.initial,
-    this.errorMessage = '',
     this.searchQuery = '',
   });
 
@@ -16,7 +15,6 @@ class PlaylistsListComponentState extends Equatable {
   final bool choosePlaylists;
   final List<Playlist> data;
   final PlaylistsListStatus status;
-  final String errorMessage;
   final String searchQuery;
 
   PlaylistsListComponentState copyWith({
@@ -24,7 +22,6 @@ class PlaylistsListComponentState extends Equatable {
     bool? choosePlaylists,
     List<Playlist>? data,
     PlaylistsListStatus? status,
-    String? errorMessage,
     String? searchQuery,
   }) {
     return PlaylistsListComponentState(
@@ -32,29 +29,27 @@ class PlaylistsListComponentState extends Equatable {
       choosePlaylists: choosePlaylists ?? this.choosePlaylists,
       selectedPlaylists: selectedPlaylists ?? this.selectedPlaylists,
       status: status ?? this.status,
-      errorMessage: errorMessage ?? this.errorMessage,
       searchQuery: searchQuery ?? this.searchQuery,
     );
   }
 
   @override
   List<Object?> get props => [
-        data,
-        choosePlaylists,
-        selectedPlaylists,
-        status,
-        errorMessage,
-        searchQuery
-      ];
+    data,
+    choosePlaylists,
+    selectedPlaylists,
+    status,
+    searchQuery,
+  ];
 }
 
 final class PlaylistsListComponentInitialState
     extends PlaylistsListComponentState {
   const PlaylistsListComponentInitialState()
-      : super(
-          data: const [],
-          choosePlaylists: false,
-          selectedPlaylists: const [],
-          status: PlaylistsListStatus.initial,
-        );
+    : super(
+        data: const [],
+        choosePlaylists: false,
+        selectedPlaylists: const [],
+        status: PlaylistsListStatus.initial,
+      );
 }

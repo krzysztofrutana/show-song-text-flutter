@@ -26,12 +26,13 @@ class SongsAddState extends Equatable {
     String? key,
   }) {
     return SongsAddState(
-        autovalidateMode: autovalidateMode ?? this.autovalidateMode,
-        uuid: uuid ?? this.uuid,
-        author: author ?? this.author,
-        title: title ?? this.title,
-        text: text ?? this.text,
-        key: key ?? this.key);
+      autovalidateMode: autovalidateMode ?? this.autovalidateMode,
+      uuid: uuid ?? this.uuid,
+      author: author ?? this.author,
+      title: title ?? this.title,
+      text: text ?? this.text,
+      key: key ?? this.key,
+    );
   }
 
   @override
@@ -40,11 +41,12 @@ class SongsAddState extends Equatable {
 
 final class SongsAddInitial extends SongsAddState {
   SongsAddInitial()
-      : super(
-            autovalidateMode: AutovalidateMode.disabled,
-            uuid: const Uuid().v8(),
-            author: '',
-            title: '',
-            text: '',
-            key: '');
+    : super(
+        autovalidateMode: AutovalidateMode.disabled,
+        uuid: const Uuid().v8(),
+        author: '',
+        title: '',
+        text: '',
+        key: '',
+      );
 }

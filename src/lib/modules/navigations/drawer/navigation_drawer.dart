@@ -2,14 +2,15 @@ import 'dart:io';
 
 import 'package:async_preferences/async_preferences.dart';
 import 'package:auto_size_text/auto_size_text.dart';
-import 'package:country_flags/country_flags.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/helpers/initialization_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
-import 'package:pomocnik_wokalisty/modules/client_screen_mode/views/client_screen_mode.dart';
+import 'package:pomocnik_wokalisty/modules/backup/library_backup_actions.dart';
 import 'package:pomocnik_wokalisty/modules/dialogs/policy_dialog.dart';
 import 'package:pomocnik_wokalisty/modules/localization/bloc/localization_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/navigations/drawer/bloc/navigation_drawer_bloc.dart';
@@ -29,21 +30,15 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
   late final Future<String> _versionFuture;
 
   final List<DropdownMenuEntry<String>> _supportedLanguageList = [
-    DropdownMenuEntry<String>(
+    const DropdownMenuEntry<String>(
       value: 'pl',
       label: "PL",
-      leadingIcon: CountryFlag.fromLanguageCode(
-        'pl',
-        theme: const ImageTheme(shape: Circle(), height: 25, width: 25),
-      ),
+      leadingIcon: _Flag('pl', size: 25),
     ),
-    DropdownMenuEntry<String>(
+    const DropdownMenuEntry<String>(
       value: 'en',
       label: "EN",
-      leadingIcon: CountryFlag.fromLanguageCode(
-        'en',
-        theme: const ImageTheme(shape: Circle(), height: 25, width: 25),
-      ),
+      leadingIcon: _Flag('en', size: 25),
     ),
   ];
 
@@ -174,6 +169,16 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
         icon: const Icon(Icons.cast, size: 20),
       ),
       _NavigationItem(
+        title: localizations.exportLibrary,
+        icon: const Icon(Icons.file_upload_outlined, size: 20),
+        action: LibraryBackupActions.export,
+      ),
+      _NavigationItem(
+        title: localizations.importLibrary,
+        icon: const Icon(Icons.file_download_outlined, size: 20),
+        action: LibraryBackupActions.import,
+      ),
+      _NavigationItem(
         page: NavigationPage.help,
         title: localizations.help,
         icon: const Icon(Icons.help_outline, size: 20),
@@ -182,10 +187,7 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
   }
 
   Widget _getSelectedLanguageIcon(String languageCode) {
-    return CountryFlag.fromLanguageCode(
-      languageCode,
-      theme: const ImageTheme(shape: Circle(), height: 18, width: 18),
-    );
+    return _Flag(languageCode, size: 18);
   }
 
   Widget _makeHeaderItem(BuildContext context) {
@@ -196,7 +198,12 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
           const Align(
             alignment: Alignment.topCenter,
             child: CircleAvatar(
-              backgroundImage: AssetImage('assets/images/logo/logo.png'),
+              // The logo file is ~2000 px - decoding it at full size took
+              // ~15 MB of memory for a 70 dp avatar.
+              backgroundImage: ResizeImage(
+                AssetImage('assets/images/logo/logo.png'),
+                width: 256,
+              ),
               radius: 35,
             ),
           ),
@@ -251,6 +258,10 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
           builder: (BuildContext context) => ListTile(
             title: Text(data.title),
             leading: data.icon,
+            // Shows which page is open.
+            selected: data.page != null && data.page == state.navigationPage,
+            selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
+            selectedColor: Theme.of(context).colorScheme.onSecondaryContainer,
             onTap: () => _handleItemClick(context, data),
           ),
         ),
@@ -450,15 +461,21 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
   );
 
   void _handleItemClick(BuildContext context, _NavigationItem item) {
+    final router = GoRouter.of(context);
     final navigator = Navigator.of(context);
     // Close the drawer first, so it is not open after coming back.
     navigator.pop();
 
+    if (item.action case final action?) {
+      // The drawer is gone once it closes - run the action in the
+      // navigator's context, which stays.
+      action(navigator.context);
+      return;
+    }
+
     final page = item.page;
     if (page == null) {
-      navigator.push(
-        MaterialPageRoute(builder: (_) => const ClientScreenMode()),
-      );
+      router.push(AppRoutes.client);
     } else {
       context.read<NavigationDrawerBloc>().add(NavigateToEvent(page));
     }
@@ -487,10 +504,38 @@ Future<String> _getActualVersion() async {
 }
 
 class _NavigationItem {
-  const _NavigationItem({required this.title, required this.icon, this.page});
+  const _NavigationItem({
+    required this.title,
+    required this.icon,
+    this.page,
+    this.action,
+  });
 
-  /// `null` means the client mode screen, which is pushed on top of [Home].
+  /// `null` means the client mode screen, which is pushed on top of [Home]
+  /// (unless the item has an [action]).
   final NavigationPage? page;
+
+  /// Run instead of opening a page, e.g. exporting the library.
+  final void Function(BuildContext context)? action;
   final String title;
   final Widget icon;
+}
+
+/// The flag of a language as an emoji - a flag package bundled megabytes
+/// of images to show two of them.
+class _Flag extends StatelessWidget {
+  const _Flag(this.languageCode, {required this.size});
+
+  final String languageCode;
+  final double size;
+
+  static const _emoji = {'pl': '🇵🇱', 'en': '🇬🇧'};
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      _emoji[languageCode] ?? '🏳️',
+      style: TextStyle(fontSize: size * 0.8, height: 1),
+    );
+  }
 }

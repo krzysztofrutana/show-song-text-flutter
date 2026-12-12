@@ -12,4 +12,8 @@ class PrefsKeys {
   static const String legacyTextScrollMode = 'textScrollMode';
 
   static const int defaultFontSize = 15;
+
+  static const minFontSize = 6;
+
+  static const maxFontSize = 100;
 }

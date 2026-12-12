@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android Auto Backup and device transfer from Android 12
+     (android:dataExtractionRules). Same choice as backup_rules.xml: the
+     library and settings, without recordings and audio files. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="app_flutter/recordings/" />
+        <!-- The recordings box would point to the excluded files. -->
+        <exclude domain="root" path="app_flutter/recordings.hive" />
+        <exclude domain="root" path="app_flutter/audio/" />
+        <exclude domain="root" path="app_flutter/yt_cache/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="app_flutter/yt_cache/" />
+    </device-transfer>
+</data-extraction-rules>

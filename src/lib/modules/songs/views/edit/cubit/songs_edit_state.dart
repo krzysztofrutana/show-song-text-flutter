@@ -10,6 +10,10 @@ class SongsEditState extends Equatable {
     required this.key,
     this.audioUrl,
     this.audioFilePath,
+    this.isAudioCached = false,
+    this.isDownloadingAudio = false,
+    this.isImportingAudio = false,
+    this.isAudioFileMissing = false,
   });
 
   final AutovalidateMode autovalidateMode;
@@ -20,6 +24,16 @@ class SongsEditState extends Equatable {
   final String key;
   final String? audioUrl;
   final String? audioFilePath;
+
+  /// The typed [audioUrl] is already downloaded to the local cache.
+  final bool isAudioCached;
+  final bool isDownloadingAudio;
+
+  /// A picked audio file is being copied into the app.
+  final bool isImportingAudio;
+
+  /// [audioFilePath] points to a file that no longer exists.
+  final bool isAudioFileMissing;
 
   SongsEditState copyWith({
     AutovalidateMode? autovalidateMode,
@@ -32,6 +46,10 @@ class SongsEditState extends Equatable {
     String? audioFilePath,
     bool clearAudioUrl = false,
     bool clearAudioFilePath = false,
+    bool? isAudioCached,
+    bool? isDownloadingAudio,
+    bool? isImportingAudio,
+    bool? isAudioFileMissing,
   }) {
     return SongsEditState(
       autovalidateMode: autovalidateMode ?? this.autovalidateMode,
@@ -44,6 +62,10 @@ class SongsEditState extends Equatable {
       audioFilePath: clearAudioFilePath
           ? null
           : audioFilePath ?? this.audioFilePath,
+      isAudioCached: isAudioCached ?? this.isAudioCached,
+      isDownloadingAudio: isDownloadingAudio ?? this.isDownloadingAudio,
+      isImportingAudio: isImportingAudio ?? this.isImportingAudio,
+      isAudioFileMissing: isAudioFileMissing ?? this.isAudioFileMissing,
     );
   }
 
@@ -57,6 +79,10 @@ class SongsEditState extends Equatable {
     key,
     audioUrl,
     audioFilePath,
+    isAudioCached,
+    isDownloadingAudio,
+    isImportingAudio,
+    isAudioFileMissing,
   ];
 }
 

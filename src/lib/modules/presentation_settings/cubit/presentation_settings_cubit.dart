@@ -1,16 +1,14 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 part 'presentation_settings_state.dart';
 
 class PresentationSettingsCubit extends Cubit<PresentationSettingsStateBase> {
-  PresentationSettingsCubit({SharedPreferences? prefs})
-    : _prefs = prefs ?? sl<SharedPreferences>(),
-      super(const PresentationSettingsInitial());
+  PresentationSettingsCubit({required this._prefs})
+    : super(const PresentationSettingsInitial());
 
   final SharedPreferences _prefs;
 
@@ -28,10 +26,14 @@ class PresentationSettingsCubit extends Cubit<PresentationSettingsStateBase> {
 
   Future<void> setFontSize(String fontSize) async {
     final value = int.tryParse(fontSize);
-    if (value == null) return;
+    if (value == null ||
+        value < PrefsKeys.minFontSize ||
+        value > PrefsKeys.maxFontSize) {
+      return;
+    }
 
     await _prefs.setInt(PrefsKeys.fontSize, value);
-    emit(state.copyWith(fontSize: fontSize));
+    if (!isClosed) emit(state.copyWith(fontSize: fontSize));
   }
 
   void updateAutovalidateMode(AutovalidateMode? autovalidateMode) {

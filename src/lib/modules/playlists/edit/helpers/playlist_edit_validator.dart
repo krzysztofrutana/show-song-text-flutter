@@ -1,18 +1,17 @@
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 
+/// Validation of a playlist name, shared by adding and editing a playlist.
 mixin PlaylistEditValidator {
   String? validateName(
-      String? value, String playlistId, AppLocalizations localizations) {
-    if (value == null || value.isEmpty) {
+    String? value,
+    AppLocalizations localizations, {
+    required bool Function(String name) isNameTaken,
+  }) {
+    if (value == null || value.trim().isEmpty) {
       return localizations.nameIsRequired;
     }
 
-    final playlistsRepository = sl<PlaylistsRepository>();
-    if (playlistsRepository
-        .getAllPlaylists()
-        .any((s) => s.name == value && s.uuid != playlistId)) {
+    if (isNameTaken(value)) {
       return localizations.thereIsAlreadyPlaylistWithThisName;
     }
 

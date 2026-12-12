@@ -12,16 +12,17 @@ enum ResultState {
   toManyArtistOnList,
   artistsToChooseFinded,
   songsToChooseFinded,
-  unexpectedError
+  unexpectedError,
 }
 
 class FindedSongModel {
-  FindedSongModel(
-      {required this.fullName,
-      required this.title,
-      this.artist,
-      this.text,
-      required this.link});
+  FindedSongModel({
+    required this.fullName,
+    required this.title,
+    this.artist,
+    this.text,
+    required this.link,
+  });
 
   String fullName;
   String title;
@@ -31,8 +32,11 @@ class FindedSongModel {
 }
 
 class FindedArtistModel {
-  FindedArtistModel(
-      {required this.encodeName, required this.name, required this.link});
+  FindedArtistModel({
+    required this.encodeName,
+    required this.name,
+    required this.link,
+  });
 
   String encodeName;
   String name;

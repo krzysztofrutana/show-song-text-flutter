@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/views/add_playlist_dialog.dart';
@@ -16,7 +15,7 @@ class SongsUIHelper {
     VoidCallback? onSuccess,
   }) async {
     final localizations = AppLocalizations.of(context)!;
-    final playlistsRepository = sl<PlaylistsRepository>();
+    final playlistsRepository = context.read<PlaylistsRepository>();
     final playlists = playlistsRepository.getAllPlaylists();
 
     if (selectedSongsIds.isEmpty) {
@@ -41,7 +40,29 @@ class SongsUIHelper {
     );
   }
 
-  static Future<void> showNoSongsSelectedDialog(BuildContext context) {
+  /// Asks before a found text replaces what the user already typed.
+  /// Returns `true` right away when the song has no text yet.
+  static Future<bool> confirmReplaceWithFound(
+    BuildContext context, {
+    required String currentText,
+  }) async {
+    if (currentText.trim().isEmpty) return true;
+    final localizations = AppLocalizations.of(context)!;
+    final confirmed = await UIHelper.showConfirmDialog(
+      context: context,
+      title: localizations.replaceSongText,
+      content: localizations.replaceSongTextDescription,
+      confirmLabel: localizations.replace,
+    );
+    return confirmed == true;
+  }
+
+  /// Tells that no song is selected; [message] says what the selection is
+  /// for (adding to a playlist by default).
+  static Future<void> showNoSongsSelectedDialog(
+    BuildContext context, {
+    String? message,
+  }) {
     final localizations = AppLocalizations.of(context)!;
     return showDialog<void>(
       context: context,
@@ -55,7 +76,7 @@ class SongsUIHelper {
           content: SingleChildScrollView(
             child: ListBody(
               children: <Widget>[
-                Text(localizations.toAddToPlaylistSelectSongs),
+                Text(message ?? localizations.toAddToPlaylistSelectSongs),
               ],
             ),
           ),
@@ -86,7 +107,7 @@ class SongsUIHelper {
           children: [
             const Icon(Icons.add_circle_outline),
             const SizedBox(width: 10),
-            Text(localizations.toNewPlaylist),
+            Flexible(child: Text(localizations.toNewPlaylist)),
           ],
         ),
         onPressed: () async {
@@ -110,7 +131,10 @@ class SongsUIHelper {
             child: Text(playlist.name),
             onPressed: () async {
               Navigator.of(dialogContext).pop();
-              await _addSongsToPlaylist(playlist.uuid, selectedSongsIds);
+              await context.read<PlaylistsRepository>().addSongs(
+                playlist.uuid,
+                selectedSongsIds,
+              );
 
               if (context.mounted) {
                 UIHelper.showSnackBar(
@@ -131,20 +155,6 @@ class SongsUIHelper {
     return options;
   }
 
-  static Future<void> _addSongsToPlaylist(
-    String playlistId,
-    List<String> songIds,
-  ) async {
-    final playlistsRepository = sl<PlaylistsRepository>();
-    final playlist = playlistsRepository.getPlaylist(playlistId);
-    if (playlist == null) return;
-
-    // A song may appear in a playlist more than once (e.g. an encore).
-    await playlistsRepository.updatePlaylist(
-      playlist.copyWith(songsIds: [...playlist.songsIds, ...songIds]),
-    );
-  }
-
   static Future<void> showCreatePlaylistModal({
     required BuildContext context,
     required List<String> selectedSongsIds,
@@ -152,15 +162,16 @@ class SongsUIHelper {
     VoidCallback? onSuccess,
   }) async {
     final localizations = AppLocalizations.of(context)!;
-    context.read<AddPlaylistBloc>().add(
-      PlaylistSetSelectedSongs(selectedSongsIds),
-    );
-
     final result = await showDialog<String?>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) {
-        return AddPlaylistDialog();
+        return BlocProvider(
+          create: (_) =>
+              AddPlaylistBloc(playlistsRepository: context.read())
+                ..add(PlaylistSetSelectedSongs(selectedSongsIds)),
+          child: AddPlaylistDialog(),
+        );
       },
     );
 

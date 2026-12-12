@@ -3,17 +3,17 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
 import 'package:pomocnik_wokalisty/socket_connection/services/socket_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 part 'client_state.dart';
 
 class ClientCubit extends Cubit<ClientState> {
-  ClientCubit({Client? client, SharedPreferences? prefs})
-    : _client = client ?? sl<Client>(),
-      _prefs = prefs ?? sl<SharedPreferences>(),
-      super(const ClientConnectionState()) {
+  ClientCubit({
+    required this._client,
+    required this._prefs,
+    this._reconnectDelays = defaultReconnectDelays,
+  }) : super(const ClientConnectionState()) {
     final lastIp = _prefs.getString(PrefsKeys.lastServerIp);
     if (lastIp != null && lastIp.isNotEmpty) {
       emit(state.copyWith(ip: lastIp));
@@ -21,6 +21,10 @@ class ClientCubit extends Cubit<ClientState> {
 
     _disconnectSubscription = _client.disconnectStream.listen((_) {
       if (isClosed) return;
+      if (state.isConnected && _reconnectDelays.isNotEmpty) {
+        _reconnect();
+        return;
+      }
       emit(
         state.copyWith(
           connectionStarted: false,
@@ -29,6 +33,58 @@ class ClientCubit extends Cubit<ClientState> {
         ),
       );
     });
+  }
+
+  /// Pauses between attempts to get a lost connection back - about a
+  /// minute in total, enough for a presenter's phone to rejoin the Wi-Fi.
+  static const defaultReconnectDelays = [
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+    Duration(seconds: 3),
+    Duration(seconds: 5),
+    Duration(seconds: 5),
+    Duration(seconds: 10),
+    Duration(seconds: 10),
+    Duration(seconds: 10),
+    Duration(seconds: 15),
+  ];
+
+  final List<Duration> _reconnectDelays;
+
+  /// Bumped by [stop] and every new reconnect - a running reconnect loop
+  /// gives up when it no longer matches.
+  int _reconnectRun = 0;
+
+  /// Tries to get a lost connection back before reporting an error, so an
+  /// audience screen keeps its text through a short network drop.
+  Future<void> _reconnect() async {
+    final run = ++_reconnectRun;
+    emit(
+      state.copyWith(
+        isConnected: false,
+        connectionStarted: false,
+        connectionError: false,
+        reconnecting: true,
+      ),
+    );
+
+    for (final delay in _reconnectDelays) {
+      await Future<void>.delayed(delay);
+      if (isClosed || run != _reconnectRun) return;
+      try {
+        await _client.connect(state.ip);
+      } catch (_) {
+        continue;
+      }
+      if (isClosed || run != _reconnectRun) return;
+      if (_client.isConnected) {
+        emit(state.copyWith(isConnected: true, reconnecting: false));
+        return;
+      }
+    }
+
+    if (isClosed || run != _reconnectRun) return;
+    emit(state.copyWith(reconnecting: false, connectionError: true));
   }
 
   final Client _client;
@@ -67,6 +123,7 @@ class ClientCubit extends Cubit<ClientState> {
   }
 
   Future<void> stop() async {
+    _reconnectRun++;
     if (_client.isConnected) {
       await _client.stop();
     }

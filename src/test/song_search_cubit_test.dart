@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -57,8 +59,9 @@ void main() {
           state: ResultState.artistsToChooseFinded,
         );
         result.songsToChoose = [findedSong];
-        when(() => mockService.searchByArtist(any()))
-            .thenAnswer((_) async => result);
+        when(
+          () => mockService.searchByArtist(any()),
+        ).thenAnswer((_) async => result);
       },
       build: () => cubit,
       seed: () => cubit.state.copyWith(song: songToFind),
@@ -78,8 +81,9 @@ void main() {
           state: ResultState.songsToChooseFinded,
         );
         result.songsToChoose = [findedSong];
-        when(() => mockService.searchByTitle(any()))
-            .thenAnswer((_) async => result);
+        when(
+          () => mockService.searchByTitle(any()),
+        ).thenAnswer((_) async => result);
       },
       build: () => cubit,
       seed: () => cubit.state.copyWith(song: songToFind),
@@ -99,8 +103,9 @@ void main() {
           state: ResultState.artistsToChooseFinded,
         );
         result.songsToChoose = [findedSong];
-        when(() => mockService.searchByArtistAndTitle(any(), any()))
-            .thenAnswer((_) async => result);
+        when(
+          () => mockService.searchByArtistAndTitle(any(), any()),
+        ).thenAnswer((_) async => result);
       },
       build: () => cubit,
       seed: () => cubit.state.copyWith(song: songToFind),
@@ -120,19 +125,22 @@ void main() {
           state: ResultState.textFinded,
         );
         result.text = 'Przykładowy tekst piosenki';
-        when(() => mockService.searchTextByLink(any(), any()))
-            .thenAnswer((_) async => result);
+        when(
+          () => mockService.searchTextByLink(any(), any()),
+        ).thenAnswer((_) async => result);
       },
       build: () => cubit,
-      seed: () => cubit.state.copyWith(
-        song: songToFind,
-        choosenSong: findedSong,
-      ),
+      seed: () =>
+          cubit.state.copyWith(song: songToFind, choosenSong: findedSong),
       act: (cubit) => cubit.searchByChoosenSong(),
       expect: () => [
         isA<SongSearchState>()
             .having((s) => s.status, 'status', ResultState.textFinded)
-            .having((s) => s.findedText, 'findedText', 'Przykładowy tekst piosenki'),
+            .having(
+              (s) => s.findedText,
+              'findedText',
+              'Przykładowy tekst piosenki',
+            ),
       ],
     );
 
@@ -143,8 +151,9 @@ void main() {
           song: songToFind,
           state: ResultState.cannotFindAnyArtists,
         );
-        when(() => mockService.searchByArtist(any()))
-            .thenAnswer((_) async => result);
+        when(
+          () => mockService.searchByArtist(any()),
+        ).thenAnswer((_) async => result);
       },
       build: () => cubit,
       seed: () => cubit.state.copyWith(song: songToFind),
@@ -155,6 +164,23 @@ void main() {
             .having((s) => s.songsToChoose, 'songsToChoose', isEmpty),
       ],
     );
+
+    test('a result arriving after the dialog closed is dropped', () async {
+      final result = Completer<SearchResultModel>();
+      when(
+        () => mockService.searchByArtist(any()),
+      ).thenAnswer((_) => result.future);
+
+      cubit.initSearch(songToFind);
+      final search = cubit.searchByArtists();
+      await cubit.close();
+
+      result.complete(
+        SearchResultModel(song: songToFind, state: ResultState.connectionError),
+      );
+
+      expect(await search, isFalse);
+    });
   });
 }
 

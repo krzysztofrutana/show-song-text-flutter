@@ -1,16 +1,18 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ads_mixin.dart';
-import 'package:pomocnik_wokalisty/injection_container.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/app_router.dart';
+import 'package:pomocnik_wokalisty/helpers/action_bar.dart';
+import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/views/add_playlist_dialog.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/edit/playlist_edit.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/playlists_list_component.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
-import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 
 class PlaylistsList extends StatefulWidget {
   const PlaylistsList({super.key});
@@ -19,18 +21,16 @@ class PlaylistsList extends StatefulWidget {
   State<PlaylistsList> createState() => _PlaylistsListState();
 }
 
-class _PlaylistsListState extends State<PlaylistsList> with InterstitialAds {
+class _PlaylistsListState extends State<PlaylistsList> {
   bool _isAtEnd = false;
 
   @override
   void initState() {
     super.initState();
-    initializeInterstitialMobileAdsSDK();
   }
 
   @override
   void dispose() {
-    disposeInterstitialAds();
     super.dispose();
   }
 
@@ -45,132 +45,80 @@ class _PlaylistsListState extends State<PlaylistsList> with InterstitialAds {
         visible: !_isAtEnd,
         child: FloatingActionButton(
           heroTag: "add",
-          backgroundColor: Colors.red,
-          foregroundColor: Colors.white,
+          tooltip: AppLocalizations.of(context)!.addPlaylist,
           child: const Icon(Icons.add, size: 30),
           onPressed: () => _showCreatePlaylistModal(context),
         ),
       ),
-      bottomNavigationBar: BlocBuilder<
-        PlaylistsListComponentBloc,
-        PlaylistsListComponentState
-      >(
-        builder: (internalContext, state) {
-          final localizations = AppLocalizations.of(context)!;
-          const double iconSize = 18;
+      bottomNavigationBar:
+          BlocBuilder<PlaylistsListComponentBloc, PlaylistsListComponentState>(
+            builder: (internalContext, state) {
+              final localizations = AppLocalizations.of(context)!;
+              const double iconSize = 18;
 
-          return Visibility(
-            visible: state.choosePlaylists == true,
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        internalContext.read<PlaylistsListComponentBloc>().add(
-                          ClearSelectedPlaylists(),
-                        );
+              return Visibility(
+                visible: state.choosePlaylists == true,
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: ActionBarButton(
+                          onPressed: () {
+                            internalContext
+                                .read<PlaylistsListComponentBloc>()
+                                .add(ClearSelectedPlaylists());
 
-                        internalContext.read<PlaylistsListComponentBloc>().add(
-                          ChoosePlaylistChangeEvent(value: false),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        foregroundColor:
-                            Theme.of(context).colorScheme.onSurface,
-                        elevation: 0,
-                        shape: const RoundedRectangleBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                      child: Column(
-                        children: [
-                          const Icon(Icons.cancel_outlined, size: iconSize),
-                          const SizedBox(height: 5),
-                          Text(
-                            localizations.cancel,
-                            style: Theme.of(context).textTheme.labelMedium,
-                            textAlign: TextAlign.center,
+                            internalContext
+                                .read<PlaylistsListComponentBloc>()
+                                .add(ChoosePlaylistChangeEvent(value: false));
+                          },
+                          icon: const Icon(
+                            Icons.cancel_outlined,
+                            size: iconSize,
                           ),
-                        ],
+                          label: localizations.cancel,
+                        ),
                       ),
-                    ),
-                  ),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () => _showDeleteConfirmModal(internalContext),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        foregroundColor: Colors.red,
-                        elevation: 0,
-                        shape: const RoundedRectangleBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                      child: Column(
-                        children: [
-                          const ImageIcon(
+                      Expanded(
+                        child: ActionBarButton(
+                          onPressed: () =>
+                              _showDeleteConfirmModal(internalContext),
+                          icon: const ImageIcon(
                             AssetImage('assets/images/icons/delete.png'),
                             size: iconSize,
                           ),
-                          const SizedBox(height: 5),
-                          Text(
-                            localizations.delete,
-                            style: Theme.of(context).textTheme.labelMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
+                          label: localizations.delete,
+                          destructive: true,
+                        ),
                       ),
-                    ),
-                  ),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed:
-                          () => _runPresentationForSelected(internalContext),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        foregroundColor:
-                            Theme.of(context).colorScheme.onSurface,
-                        elevation: 0,
-                        shape: const RoundedRectangleBorder(),
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                      child: Column(
-                        children: [
-                          const ImageIcon(
+                      Expanded(
+                        child: ActionBarButton(
+                          onPressed: () =>
+                              _runPresentationForSelected(internalContext),
+                          icon: const ImageIcon(
                             AssetImage('assets/images/icons/presentation.png'),
                             size: iconSize,
                           ),
-                          const SizedBox(height: 5),
-                          Text(
-                            localizations.presentationScreen,
-                            style: Theme.of(context).textTheme.labelMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
+                          label: localizations.presentationScreen,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
+                ),
+              );
+            },
+          ),
     );
   }
 
   Future<void> _showDeleteConfirmModal(BuildContext parentContext) async {
     final localizations = AppLocalizations.of(context)!;
-    final selectedPlaylistsLength =
-        parentContext
-            .read<PlaylistsListComponentBloc>()
-            .state
-            .selectedPlaylists
-            .length;
+    final selectedPlaylistsLength = parentContext
+        .read<PlaylistsListComponentBloc>()
+        .state
+        .selectedPlaylists
+        .length;
 
     if (selectedPlaylistsLength == 0) {
       return showDialog<void>(
@@ -221,21 +169,27 @@ class _PlaylistsListState extends State<PlaylistsList> with InterstitialAds {
                 onPressed: () => Navigator.of(context).pop(),
               ),
               TextButton(
-                child: Text(localizations.yes),
-                onPressed: () {
+                child: Text(localizations.delete),
+                onPressed: () async {
+                  // A second tap while the dialog closes is ignored.
+                  if (!ModalRoute.of(context)!.isCurrent) return;
+                  final done = Completer<void>();
                   parentContext.read<PlaylistsListComponentBloc>().add(
-                    RemoveSelectedPlaylistsEvent(),
+                    RemoveSelectedPlaylistsEvent(done: done),
                   );
-
-                  parentContext.read<PlaylistsListComponentBloc>().add(
-                    ReloadListEvent(),
-                  );
-
                   Navigator.of(context).pop();
 
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(localizations.deletedSuccessfully)),
+                  final deleted = await UIHelper.runGuarded(
+                    parentContext,
+                    () => done.future,
+                    kind: GuardedAction.delete,
                   );
+                  if (deleted && parentContext.mounted) {
+                    UIHelper.showSuccessSnackBar(
+                      parentContext,
+                      localizations.deletedSuccessfully,
+                    );
+                  }
                 },
               ),
             ],
@@ -250,36 +204,26 @@ class _PlaylistsListState extends State<PlaylistsList> with InterstitialAds {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
-        return BlocProvider.value(
-          value: parentContext.read<AddPlaylistBloc>(),
+        return BlocProvider(
+          create: (_) =>
+              AddPlaylistBloc(playlistsRepository: parentContext.read()),
           child: AddPlaylistDialog(),
         );
       },
     );
 
     if (playlistId != null && parentContext.mounted) {
-      final bloc = parentContext.read<PlaylistsListComponentBloc>();
-      final navigator = Navigator.of(parentContext);
-      navigator
-          .push(
-            MaterialPageRoute(
-              builder: (context) => PlaylistEdit(playlistId: playlistId),
-            ),
-          )
-          .then((_) {
-            bloc.add(LoadPlaylistsEvent());
-          });
+      unawaited(parentContext.push(AppRoutes.playlist(playlistId)));
     }
   }
 
   void _runPresentationForSelected(BuildContext parentContext) async {
     final localizations = AppLocalizations.of(parentContext)!;
-    final selectedPlaylistsLength =
-        parentContext
-            .read<PlaylistsListComponentBloc>()
-            .state
-            .selectedPlaylists
-            .length;
+    final selectedPlaylistsLength = parentContext
+        .read<PlaylistsListComponentBloc>()
+        .state
+        .selectedPlaylists
+        .length;
 
     if (selectedPlaylistsLength == 0) {
       return showDialog<void>(
@@ -334,14 +278,9 @@ class _PlaylistsListState extends State<PlaylistsList> with InterstitialAds {
         },
       );
     } else {
-      final selectedPlaylists =
-          parentContext
-              .read<PlaylistsListComponentBloc>()
-              .state
-              .selectedPlaylists;
-
-      final playlist = sl<PlaylistsRepository>().getPlaylist(
-        selectedPlaylists[0],
+      final listState = parentContext.read<PlaylistsListComponentBloc>().state;
+      final playlist = listState.data.firstWhereOrNull(
+        (playlist) => playlist.uuid == listState.selectedPlaylists.first,
       );
 
       if (playlist == null) {
@@ -379,11 +318,7 @@ class _PlaylistsListState extends State<PlaylistsList> with InterstitialAds {
         PlaylistPresentation(playlist: playlist),
       );
 
-      showInterstitialAds();
-
-      Navigator.of(parentContext).push(
-        MaterialPageRoute(builder: (parentContext) => const PresentationView()),
-      );
+      unawaited(parentContext.push(AppRoutes.presentation));
     }
   }
 }

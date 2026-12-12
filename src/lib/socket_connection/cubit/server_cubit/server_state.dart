@@ -5,11 +5,15 @@ class ServerState extends Equatable {
     this.serverStarted = false,
     this.activeClientsCount = 0,
     this.ip,
+    this.error,
   });
 
   final bool serverStarted;
   final int activeClientsCount;
   final String? ip;
+
+  /// Why the started server is not running (see [ServerError]).
+  final ServerError? error;
 
   ServerState copyWith({
     bool? serverStarted,
@@ -20,9 +24,10 @@ class ServerState extends Equatable {
       serverStarted: serverStarted ?? this.serverStarted,
       activeClientsCount: activeClientsCount ?? this.activeClientsCount,
       ip: ip ?? this.ip,
+      error: error,
     );
   }
 
   @override
-  List<Object?> get props => [serverStarted, activeClientsCount, ip];
+  List<Object?> get props => [serverStarted, activeClientsCount, ip, error];
 }
