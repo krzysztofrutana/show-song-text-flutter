@@ -94,4 +94,32 @@ void main() {
 
     expect(result.state, ResultState.connectionError);
   });
+
+  test('the searched song comes first, then same title, then artist', () {
+    FindedSongModel song(String artist, String title) => FindedSongModel(
+      fullName: '$artist - $title',
+      title: title,
+      artist: artist,
+      link: '$artist/$title',
+    );
+    final ranked = TekstowoHelper.rankByMatch(
+      [
+        song('Dr. Huckenbush', 'Autobiografia'),
+        song('Perfect', 'Ale pięknie jest'),
+        song('Perfect', 'Autobiografia'),
+        song('Liroy', 'Autobiografia'),
+        song('Ed Sheeran', 'Perfect'),
+      ],
+      artist: 'perfect',
+      title: 'autobiografia ',
+    );
+
+    expect(ranked.map((s) => s.fullName), [
+      'Perfect - Autobiografia',
+      'Dr. Huckenbush - Autobiografia',
+      'Liroy - Autobiografia',
+      'Perfect - Ale pięknie jest',
+      'Ed Sheeran - Perfect',
+    ]);
+  });
 }

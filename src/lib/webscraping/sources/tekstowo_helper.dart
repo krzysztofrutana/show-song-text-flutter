@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:html/dom.dart';
+import 'package:pomocnik_wokalisty/helpers/search_text.dart';
 import 'package:pomocnik_wokalisty/webscraping/helpers/html_page_loader.dart';
 import 'package:pomocnik_wokalisty/webscraping/helpers/text_helper.dart';
 import 'package:pomocnik_wokalisty/webscraping/models/search_result_model.dart';
@@ -103,7 +104,11 @@ class TekstowoHelper {
       );
     }
 
-    final findedSongs = await getSongsListFromHtmlDocument(url, parser);
+    final findedSongs = rankByMatch(
+      await getSongsListFromHtmlDocument(url, parser),
+      artist: songToFind.artist,
+      title: songToFind.title,
+    );
 
     if (findedSongs.isNotEmpty) {
       return SearchResultModel(song: songToFind, state: foundState)
@@ -229,6 +234,39 @@ class TekstowoHelper {
       );
     }
     return result;
+  }
+
+  /// [songs] with the ones matching the searched [artist] and [title] first:
+  /// both, then the title, then the artist; otherwise in the site's order.
+  /// The site lists results alphabetically, so the wanted song could be far
+  /// down the list.
+  static List<FindedSongModel> rankByMatch(
+    List<FindedSongModel> songs, {
+    String? artist,
+    String? title,
+  }) {
+    final wantedArtist = foldForSearch(artist?.trim() ?? '');
+    final wantedTitle = foldForSearch(title?.trim() ?? '');
+    int rank(FindedSongModel song) {
+      final sameTitle =
+          wantedTitle.isNotEmpty && foldForSearch(song.title) == wantedTitle;
+      final sameArtist =
+          wantedArtist.isNotEmpty &&
+          foldForSearch(song.artist ?? '') == wantedArtist;
+      if (sameTitle && sameArtist) return 0;
+      if (sameTitle) return 1;
+      if (sameArtist) return 2;
+      return 3;
+    }
+
+    final ranks = [for (final song in songs) rank(song)];
+    final order = List<int>.generate(songs.length, (i) => i)
+      // Stable - equal ranks keep the site's order.
+      ..sort((a, b) {
+        final byRank = ranks[a].compareTo(ranks[b]);
+        return byRank != 0 ? byRank : a.compareTo(b);
+      });
+    return [for (final i in order) songs[i]];
   }
 
   static bool validateIfToManyResultsOnPage(Document parser) {
