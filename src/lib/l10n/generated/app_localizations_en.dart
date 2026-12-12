@@ -15,9 +15,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addSong => 'Add a song';
 
   @override
-  String get addTo => 'Add to';
-
-  @override
   String get addToFirstPlaylist => 'Add to first playlist';
 
   @override
@@ -166,14 +163,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connecting => 'Connecting';
 
   @override
-  String get connectionFailed => 'Connection failed';
-
-  @override
   String get connectionFailedCheckIp => 'Connection failed, check IP';
-
-  @override
-  String get connectionFailedPleaseReenterIp =>
-      'Connection failed, please re-enter IP';
 
   @override
   String get connectionLost => 'Lost the connection to the server';
@@ -193,12 +183,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get create => 'Create';
-
-  @override
-  String get createPlaylist => 'Create playlist';
-
-  @override
-  String get createdPlaylist => 'Created new playlist';
 
   @override
   String get currentIP => 'Current IP:';
@@ -237,9 +221,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discard => 'Discard';
-
-  @override
-  String get downloadingAudio => 'Downloading audio...';
 
   @override
   String get editPlaylist => 'Edit playlist';
@@ -606,12 +587,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No Wi-Fi or hotspot. The server will start by itself once the network is back.';
 
   @override
-  String get settingsHaveBeenSaved => 'The settings have been saved';
-
-  @override
-  String get showText => 'Show text';
-
-  @override
   String get singersAssistant => 'Singer assistant';
 
   @override
@@ -673,9 +648,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The playlist does not contain any songs';
 
   @override
-  String get theValueEnteredIsNotNumber => 'The value entered is not a number';
-
-  @override
   String get theme => 'Theme:';
 
   @override
@@ -702,13 +674,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get toAddToPlaylistSelectSongs =>
       'To add to the playlist you need to select songs.';
-
-  @override
-  String get toCreatePlaylistYouNeedToSelectSongs =>
-      'To create a playlist you need to select songs.';
-
-  @override
-  String get toExistingPlaylist => 'To existing playlist';
 
   @override
   String get toNewPlaylist => 'Create new playlist';
@@ -742,9 +707,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get unsavedChangesInSong =>
       'There are unsaved changes in the song. Do you want to save them before adding it to a playlist?';
-
-  @override
-  String get wifiHotspotDisabled => 'Wifi hotspot disabled';
 
   @override
   String get yes => 'Yes';

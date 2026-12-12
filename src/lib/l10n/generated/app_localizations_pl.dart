@@ -15,9 +15,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get addSong => 'Dodaj utwór';
 
   @override
-  String get addTo => 'Dodaj do';
-
-  @override
   String get addToFirstPlaylist => 'Dodaj do pierwszej playlisty';
 
   @override
@@ -59,7 +56,7 @@ class AppLocalizationsPl extends AppLocalizations {
     Object name,
     Object position,
   ) {
-    return 'Czy na pewno chcesz usunąć utwór z listy odtwarzania $name z pozycji $position?';
+    return 'Czy na pewno chcesz usunąć utwór z playlisty $name z pozycji $position?';
   }
 
   @override
@@ -67,7 +64,7 @@ class AppLocalizationsPl extends AppLocalizations {
     Object author,
     Object title,
   ) {
-    return 'Czy na pewno chcesz usunąć utwór $title, artysty $author z listy odtwarzania?';
+    return 'Czy na pewno chcesz usunąć utwór $title, artysty $author z playlisty?';
   }
 
   @override
@@ -167,14 +164,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get connecting => 'Trwa łączenie';
 
   @override
-  String get connectionFailed => 'Połączenie nieudane';
-
-  @override
   String get connectionFailedCheckIp => 'Połączenie nieudane, sprawdź IP';
-
-  @override
-  String get connectionFailedPleaseReenterIp =>
-      'Połączenie nieudane, wprowadź ponownie IP';
 
   @override
   String get connectionLost => 'Utracono połączenie z serwerem';
@@ -196,12 +186,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get create => 'Utwórz';
-
-  @override
-  String get createPlaylist => 'Utwórz playlistę';
-
-  @override
-  String get createdPlaylist => 'Utworzono nową playlistę';
 
   @override
   String get currentIP => 'Aktualne IP:';
@@ -233,7 +217,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get deletedSuccessfully => 'Usunięto pomyślnie';
 
   @override
-  String get deletingPlaylists => 'Usuwanie list odtwarzania';
+  String get deletingPlaylists => 'Usuwanie playlist';
 
   @override
   String get deletingSongs => 'Usuwanie utworów';
@@ -242,10 +226,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get discard => 'Odrzuć';
 
   @override
-  String get downloadingAudio => 'Pobieranie audio...';
-
-  @override
-  String get editPlaylist => 'Edytuj listę odtwarzania';
+  String get editPlaylist => 'Edytuj playlistę';
 
   @override
   String get editSong => 'Edytuj utwór';
@@ -415,7 +396,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get noPlaylists => 'Dodaj pierwszą playlistę';
 
   @override
-  String get noPlaylistsSelected => 'Brak zaznaczonych list odtwarzania';
+  String get noPlaylistsSelected => 'Brak zaznaczonych playlist';
 
   @override
   String get noRecordings => 'Brak dostępnych nagrań';
@@ -442,7 +423,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String numberOfPlaylists(Object number) {
-    return 'Liczba list: $number';
+    return 'Liczba playlist: $number';
   }
 
   @override
@@ -477,19 +458,19 @@ class AppLocalizationsPl extends AppLocalizations {
       'Ta playlista nie istnieje - mogła zostać usunięta.';
 
   @override
-  String get playlists => 'Listy odtwarzania';
+  String get playlists => 'Playlisty';
 
   @override
   String get playlistsToWhichSongHasBeenAdded =>
-      'Listy odtwarzania, do których dodano utwór';
+      'Playlisty, do których dodano utwór';
 
   @override
   String get pleaseSelectOnlyOneListForPresentation =>
-      'Należy zaznaczyć tylko jedną listę do prezentacji';
+      'Należy zaznaczyć tylko jedną playlistę do prezentacji';
 
   @override
   String get pleaseSelectPlaylistForPresentation =>
-      'Należy zaznaczyć listę do prezentacji';
+      'Należy zaznaczyć playlistę do prezentacji';
 
   @override
   String position(Object position) {
@@ -498,7 +479,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get presentationIsOnlyPossibleForOneList =>
-      'Prezentacja możliwa tylko dla jednej listy';
+      'Prezentacja możliwa tylko dla jednej playlisty';
 
   @override
   String get presentationScreen => 'Prezentacja';
@@ -543,7 +524,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get removeFromPlaylist => 'Usuń z playlisty';
 
   @override
-  String get removingSongFromPlaylist => 'Usuwanie utworu z listy odtwarzania';
+  String get removingSongFromPlaylist => 'Usuwanie utworu z playlisty';
 
   @override
   String get replace => 'Zastąp';
@@ -610,12 +591,6 @@ class AppLocalizationsPl extends AppLocalizations {
       'Brak sieci Wi-Fi ani hotspotu. Serwer uruchomi się sam po połączeniu z siecią.';
 
   @override
-  String get settingsHaveBeenSaved => 'Ustawienia zostały zapisane';
-
-  @override
-  String get showText => 'Wyświetl tekst';
-
-  @override
   String get singersAssistant => 'Pomocnik wokalisty';
 
   @override
@@ -625,7 +600,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get songSelection => 'Wybór utworu';
 
   @override
-  String get songsAddedToPlaylist => 'Utwory dodane do listy odtwarzania';
+  String get songsAddedToPlaylist => 'Utwory dodane do playlisty';
 
   @override
   String get songsList => 'Lista utworów';
@@ -676,15 +651,11 @@ class AppLocalizationsPl extends AppLocalizations {
       'Playlista nie zawiera utworów';
 
   @override
-  String get theValueEnteredIsNotNumber =>
-      'Wprowadzona wartość nie jest liczbą';
-
-  @override
   String get theme => 'Motyw:';
 
   @override
   String get thereIsAlreadyPlaylistWithThisName =>
-      'Istnieje już lista odtwarzania z tą nazwą';
+      'Istnieje już playlista o tej nazwie';
 
   @override
   String get thereIsAlreadySongWithThisTitle =>
@@ -704,14 +675,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get toAddToPlaylistSelectSongs =>
-      'Aby dodać do listy odtwarzania wybierz utwory';
-
-  @override
-  String get toCreatePlaylistYouNeedToSelectSongs =>
-      'By utworzyć playlistę należy wybrać utwory';
-
-  @override
-  String get toExistingPlaylist => 'Do istniejącej listy';
+      'Aby dodać utwory do playlisty, najpierw je zaznacz';
 
   @override
   String get toNewPlaylist => 'Utwórz nową playlistę';
@@ -740,14 +704,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get unsavedChangesInPlaylist =>
-      'W liście odtwarzania znajdują się niezapisane zmiany. Czy chcesz je zapisać przed uruchomieniem prezentacji?';
+      'W playliście są niezapisane zmiany. Czy chcesz je zapisać przed uruchomieniem prezentacji?';
 
   @override
   String get unsavedChangesInSong =>
       'W utworze są niezapisane zmiany. Czy chcesz je zapisać przed dodaniem utworu do playlisty?';
-
-  @override
-  String get wifiHotspotDisabled => 'Hotspot Wifi wyłączony';
 
   @override
   String get yes => 'Tak';
@@ -758,7 +719,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get youShouldMarkThePlaylistsToBeDeleted =>
-      'Należy zaznaczyć listy do usunięcia';
+      'Należy zaznaczyć playlisty do usunięcia';
 
   @override
   String get yourPrivacyChoicesHaveBeenUpdated =>
