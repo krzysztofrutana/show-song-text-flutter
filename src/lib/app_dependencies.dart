@@ -16,8 +16,8 @@ import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
 import 'package:pomocnik_wokalisty/services/audio_file_storage.dart';
 import 'package:pomocnik_wokalisty/services/library_backup_service.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
-import 'package:pomocnik_wokalisty/socket_connection/cubit/client_cubit/client_cubit.dart';
 import 'package:pomocnik_wokalisty/socket_connection/cubit/server_cubit/server_cubit.dart';
+import 'package:pomocnik_wokalisty/socket_connection/services/socket_client.dart';
 import 'package:pomocnik_wokalisty/webscraping/sources/tekstowo_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -46,6 +46,7 @@ class AppDependencies extends StatelessWidget {
         RepositoryProvider<RecordingService>.value(value: sl()),
         RepositoryProvider<InterstitialAdService>.value(value: sl()),
         RepositoryProvider<TekstowoService>.value(value: sl()),
+        RepositoryProvider<Client>.value(value: sl()),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -65,9 +66,6 @@ class AppDependencies extends StatelessWidget {
           ),
           BlocProvider(
             create: (_) => ServerCubit(server: sl(), networkMonitor: sl()),
-          ),
-          BlocProvider(
-            create: (_) => ClientCubit(client: sl(), prefs: sl()),
           ),
           BlocProvider(
             create: (_) => PresentationBloc(

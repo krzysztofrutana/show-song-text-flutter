@@ -87,12 +87,11 @@ void main() {
               RepositoryProvider<InterstitialAdService>(
                 create: (_) => InterstitialAdService(),
               ),
-              BlocProvider<ClientCubit>.value(value: mockClientCubit),
               BlocProvider<ClientScreenModeCubit>.value(
                 value: mockClientScreenModeCubit,
               ),
             ],
-            child: const ClientScreenMode(),
+            child: ClientScreenMode(cubit: mockClientCubit),
           ),
         ),
       );
@@ -124,12 +123,11 @@ void main() {
               RepositoryProvider<InterstitialAdService>(
                 create: (_) => InterstitialAdService(),
               ),
-              BlocProvider<ClientCubit>.value(value: mockClientCubit),
               BlocProvider<ClientScreenModeCubit>.value(
                 value: mockClientScreenModeCubit,
               ),
             ],
-            child: const ClientScreenMode(),
+            child: ClientScreenMode(cubit: mockClientCubit),
           ),
         ),
       );
@@ -151,12 +149,11 @@ void main() {
               RepositoryProvider<InterstitialAdService>(
                 create: (_) => InterstitialAdService(),
               ),
-              BlocProvider<ClientCubit>.value(value: mockClientCubit),
               BlocProvider<ClientScreenModeCubit>.value(
                 value: mockClientScreenModeCubit,
               ),
             ],
-            child: const ClientScreenMode(),
+            child: ClientScreenMode(cubit: mockClientCubit),
           ),
         ),
       );
@@ -274,10 +271,9 @@ void main() {
               RepositoryProvider<InterstitialAdService>(
                 create: (_) => InterstitialAdService(),
               ),
-              BlocProvider<ClientCubit>.value(value: mockClientCubit),
               BlocProvider<ClientScreenModeCubit>.value(value: screenCubit),
             ],
-            child: const ClientScreenMode(),
+            child: ClientScreenMode(cubit: mockClientCubit),
           ),
         ),
       );
@@ -325,12 +321,11 @@ void main() {
                 value: LocalStorage.instance,
               ),
               RepositoryProvider<InterstitialAdService>.value(value: ads),
-              BlocProvider<ClientCubit>.value(value: mockClientCubit),
               BlocProvider<ClientScreenModeCubit>.value(
                 value: mockClientScreenModeCubit,
               ),
             ],
-            child: const ClientScreenMode(),
+            child: ClientScreenMode(cubit: mockClientCubit),
           ),
         ),
       );

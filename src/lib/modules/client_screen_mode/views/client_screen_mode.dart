@@ -17,7 +17,10 @@ import 'package:pomocnik_wokalisty/socket_connection/services/socket_client.dart
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ClientScreenMode extends StatefulWidget {
-  const ClientScreenMode({super.key});
+  const ClientScreenMode({super.key, this.cubit});
+
+  /// Replaces the cubit the screen creates for itself (tests).
+  final ClientCubit? cubit;
 
   @override
   State<ClientScreenMode> createState() => _ClientScreenModeState();
@@ -39,7 +42,9 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
   void initState() {
     super.initState();
 
-    _clientCubit = context.read<ClientCubit>();
+    _clientCubit =
+        widget.cubit ??
+        ClientCubit(client: context.read(), prefs: context.read());
     _screenModeCubit = context.read<ClientScreenModeCubit>();
     _ads = context.read<InterstitialAdService>();
     _fontSize =
@@ -66,6 +71,7 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
     _dataSubscription?.cancel();
     _scrollController.dispose();
     _clientCubit.stop();
+    if (widget.cubit == null) _clientCubit.close();
     _screenModeCubit.clear();
     FullScreenHelper.instance.setFullScreen(false);
     WakelockHelper.instance.disable();
@@ -77,30 +83,33 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
-    return BlocListener<ClientCubit, ClientState>(
-      listenWhen: (previous, current) =>
-          !previous.connectionError && current.connectionError,
-      listener: (context, state) {
-        _showSetIpDialog(localizations.connectionFailedCheckIp);
-      },
-      child: BlocBuilder<ClientCubit, ClientState>(
-        builder: (context, state) => Scaffold(
-          appBar: AppBar(
-            actions: [
-              if (!state.isConnected && !state.connectionStarted)
-                IconButton(
-                  icon: const Icon(Icons.link),
-                  tooltip: localizations.connectionToTheServer,
-                  onPressed: () => _showSetIpDialog(null),
-                ),
-            ],
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => Navigator.of(context).pop(),
+    return BlocProvider.value(
+      value: _clientCubit,
+      child: BlocListener<ClientCubit, ClientState>(
+        listenWhen: (previous, current) =>
+            !previous.connectionError && current.connectionError,
+        listener: (context, state) {
+          _showSetIpDialog(localizations.connectionFailedCheckIp);
+        },
+        child: BlocBuilder<ClientCubit, ClientState>(
+          builder: (context, state) => Scaffold(
+            appBar: AppBar(
+              actions: [
+                if (!state.isConnected && !state.connectionStarted)
+                  IconButton(
+                    icon: const Icon(Icons.link),
+                    tooltip: localizations.connectionToTheServer,
+                    onPressed: () => _showSetIpDialog(null),
+                  ),
+              ],
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              title: Text(_title, overflow: TextOverflow.ellipsis, maxLines: 1),
             ),
-            title: Text(_title, overflow: TextOverflow.ellipsis, maxLines: 1),
+            body: _getBody(state, localizations),
           ),
-          body: _getBody(state, localizations),
         ),
       ),
     );
