@@ -23,6 +23,7 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
   Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
   bool _playing = false;
+  bool _completed = false;
   final List<StreamSubscription<dynamic>> _subscriptions = [];
 
   @override
@@ -39,6 +40,7 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
       _position = Duration.zero;
       _duration = Duration.zero;
       _playing = false;
+      _completed = false;
       _subscribe();
     }
   }
@@ -57,7 +59,11 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
         (dur) => _update(() => _duration = dur ?? Duration.zero),
       ),
       player.playerStateStream.listen(
-        (state) => _update(() => _playing = state.playing),
+        (state) => _update(() {
+          _completed = state.processingState == ProcessingState.completed;
+          // A finished track stays "playing" in just_audio - show Play.
+          _playing = state.playing && !_completed;
+        }),
       ),
     ]);
   }
@@ -89,10 +95,14 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
                 : AppLocalizations.of(context)!.play,
             icon: Icon(_playing ? Icons.pause : Icons.play_arrow),
             onPressed: () {
+              final player = widget.player;
               if (_playing) {
-                widget.player.pause();
+                player.pause();
+              } else if (_completed) {
+                // Play again from the start.
+                player.seek(Duration.zero).then((_) => player.play());
               } else {
-                widget.player.play();
+                player.play();
               }
             },
           ),
