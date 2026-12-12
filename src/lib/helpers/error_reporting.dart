@@ -49,8 +49,15 @@ abstract final class ErrorReporting {
     StackTrace? stackTrace, {
     required bool fatal,
   }) {
+    final label = fatal ? 'Uncaught error' : 'Error';
+    if (kReleaseMode) {
+      // `developer.log` reaches only a debugger - in a release build
+      // `debugPrint` is what lands in logcat (`adb logcat -s flutter`).
+      debugPrint('pomocnik_wokalisty: $label: $error\n${stackTrace ?? ''}');
+      return;
+    }
     developer.log(
-      fatal ? 'Uncaught error' : 'Error',
+      label,
       name: 'pomocnik_wokalisty',
       error: error,
       stackTrace: stackTrace,
