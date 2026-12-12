@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pomocnik_wokalisty/helpers/name_compare.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
 import 'package:pomocnik_wokalisty/helpers/search_text.dart';
 import 'package:pomocnik_wokalisty/helpers/uuid_timestamp_helper.dart';
@@ -140,18 +141,20 @@ class SongsListComponentBloc
         );
         break;
       case SongsSortOption.artistAndTitle:
-        sortedSongs.sort((a, b) {
-          final authorCompare = a.author.toLowerCase().compareTo(
-            b.author.toLowerCase(),
-          );
-          if (authorCompare != 0) return authorCompare;
-          return a.title.toLowerCase().compareTo(b.title.toLowerCase());
-        });
+        // Keys computed once per song, not in every comparison.
+        final keys = {
+          for (final song in songs)
+            song.uuid:
+                '${nameSortKey(song.author)}\u0000'
+                '${nameSortKey(song.title)}',
+        };
+        sortedSongs.sort((a, b) => keys[a.uuid]!.compareTo(keys[b.uuid]!));
         break;
       case SongsSortOption.title:
-        sortedSongs.sort(
-          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
-        );
+        final keys = {
+          for (final song in songs) song.uuid: nameSortKey(song.title),
+        };
+        sortedSongs.sort((a, b) => keys[a.uuid]!.compareTo(keys[b.uuid]!));
         break;
     }
     return sortedSongs;
