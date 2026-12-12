@@ -6,8 +6,10 @@ import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/help/views/help_view.dart';
 import 'package:pomocnik_wokalisty/modules/navigations/drawer/bloc/navigation_drawer_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/navigations/drawer/navigation_drawer.dart';
+import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/playlists_list_view.dart';
 import 'package:pomocnik_wokalisty/modules/presentation_settings/views/presentation_settings_view.dart';
+import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/songs_list_view.dart';
 
 class Home extends StatefulWidget {
@@ -74,6 +76,7 @@ class _MyHomePageState extends State<MyHomePage> {
         if (didPop) {
           return;
         }
+        if (_stepBack(context)) return;
         final shouldPop = await _showBackDialog(context) ?? false;
         if (context.mounted && shouldPop) {
           SystemNavigator.pop();
@@ -81,6 +84,33 @@ class _MyHomePageState extends State<MyHomePage> {
       },
       child: const Home(),
     );
+  }
+
+  /// Back first undoes what is open inside Home - a selection, then a page
+  /// other than the song list. Returns whether it did something; only on
+  /// the plain song list does Back offer to leave the app.
+  bool _stepBack(BuildContext context) {
+    final page = context.read<NavigationDrawerBloc>().state.navigationPage;
+    switch (page) {
+      case NavigationPage.songsList:
+        final songs = context.read<SongsListComponentBloc>();
+        if (!songs.state.chooseSongs) return false;
+        songs.add(ClearSelectedSongs());
+      case NavigationPage.playlistList:
+        final playlists = context.read<PlaylistsListComponentBloc>();
+        if (playlists.state.choosePlaylists) {
+          playlists.add(ClearSelectedPlaylists());
+        } else {
+          context.read<NavigationDrawerBloc>().add(
+            NavigateToEvent(NavigationPage.songsList),
+          );
+        }
+      case NavigationPage.serverSettings || NavigationPage.help:
+        context.read<NavigationDrawerBloc>().add(
+          NavigateToEvent(NavigationPage.songsList),
+        );
+    }
+    return true;
   }
 
   Future<bool?> _showBackDialog(BuildContext context) {

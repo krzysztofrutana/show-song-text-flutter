@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_fullscreen/flutter_fullscreen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
@@ -14,6 +15,8 @@ import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
 import 'package:pomocnik_wokalisty/hive_registrar.g.dart';
 import 'package:pomocnik_wokalisty/injection_container.dart' as di;
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
+import 'package:pomocnik_wokalisty/modules/home.dart';
+import 'package:pomocnik_wokalisty/modules/navigations/drawer/bloc/navigation_drawer_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/recording_model.dart';
@@ -169,5 +172,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Koncert'), findsOneWidget);
+  });
+
+  testWidgets('Back returns to the song list before offering to leave', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      AppDependencies(
+        child: MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          routerConfig: createAppRouter(initialLocation: AppRoutes.home),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final drawer = tester
+        .element(find.byType(Home))
+        .read<NavigationDrawerBloc>();
+
+    drawer.add(NavigateToEvent(NavigationPage.help));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(drawer.state.navigationPage, NavigationPage.songsList);
+    expect(find.text('Exit the application'), findsNothing);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Exit the application'), findsOneWidget);
   });
 }
