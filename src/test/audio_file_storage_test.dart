@@ -9,6 +9,13 @@ import 'helpers/mocks.dart';
 
 class SongFake extends Fake implements Song {}
 
+extension<T> on Stream<T> {
+  Stream<T> followedBy(Stream<T> next) async* {
+    yield* this;
+    yield* next;
+  }
+}
+
 void main() {
   setUpAll(() => registerFallbackValue(SongFake()));
 
@@ -37,14 +44,47 @@ void main() {
     expect(await storage.isStored(stored), isTrue);
   });
 
-  test('leaves stored files and content URIs as they are', () async {
+  test('leaves stored files as they are', () async {
     final stored = await storage.store('s1', picked.path);
 
     expect(await storage.store('s1', stored), stored);
-    expect(
-      await storage.store('s1', 'content://media/audio/1'),
-      'content://media/audio/1',
+  });
+
+  test('writes a picked document from its byte stream', () async {
+    final stored = await storage.storeStream(
+      's1',
+      Stream.fromIterable([
+        [1, 2],
+        [3],
+      ]),
+      fileName: 'Song.MP3',
     );
+
+    expect(stored, startsWith('${storageDir.path}/s1-'));
+    expect(stored, endsWith('.MP3'));
+    expect(await File(stored).readAsBytes(), [1, 2, 3]);
+  });
+
+  test('drops an odd extension of a picked document', () async {
+    final stored = await storage.storeStream(
+      's1',
+      Stream.value([1]),
+      fileName: 'song.mp3 (copy)',
+    );
+
+    expect(stored.split('/').last, isNot(contains('.')));
+  });
+
+  test('a failed stream leaves no partial file', () async {
+    final data = Stream<List<int>>.fromIterable([
+      [1],
+    ]).followedBy(Stream.error(const FileSystemException('read failed')));
+
+    await expectLater(
+      storage.storeStream('s1', data, fileName: 'song.mp3'),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(storageDir.listSync(), isEmpty);
   });
 
   test('deletes only its own files', () async {

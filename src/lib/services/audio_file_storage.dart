@@ -24,19 +24,45 @@ class AudioFileStorage {
 
   /// Copies the audio file at [sourcePath] for the song [songId] and returns
   /// the path of the copy. Returns [sourcePath] unchanged when it is already
-  /// stored here or is a `content://` URI (which cannot be copied as a file).
+  /// stored here.
   Future<String> store(String songId, String sourcePath) async {
-    if (sourcePath.startsWith('content://')) return sourcePath;
     if (await isStored(sourcePath)) return sourcePath;
-
-    final dir = await _directory();
-    if (!await dir.exists()) await dir.create(recursive: true);
-
-    // A new name for every copy - the previous file may still be played.
-    final stamp = DateTime.now().microsecondsSinceEpoch;
-    final target = '${dir.path}/$songId-$stamp${_extension(sourcePath)}';
+    final target = await _newTarget(songId, _extension(sourcePath));
     await File(sourcePath).copy(target);
     return target;
+  }
+
+  /// Writes [data] - a picked document without a file path, such as an
+  /// Android `content://` URI, whose access ends with the app process - as
+  /// the audio file of [songId] and returns its path. [fileName] gives the
+  /// extension. A failed write leaves no partial file behind.
+  Future<String> storeStream(
+    String songId,
+    Stream<List<int>> data, {
+    String? fileName,
+  }) async {
+    final target = await _newTarget(
+      songId,
+      fileName == null ? '' : _extension(fileName),
+    );
+    final sink = File(target).openWrite();
+    try {
+      await sink.addStream(data);
+      await sink.close();
+    } catch (_) {
+      await sink.close().catchError((Object _) {});
+      await FileHelper.tryDelete(target);
+      rethrow;
+    }
+    return target;
+  }
+
+  Future<String> _newTarget(String songId, String extension) async {
+    final dir = await _directory();
+    if (!await dir.exists()) await dir.create(recursive: true);
+    // A new name for every copy - the previous file may still be played.
+    final stamp = DateTime.now().microsecondsSinceEpoch;
+    return '${dir.path}/$songId-$stamp$extension';
   }
 
   /// Deletes [path] if it is a file kept by this storage - files elsewhere
@@ -51,7 +77,7 @@ class AudioFileStorage {
   Future<void> migrate(SongsRepository songsRepository) async {
     for (final song in songsRepository.getAllSongs()) {
       final path = song.audioFilePath;
-      if (path == null || path.startsWith('content://')) continue;
+      if (path == null) continue;
       try {
         if (await isStored(path) || !await File(path).exists()) continue;
         final stored = await store(song.uuid, path);
@@ -71,10 +97,14 @@ class AudioFileStorage {
     }
   }
 
+  static final _plainExtension = RegExp(r'^\.[A-Za-z0-9]{1,10}$');
+
   static String _extension(String path) {
     final name = path.split(Platform.pathSeparator).last;
     final dot = name.lastIndexOf('.');
-    return dot > 0 ? name.substring(dot) : '';
+    final extension = dot > 0 ? name.substring(dot) : '';
+    // Names of picked documents come from other apps - keep plain ones only.
+    return _plainExtension.hasMatch(extension) ? extension : '';
   }
 
   static Future<Directory> _defaultDirectory() async {
