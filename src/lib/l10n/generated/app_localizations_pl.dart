@@ -528,6 +528,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get recordingSaveError => 'Nie udało się zapisać nagrania';
 
   @override
+  String get recordingSaved => 'Nagranie zapisane';
+
+  @override
   String get recordings => 'Nagrania';
 
   @override

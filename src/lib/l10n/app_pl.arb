@@ -189,6 +189,7 @@
     "record": "Nagraj",
     "recordingInProgress": "Trwa nagrywanie",
     "recordingSaveError": "Nie udało się zapisać nagrania",
+    "recordingSaved": "Nagranie zapisane",
     "recordings": "Nagrania",
     "recordingsList": "Lista nagrań",
     "removeAudioFile": "Usuń plik audio",

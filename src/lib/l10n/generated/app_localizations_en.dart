@@ -524,6 +524,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordingSaveError => 'Failed to save recording';
 
   @override
+  String get recordingSaved => 'Recording saved';
+
+  @override
   String get recordings => 'Recordings';
 
   @override

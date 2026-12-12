@@ -1010,6 +1010,12 @@ abstract class AppLocalizations {
   /// **'Nie udało się zapisać nagrania'**
   String get recordingSaveError;
 
+  /// No description provided for @recordingSaved.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nagranie zapisane'**
+  String get recordingSaved;
+
   /// No description provided for @recordings.
   ///
   /// In pl, this message translates to:

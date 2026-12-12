@@ -189,6 +189,7 @@
     "record": "Record",
     "recordingInProgress": "Recording in progress",
     "recordingSaveError": "Failed to save recording",
+    "recordingSaved": "Recording saved",
     "recordings": "Recordings",
     "recordingsList": "Recordings list",
     "removeAudioFile": "Remove the audio file",

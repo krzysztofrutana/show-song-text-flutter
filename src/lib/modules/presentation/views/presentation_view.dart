@@ -8,6 +8,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/audio_url_helper.dart';
+import 'package:pomocnik_wokalisty/helpers/duration_format.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
@@ -180,87 +181,98 @@ class _PresentationViewState extends State<PresentationView> {
     return BlocProvider.value(
       value: _recordingCubit,
       child: RecordingErrorListener(
-        child: Focus(
-          autofocus: true,
-          onKeyEvent: _onKeyEvent,
-          child: PopScope(
-            canPop: false,
-            onPopInvokedWithResult: (didPop, _) async {
-              if (didPop) return;
-              if (await confirmLeavingRecording(context, _recordingCubit) &&
-                  context.mounted) {
-                Navigator.of(context).pop();
-              }
-            },
-            child: SafeArea(
-              child: Scaffold(
-                appBar: AppBar(
-                  leading: BackButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
+        child: BlocListener<RecordingCubit, RecordingState>(
+          // Confirms a finished take - no ad here, an audience may watch.
+          listenWhen: (previous, current) =>
+              previous.isRecording && !current.isRecording && !current.failed,
+          listener: (context, _) => UIHelper.showSuccessSnackBar(
+            context,
+            AppLocalizations.of(context)!.recordingSaved,
+          ),
+          child: Focus(
+            autofocus: true,
+            onKeyEvent: _onKeyEvent,
+            child: PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) async {
+                if (didPop) return;
+                if (await confirmLeavingRecording(context, _recordingCubit) &&
+                    context.mounted) {
+                  Navigator.of(context).pop();
+                }
+              },
+              child: SafeArea(
+                child: Scaffold(
+                  appBar: AppBar(
+                    leading: BackButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                    title: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            currentPage?.title ?? "",
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                        ),
+                        if (_pages.length > 1 && currentPage != null) ...[
+                          const SizedBox(width: 8),
+                          Text(
+                            '${currentPage.songNumber}/${currentPage.totalSongsCount}',
+                            style: const TextStyle(fontSize: 18),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-                  title: Row(
+                  body: Column(
                     children: [
                       Expanded(
-                        child: Text(
-                          currentPage?.title ?? "",
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+                          child: _pages.isEmpty
+                              ? Center(
+                                  child: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    )!.noTextToDisplay,
+                                  ),
+                                )
+                              : PageView.builder(
+                                  controller: _pageViewController,
+                                  itemCount: _pages.length,
+                                  onPageChanged: (index) {
+                                    setState(() => _currentIndex = index);
+                                    _onCurrentPageChanged();
+                                  },
+                                  itemBuilder: (context, index) =>
+                                      _buildPage(index),
+                                ),
                         ),
                       ),
-                      if (_pages.length > 1 && currentPage != null) ...[
-                        const SizedBox(width: 8),
-                        Text(
-                          '${currentPage.songNumber}/${currentPage.totalSongsCount}',
-                          style: const TextStyle(fontSize: 18),
-                        ),
-                      ],
+                      _buildAudioSection(),
                     ],
                   ),
-                ),
-                body: Column(
-                  children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
-                        child: _pages.isEmpty
-                            ? Center(
-                                child: Text(
-                                  AppLocalizations.of(context)!.noTextToDisplay,
-                                ),
-                              )
-                            : PageView.builder(
-                                controller: _pageViewController,
-                                itemCount: _pages.length,
-                                onPageChanged: (index) {
-                                  setState(() => _currentIndex = index);
-                                  _onCurrentPageChanged();
-                                },
-                                itemBuilder: (context, index) =>
-                                    _buildPage(index),
-                              ),
+                  bottomNavigationBar: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      IconButton(
+                        tooltip: AppLocalizations.of(context)!.previousSong,
+                        icon: const Icon(Icons.first_page),
+                        onPressed: currentPage?.previousSongExist ?? false
+                            ? _handlePreviousSong
+                            : null,
                       ),
-                    ),
-                    _buildAudioSection(),
-                  ],
-                ),
-                bottomNavigationBar: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(
-                      tooltip: AppLocalizations.of(context)!.previousSong,
-                      icon: const Icon(Icons.first_page),
-                      onPressed: currentPage?.previousSongExist ?? false
-                          ? _handlePreviousSong
-                          : null,
-                    ),
-                    IconButton(
-                      tooltip: AppLocalizations.of(context)!.nextSong,
-                      icon: const Icon(Icons.last_page),
-                      onPressed: currentPage?.nextSongExist ?? false
-                          ? _handleNextSong
-                          : null,
-                    ),
-                  ],
+                      IconButton(
+                        tooltip: AppLocalizations.of(context)!.nextSong,
+                        icon: const Icon(Icons.last_page),
+                        onPressed: currentPage?.nextSongExist ?? false
+                            ? _handleNextSong
+                            : null,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -503,24 +515,41 @@ class _PresentationViewState extends State<PresentationView> {
           ),
         IconButton(
           icon: const Icon(Icons.mic, size: 28),
-          onPressed: () =>
-              setState(() => _showRecordingPanel = !_showRecordingPanel),
+          onPressed: () {
+            // The panel holds the only sign of a running take - it stays
+            // until the take is stopped.
+            if (_recordingCubit.state.isRecording) return;
+            setState(() => _showRecordingPanel = !_showRecordingPanel);
+          },
           tooltip: loc.recordings,
         ),
         if (_showRecordingPanel) ...[
           BlocBuilder<RecordingCubit, RecordingState>(
             bloc: _recordingCubit,
             buildWhen: (previous, current) =>
-                previous.isRecording != current.isRecording,
-            builder: (context, state) => IconButton(
-              icon: Icon(
-                state.isRecording
-                    ? Icons.stop_circle_outlined
-                    : Icons.fiber_manual_record,
-                color: Theme.of(context).colorScheme.error,
-              ),
-              onPressed: () => _recordingCubit.toggle(song.uuid),
-              tooltip: state.isRecording ? loc.stopRecording : loc.record,
+                previous.isRecording != current.isRecording ||
+                previous.elapsed != current.elapsed,
+            builder: (context, state) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (state.isRecording)
+                  Text(
+                    formatDuration(state.elapsed),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                IconButton(
+                  icon: Icon(
+                    state.isRecording
+                        ? Icons.stop_circle_outlined
+                        : Icons.fiber_manual_record,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  onPressed: () => _recordingCubit.toggle(song.uuid),
+                  tooltip: state.isRecording ? loc.stopRecording : loc.record,
+                ),
+              ],
             ),
           ),
           IconButton(
