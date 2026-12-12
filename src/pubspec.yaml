@@ -17,7 +17,6 @@ dependencies:
   auto_size_text: ^3.0.0
   collection: ^1.18.0
   connectivity_plus: ^7.1.1
-  country_flags: ^4.0.1
   encoder: ^1.0.0
   equatable: ^2.0.7
   file_picker: ^13.5.0
@@ -67,22 +66,11 @@ flutter:
 
   assets:
     - assets/images/logo/logo.png
-    - assets/images/icons/connectionSettings.png
     - assets/images/icons/delete.png
-    - assets/images/icons/downArrow.png
-    - assets/images/icons/edit.png
-    - assets/images/icons/minus.png
     - assets/images/icons/note.png
     - assets/images/icons/playlist.png
-    - assets/images/icons/plus.png
-    - assets/images/icons/plusRed.png
     - assets/images/icons/presentation.png
-    - assets/images/icons/save.png
-    - assets/images/icons/search.png
-    - assets/images/icons/selected_circle.png
     - assets/images/icons/settings.png
-    - assets/images/icons/unselected_circle.png
-    - assets/images/icons/upArrow.png
     - assets/markdown/privacy_policy_en.md
     - assets/markdown/privacy_policy_pl.md
     - assets/markdown/terms_and_conditions_en.md

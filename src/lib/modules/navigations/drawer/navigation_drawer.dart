@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:async_preferences/async_preferences.dart';
 import 'package:auto_size_text/auto_size_text.dart';
-import 'package:country_flags/country_flags.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -31,21 +30,15 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
   late final Future<String> _versionFuture;
 
   final List<DropdownMenuEntry<String>> _supportedLanguageList = [
-    DropdownMenuEntry<String>(
+    const DropdownMenuEntry<String>(
       value: 'pl',
       label: "PL",
-      leadingIcon: CountryFlag.fromLanguageCode(
-        'pl',
-        theme: const ImageTheme(shape: Circle(), height: 25, width: 25),
-      ),
+      leadingIcon: _Flag('pl', size: 25),
     ),
-    DropdownMenuEntry<String>(
+    const DropdownMenuEntry<String>(
       value: 'en',
       label: "EN",
-      leadingIcon: CountryFlag.fromLanguageCode(
-        'en',
-        theme: const ImageTheme(shape: Circle(), height: 25, width: 25),
-      ),
+      leadingIcon: _Flag('en', size: 25),
     ),
   ];
 
@@ -194,10 +187,7 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
   }
 
   Widget _getSelectedLanguageIcon(String languageCode) {
-    return CountryFlag.fromLanguageCode(
-      languageCode,
-      theme: const ImageTheme(shape: Circle(), height: 18, width: 18),
-    );
+    return _Flag(languageCode, size: 18);
   }
 
   Widget _makeHeaderItem(BuildContext context) {
@@ -208,7 +198,12 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
           const Align(
             alignment: Alignment.topCenter,
             child: CircleAvatar(
-              backgroundImage: AssetImage('assets/images/logo/logo.png'),
+              // The logo file is ~2000 px - decoding it at full size took
+              // ~15 MB of memory for a 70 dp avatar.
+              backgroundImage: ResizeImage(
+                AssetImage('assets/images/logo/logo.png'),
+                width: 256,
+              ),
               radius: 35,
             ),
           ),
@@ -524,4 +519,23 @@ class _NavigationItem {
   final void Function(BuildContext context)? action;
   final String title;
   final Widget icon;
+}
+
+/// The flag of a language as an emoji - a flag package bundled megabytes
+/// of images to show two of them.
+class _Flag extends StatelessWidget {
+  const _Flag(this.languageCode, {required this.size});
+
+  final String languageCode;
+  final double size;
+
+  static const _emoji = {'pl': '🇵🇱', 'en': '🇬🇧'};
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      _emoji[languageCode] ?? '🏳️',
+      style: TextStyle(fontSize: size * 0.8, height: 1),
+    );
+  }
 }
