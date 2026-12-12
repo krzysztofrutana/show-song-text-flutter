@@ -55,7 +55,7 @@ jobs:
 
       # Raise the minimum when coverage grows - it only guards against drops.
       - name: Check coverage
-        run: dart run tool/check_coverage.dart 55
+        run: dart run tool/check_coverage.dart 75
 
       # Catches Gradle, manifest and Kotlin errors the Dart checks miss.
       - name: Build APK
