@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:encoder/encoder.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +11,7 @@ import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/local_storage.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
+import 'package:pomocnik_wokalisty/modules/presentation/models/send_to_client_model.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
 import 'package:pomocnik_wokalisty/socket_connection/cubit/server_cubit/server_cubit.dart';
@@ -114,6 +116,27 @@ void main() {
 
       expect(find.byType(PageView), findsOneWidget);
       expect(find.textContaining('30 raz'), findsWidgets);
+    });
+    testWidgets('clears the connected screens when it ends', (tester) async {
+      when(
+        () => serverCubit.state,
+      ).thenReturn(const ServerState(serverStarted: true));
+
+      await pumpPresentation(tester, presentationBlock, serverCubit);
+      await tester.pumpAndSettle();
+
+      verifyNever(() => ads.maybeShow());
+      await tester.pumpWidget(const SizedBox());
+
+      // An ad may come only when the presentation is over.
+      verify(() => ads.maybeShow()).called(1);
+      final sent = verify(
+        () => serverCubit.send(captureAny()),
+      ).captured.cast<String>();
+      expect(
+        SendToClientModel.tryDecode(Encoder.encodeString(sent.last)),
+        const SendToClientModel(text: '', title: ''),
+      );
     });
   });
 

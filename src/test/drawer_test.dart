@@ -4,7 +4,7 @@ import 'package:pomocnik_wokalisty/modules/navigations/drawer/bloc/navigation_dr
 
 void main() {
   blocTest<NavigationDrawerBloc, NavigationDrawerState>(
-    'Emits [NavDrawerState] when NavigateTo(NavItem.page_five) is added',
+    'navigating to a page makes it the current one',
     build: () => NavigationDrawerBloc(),
     act: (bloc) async => bloc.add(NavigateToEvent(NavigationPage.help)),
     expect: () => [isA<NavigationDrawerState>()],
