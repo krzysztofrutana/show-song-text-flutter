@@ -188,4 +188,73 @@ void main() {
     }
     expect(songs.songs, isEmpty);
   });
+
+  test(
+    'a damaged entry rejects the whole file before anything is written',
+    () async {
+      final json = jsonEncode({
+        'format': LibraryBackupService.format,
+        'version': 1,
+        'songs': [
+          {'uuid': 'ok', 'title': 'Fine', 'author': 'A', 'text': 'x'},
+          {'uuid': 'x' * 300, 'title': 'Too long id', 'text': 'x'},
+          {'uuid': 'empty', 'title': '  ', 'text': 'x'},
+        ],
+      });
+
+      await expectLater(
+        service.importJson(json),
+        throwsA(isA<InvalidBackupException>()),
+      );
+      expect(songs.songs, isEmpty);
+    },
+  );
+
+  test('an update never gives a song the title of another one', () async {
+    songs.songs['s1'] = song;
+    songs.songs['s2'] = const Song(
+      uuid: 's2',
+      title: 'Taken',
+      author: 'A',
+      text: 'x',
+    );
+    final json = jsonEncode({
+      'format': LibraryBackupService.format,
+      'version': 1,
+      'songs': [
+        {'uuid': 's1', 'title': 'taken ', 'author': 'A', 'text': 'y'},
+      ],
+    });
+
+    final result = await service.importJson(json);
+
+    expect(result.skipped, 1);
+    expect(songs.songs['s1']!.title, song.title);
+  });
+
+  test('only web audio links are imported', () async {
+    final json = jsonEncode({
+      'format': LibraryBackupService.format,
+      'version': 1,
+      'songs': [
+        {
+          'uuid': 'a',
+          'title': 'Local',
+          'text': 'x',
+          'audioUrl': 'file:///sdcard/secret.mp3',
+        },
+        {
+          'uuid': 'b',
+          'title': 'Web',
+          'text': 'x',
+          'audioUrl': 'https://example.com/a.mp3',
+        },
+      ],
+    });
+
+    await service.importJson(json);
+
+    expect(songs.songs['a']!.audioUrl, isNull);
+    expect(songs.songs['b']!.audioUrl, 'https://example.com/a.mp3');
+  });
 }

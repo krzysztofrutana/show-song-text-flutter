@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:pomocnik_wokalisty/helpers/name_compare.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
@@ -55,6 +56,13 @@ class LibraryBackupService {
   static const format = 'pomocnik-wokalisty-library';
   static const version = 1;
 
+  /// Larger files are not backups - a library of a thousand songs takes a few
+  /// megabytes. Reading a huge file would only freeze or kill the app.
+  static const maxFileBytes = 20 * 1024 * 1024;
+
+  /// Hive keys (the ids) cannot be longer.
+  static const _maxIdLength = 255;
+
   /// Suggested name of the exported file.
   String fileName() {
     final date = _now().toIso8601String().substring(0, 10);
@@ -92,14 +100,22 @@ class LibraryBackupService {
   /// * an item with the same id is updated from the file (a song keeps its
   ///   audio file and its download when the link did not change),
   /// * a song with the same title but another id is the same song - it is
-  ///   kept as it is and the file's playlists point to it,
+  ///   kept as it is and the file's playlists point to it (also when an
+  ///   update would give a song the title of another one),
   /// * a playlist with the same name but another id is kept as it is,
   /// * everything else is added.
+  ///
+  /// The whole file is checked before anything is written, so a damaged
+  /// file never leaves a half-imported library.
   ///
   /// Throws [InvalidBackupException] when [json] is not a backup of this app
   /// or is newer than this app understands.
   Future<ImportResult> importJson(String json) async {
-    final backup = _parse(json);
+    if (json.length > maxFileBytes) {
+      throw const InvalidBackupException('too large');
+    }
+    // Parsing a large file would freeze the screen.
+    final backup = await Isolate.run(() => _parse(json));
 
     var songsAdded = 0;
     var songsUpdated = 0;
@@ -109,10 +125,23 @@ class LibraryBackupService {
 
     // Imported song id -> id of the song in the library.
     final songIds = <String, String>{};
-    final localSongs = _songsRepository.getAllSongs();
+    // Normalized title -> id of the library song with that title.
+    final titles = {
+      for (final song in _songsRepository.getAllSongs())
+        _nameKey(song.title): song.uuid,
+    };
 
     for (final imported in backup.songs) {
       final existing = _songsRepository.getSong(imported.uuid);
+      final sameTitleId = titles[_nameKey(imported.title)];
+      if (existing != null &&
+          sameTitleId != null &&
+          sameTitleId != existing.uuid) {
+        // The new title belongs to another song - titles stay unique.
+        songIds[imported.uuid] = existing.uuid;
+        skipped++;
+        continue;
+      }
       if (existing != null) {
         final linkChanged = existing.audioUrl != imported.audioUrl;
         await _songsRepository.updateSong(
@@ -125,27 +154,29 @@ class LibraryBackupService {
             clearAudioCache: linkChanged,
           ),
         );
+        titles.remove(_nameKey(existing.title));
+        titles[_nameKey(imported.title)] = imported.uuid;
         songIds[imported.uuid] = imported.uuid;
         songsUpdated++;
         continue;
       }
 
-      final sameTitle = localSongs
-          .where((song) => isSameName(song.title, imported.title))
-          .firstOrNull;
-      if (sameTitle != null) {
-        songIds[imported.uuid] = sameTitle.uuid;
+      if (sameTitleId != null) {
+        songIds[imported.uuid] = sameTitleId;
         skipped++;
         continue;
       }
 
       await _songsRepository.addSong(imported);
-      localSongs.add(imported);
+      titles[_nameKey(imported.title)] = imported.uuid;
       songIds[imported.uuid] = imported.uuid;
       songsAdded++;
     }
 
-    final localPlaylists = _playlistsRepository.getAllPlaylists();
+    final playlistNames = {
+      for (final playlist in _playlistsRepository.getAllPlaylists())
+        _nameKey(playlist.name),
+    };
     for (final imported in backup.playlists) {
       // Songs missing in both the file and the library are left out.
       final songsIds = [
@@ -159,12 +190,12 @@ class LibraryBackupService {
         playlistsUpdated++;
         continue;
       }
-      if (localPlaylists.any((p) => isSameName(p.name, imported.name))) {
+      if (playlistNames.contains(_nameKey(imported.name))) {
         skipped++;
         continue;
       }
       await _playlistsRepository.addPlaylist(playlist);
-      localPlaylists.add(playlist);
+      playlistNames.add(_nameKey(imported.name));
       playlistsAdded++;
     }
 
@@ -177,7 +208,10 @@ class LibraryBackupService {
     );
   }
 
-  ({List<Song> songs, List<Playlist> playlists}) _parse(String json) {
+  /// The key under which names are the same for [isSameName].
+  static String _nameKey(String name) => name.trim().toLowerCase();
+
+  static ({List<Song> songs, List<Playlist> playlists}) _parse(String json) {
     final Object? data;
     try {
       data = jsonDecode(json);
@@ -196,18 +230,18 @@ class LibraryBackupService {
       final songs = [
         for (final item in data['songs'] as List? ?? const [])
           Song(
-            uuid: (item as Map)['uuid'] as String,
-            title: item['title'] as String,
-            author: item['author'] as String? ?? '',
+            uuid: _id((item as Map)['uuid']),
+            title: _name(item['title']),
+            author: (item['author'] as String? ?? '').trim(),
             text: item['text'] as String? ?? '',
-            audioUrl: item['audioUrl'] as String?,
+            audioUrl: _audioUrl(item['audioUrl'] as String?),
           ),
       ];
       final playlists = [
         for (final item in data['playlists'] as List? ?? const [])
           Playlist(
-            uuid: (item as Map)['uuid'] as String,
-            name: item['name'] as String,
+            uuid: _id((item as Map)['uuid']),
+            name: _name(item['name']),
             songsIds: [
               for (final id in item['songsIds'] as List? ?? const [])
                 id as String,
@@ -218,5 +252,28 @@ class LibraryBackupService {
     } on TypeError {
       throw const InvalidBackupException('damaged file');
     }
+  }
+
+  static String _id(Object? value) {
+    final id = value as String;
+    if (id.isEmpty || id.length > _maxIdLength) {
+      throw const InvalidBackupException('damaged file');
+    }
+    return id;
+  }
+
+  static String _name(Object? value) {
+    final name = (value as String).trim();
+    if (name.isEmpty) throw const InvalidBackupException('damaged file');
+    return name;
+  }
+
+  /// Only web links - a backup must not point the player at device files or
+  /// other schemes.
+  static String? _audioUrl(String? value) {
+    final url = value?.trim();
+    if (url == null || url.isEmpty) return null;
+    final scheme = Uri.tryParse(url)?.scheme;
+    return scheme == 'https' || scheme == 'http' ? url : null;
   }
 }

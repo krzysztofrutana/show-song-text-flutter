@@ -50,6 +50,9 @@ abstract final class LibraryBackupActions {
       // the content is checked instead.
       final file = await FilePicker.pickFile();
       if (file == null) return;
+      if ((await file.length() ?? 0) > LibraryBackupService.maxFileBytes) {
+        throw const InvalidBackupException('too large');
+      }
       final json = utf8.decode(await file.readAsBytes(), allowMalformed: true);
       final result = await service.importJson(json);
       if (!context.mounted) return;
