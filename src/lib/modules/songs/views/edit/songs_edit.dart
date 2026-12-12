@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/ads/ad_banner.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
+import 'package:pomocnik_wokalisty/helpers/action_bar.dart';
 import 'package:pomocnik_wokalisty/helpers/audio_url_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
@@ -140,6 +141,15 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
                       localizations.editSong,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
+                    // Away from Save in the action row below.
+                    actions: [
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        color: Theme.of(context).colorScheme.error,
+                        tooltip: localizations.delete,
+                        onPressed: () => _confirmDelete(context, cubit),
+                      ),
+                    ],
                   ),
                   body: ReadableWidth(
                     child: Column(
@@ -160,80 +170,26 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
                                           CrossAxisAlignment.stretch,
                                       children: [
                                         Expanded(
-                                          child: ElevatedButton(
+                                          child: ActionBarButton(
                                             onPressed: () =>
                                                 _onSearchClick(context, cubit),
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: Theme.of(
-                                                context,
-                                              ).scaffoldBackgroundColor,
-                                              foregroundColor: Theme.of(
-                                                context,
-                                              ).colorScheme.onSurface,
-                                              elevation: 0,
-                                              shape:
-                                                  const RoundedRectangleBorder(),
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    vertical: 12,
-                                                  ),
-                                            ),
-                                            child: Column(
-                                              children: [
-                                                const Icon(Icons.search),
-                                                const SizedBox(height: 4),
-                                                Text(
-                                                  localizations.search,
-                                                  textAlign: TextAlign.center,
-                                                  overflow:
-                                                      TextOverflow.visible,
-                                                  style: Theme.of(
-                                                    context,
-                                                  ).textTheme.labelMedium,
-                                                ),
-                                              ],
-                                            ),
+                                            icon: const Icon(Icons.search),
+                                            label: localizations.search,
                                           ),
                                         ),
                                         Expanded(
-                                          child: ElevatedButton(
+                                          child: ActionBarButton(
                                             onPressed: () =>
                                                 _showAddToPlaylistModal(
                                                   context,
                                                   cubit,
                                                   state.uuid,
                                                 ),
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: Theme.of(
-                                                context,
-                                              ).scaffoldBackgroundColor,
-                                              foregroundColor: Theme.of(
-                                                context,
-                                              ).colorScheme.onSurface,
-                                              elevation: 0,
-                                              shape:
-                                                  const RoundedRectangleBorder(),
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    vertical: 12,
-                                                  ),
+                                            icon: const Icon(
+                                              Icons.playlist_add,
                                             ),
-                                            child: Column(
-                                              children: [
-                                                const Icon(Icons.playlist_add),
-                                                const SizedBox(height: 4),
-                                                Text(
-                                                  localizations
-                                                      .addToPlaylistSentence,
-                                                  textAlign: TextAlign.center,
-                                                  overflow:
-                                                      TextOverflow.visible,
-                                                  style: Theme.of(
-                                                    context,
-                                                  ).textTheme.labelMedium,
-                                                ),
-                                              ],
-                                            ),
+                                            label: localizations
+                                                .addToPlaylistSentence,
                                           ),
                                         ),
                                         Expanded(
@@ -242,7 +198,7 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
                                           ),
                                         ),
                                         Expanded(
-                                          child: ElevatedButton(
+                                          child: ActionBarButton(
                                             onPressed: () {
                                               if (_formKey.currentState!
                                                   .validate()) {
@@ -253,72 +209,8 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
                                                 );
                                               }
                                             },
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: Theme.of(
-                                                context,
-                                              ).scaffoldBackgroundColor,
-                                              foregroundColor: Theme.of(
-                                                context,
-                                              ).colorScheme.onSurface,
-                                              elevation: 0,
-                                              shape:
-                                                  const RoundedRectangleBorder(),
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    vertical: 12,
-                                                  ),
-                                            ),
-                                            child: Column(
-                                              children: [
-                                                const Icon(Icons.save),
-                                                const SizedBox(height: 4),
-                                                Text(
-                                                  localizations.save,
-                                                  textAlign: TextAlign.center,
-                                                  overflow:
-                                                      TextOverflow.visible,
-                                                  style: Theme.of(
-                                                    context,
-                                                  ).textTheme.labelMedium,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: ElevatedButton(
-                                            onPressed: () =>
-                                                _confirmDelete(context, cubit),
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: Theme.of(
-                                                context,
-                                              ).scaffoldBackgroundColor,
-                                              foregroundColor: Theme.of(
-                                                context,
-                                              ).colorScheme.error,
-                                              elevation: 0,
-                                              shape:
-                                                  const RoundedRectangleBorder(),
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    vertical: 12,
-                                                  ),
-                                            ),
-                                            child: Column(
-                                              children: [
-                                                const Icon(Icons.delete),
-                                                const SizedBox(height: 4),
-                                                Text(
-                                                  localizations.delete,
-                                                  textAlign: TextAlign.center,
-                                                  overflow:
-                                                      TextOverflow.visible,
-                                                  style: Theme.of(
-                                                    context,
-                                                  ).textTheme.labelMedium,
-                                                ),
-                                              ],
-                                            ),
+                                            icon: const Icon(Icons.save),
+                                            label: localizations.save,
                                           ),
                                         ),
                                       ],
@@ -744,32 +636,15 @@ class _RecordButton extends StatelessWidget {
           previous.isRecording != current.isRecording,
       builder: (context, state) {
         final color = state.isRecording ? theme.colorScheme.error : null;
-        return ElevatedButton(
+        return ActionBarButton(
           onPressed: () => context.read<RecordingCubit>().toggle(songId),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: theme.scaffoldBackgroundColor,
-            foregroundColor: color ?? theme.colorScheme.onSurface,
-            elevation: 0,
-            shape: const RoundedRectangleBorder(),
-            padding: const EdgeInsets.symmetric(vertical: 12),
+          icon: Icon(
+            state.isRecording ? Icons.stop_circle_outlined : Icons.mic,
+            color: color,
           ),
-          child: Column(
-            children: [
-              Icon(
-                state.isRecording ? Icons.stop_circle_outlined : Icons.mic,
-                color: color,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                state.isRecording
-                    ? localizations.stopRecording
-                    : localizations.record,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.visible,
-                style: theme.textTheme.labelMedium?.copyWith(color: color),
-              ),
-            ],
-          ),
+          label: state.isRecording
+              ? localizations.stopRecording
+              : localizations.record,
         );
       },
     );

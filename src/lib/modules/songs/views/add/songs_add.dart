@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/ads/ad_banner.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/app_router.dart';
+import 'package:pomocnik_wokalisty/helpers/action_bar.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/readable_width.dart';
@@ -110,45 +111,18 @@ class _SongsAddState extends State<SongsAdd> with SongValidator {
                                         CrossAxisAlignment.stretch,
                                     children: [
                                       Expanded(
-                                        child: ElevatedButton(
+                                        child: ActionBarButton(
                                           onPressed: () => _onSearchClick(
                                             context,
                                             cubit,
                                             localizations,
                                           ),
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: Theme.of(
-                                              context,
-                                            ).scaffoldBackgroundColor,
-                                            foregroundColor: Theme.of(
-                                              context,
-                                            ).colorScheme.onSurface,
-                                            elevation: 0,
-                                            shape:
-                                                const RoundedRectangleBorder(),
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 12,
-                                            ),
-                                          ),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              const Icon(Icons.search),
-                                              const SizedBox(height: 4),
-                                              FittedBox(
-                                                child: Text(
-                                                  localizations.search,
-                                                  style: Theme.of(
-                                                    context,
-                                                  ).textTheme.labelMedium,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                          icon: const Icon(Icons.search),
+                                          label: localizations.search,
                                         ),
                                       ),
                                       Expanded(
-                                        child: ElevatedButton(
+                                        child: ActionBarButton(
                                           onPressed: () {
                                             if (_formKey.currentState!
                                                 .validate()) {
@@ -159,70 +133,19 @@ class _SongsAddState extends State<SongsAdd> with SongValidator {
                                               );
                                             }
                                           },
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: Theme.of(
-                                              context,
-                                            ).scaffoldBackgroundColor,
-                                            foregroundColor: Theme.of(
-                                              context,
-                                            ).colorScheme.onSurface,
-                                            elevation: 0,
-                                            shape:
-                                                const RoundedRectangleBorder(),
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 12,
-                                            ),
-                                          ),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              const Icon(Icons.save),
-                                              const SizedBox(height: 4),
-                                              FittedBox(
-                                                child: Text(
-                                                  localizations.save,
-                                                  style: Theme.of(
-                                                    context,
-                                                  ).textTheme.labelMedium,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                          icon: const Icon(Icons.save),
+                                          label: localizations.save,
                                         ),
                                       ),
                                       Expanded(
-                                        child: ElevatedButton(
+                                        child: ActionBarButton(
                                           onPressed: () =>
                                               Navigator.of(context).maybePop(),
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: Theme.of(
-                                              context,
-                                            ).scaffoldBackgroundColor,
-                                            foregroundColor: Theme.of(
-                                              context,
-                                            ).colorScheme.error,
-                                            elevation: 0,
-                                            shape:
-                                                const RoundedRectangleBorder(),
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 12,
-                                            ),
+                                          icon: const Icon(
+                                            Icons.cancel_outlined,
                                           ),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              const Icon(Icons.cancel_outlined),
-                                              const SizedBox(height: 4),
-                                              FittedBox(
-                                                child: Text(
-                                                  localizations.cancel,
-                                                  style: Theme.of(
-                                                    context,
-                                                  ).textTheme.labelMedium,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                          label: localizations.cancel,
+                                          destructive: true,
                                         ),
                                       ),
                                     ],

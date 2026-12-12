@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/action_bar.dart';
 import 'package:pomocnik_wokalisty/helpers/recording_playback_mixin.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/recordings/cubit/recording_cubit.dart';
@@ -77,23 +78,17 @@ class _SongRecordingsListComponentState
   }
 
   Widget _buildStopRecording(AppLocalizations loc) {
-    final errorColor = Theme.of(context).colorScheme.error;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Column(
         children: [
           const RecordingProgressIndicator(),
           const SizedBox(height: 8),
-          ElevatedButton(
+          ActionBarButton(
             onPressed: () => context.read<RecordingCubit>().stop(),
-            style: _buttonStyle(foreground: errorColor),
-            child: Column(
-              children: [
-                Icon(Icons.stop_circle_outlined, color: errorColor),
-                const SizedBox(height: 4),
-                Text(loc.stopRecording, style: TextStyle(color: errorColor)),
-              ],
-            ),
+            icon: const Icon(Icons.stop_circle_outlined),
+            label: loc.stopRecording,
+            destructive: true,
           ),
         ],
       ),
@@ -103,18 +98,10 @@ class _SongRecordingsListComponentState
   Widget _buildRecordButton(String label, {required EdgeInsets padding}) {
     return Padding(
       padding: padding,
-      child: ElevatedButton(
+      child: ActionBarButton(
         onPressed: () => context.read<RecordingCubit>().start(widget.songId),
-        style: _buttonStyle(
-          foreground: Theme.of(context).colorScheme.onSurface,
-        ),
-        child: Column(
-          children: [
-            const Icon(Icons.mic),
-            const SizedBox(height: 4),
-            Text(label),
-          ],
-        ),
+        icon: const Icon(Icons.mic),
+        label: label,
       ),
     );
   }
@@ -148,16 +135,6 @@ class _SongRecordingsListComponentState
           contentPadding: const EdgeInsets.only(),
         );
       },
-    );
-  }
-
-  ButtonStyle _buttonStyle({required Color foreground}) {
-    return ElevatedButton.styleFrom(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      foregroundColor: foreground,
-      elevation: 0,
-      shape: const RoundedRectangleBorder(),
-      padding: const EdgeInsets.symmetric(vertical: 12),
     );
   }
 }

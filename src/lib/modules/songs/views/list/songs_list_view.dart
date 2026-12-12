@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/app_router.dart';
+import 'package:pomocnik_wokalisty/helpers/action_bar.dart';
 import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/name_compare.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
@@ -92,7 +93,7 @@ class _SongsListState extends State<SongsList> with SongValidator {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
-                        child: ElevatedButton(
+                        child: ActionBarButton(
                           onPressed: () {
                             internalContext.read<SongsListComponentBloc>().add(
                               ClearSelectedSongs(),
@@ -102,63 +103,27 @@ class _SongsListState extends State<SongsList> with SongValidator {
                               ChooseSongChangeEvent(value: false),
                             );
                           },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(
-                              context,
-                            ).scaffoldBackgroundColor,
-                            foregroundColor: Theme.of(
-                              context,
-                            ).colorScheme.onSurface,
-                            elevation: 0,
-                            shape: const RoundedRectangleBorder(),
-                            padding: const EdgeInsets.symmetric(vertical: 15),
+                          icon: const Icon(
+                            Icons.cancel_outlined,
+                            size: iconSize,
                           ),
-                          child: Column(
-                            children: [
-                              const Icon(Icons.cancel_outlined, size: iconSize),
-                              const SizedBox(height: 5),
-                              Text(
-                                localizations.cancel,
-                                style: Theme.of(context).textTheme.labelMedium,
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
+                          label: localizations.cancel,
                         ),
                       ),
                       Expanded(
-                        child: ElevatedButton(
+                        child: ActionBarButton(
                           onPressed: () =>
                               _showDeleteConfirmModal(internalContext),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(
-                              context,
-                            ).scaffoldBackgroundColor,
-                            foregroundColor: Theme.of(
-                              context,
-                            ).colorScheme.error,
-                            elevation: 0,
-                            shape: const RoundedRectangleBorder(),
-                            padding: const EdgeInsets.symmetric(vertical: 15),
+                          icon: const ImageIcon(
+                            AssetImage('assets/images/icons/delete.png'),
+                            size: iconSize,
                           ),
-                          child: Column(
-                            children: [
-                              const ImageIcon(
-                                AssetImage('assets/images/icons/delete.png'),
-                                size: iconSize,
-                              ),
-                              const SizedBox(height: 5),
-                              Text(
-                                localizations.delete,
-                                style: Theme.of(context).textTheme.labelMedium,
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
+                          label: localizations.delete,
+                          destructive: true,
                         ),
                       ),
                       Expanded(
-                        child: ElevatedButton(
+                        child: ActionBarButton(
                           onPressed: () {
                             SongsUIHelper.showAddSongsToPlaylistModal(
                               context: context,
@@ -176,64 +141,22 @@ class _SongsListState extends State<SongsList> with SongValidator {
                               },
                             );
                           },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(
-                              context,
-                            ).scaffoldBackgroundColor,
-                            foregroundColor: Theme.of(
-                              context,
-                            ).colorScheme.onSurface,
-                            elevation: 0,
-                            shape: const RoundedRectangleBorder(),
-                            padding: const EdgeInsets.symmetric(vertical: 15),
+                          icon: const ImageIcon(
+                            AssetImage('assets/images/icons/playlist.png'),
+                            size: iconSize,
                           ),
-                          child: Column(
-                            children: [
-                              const ImageIcon(
-                                AssetImage('assets/images/icons/playlist.png'),
-                                size: iconSize,
-                              ),
-                              const SizedBox(height: 5),
-                              Text(
-                                localizations.addToPlaylistSentence,
-                                style: Theme.of(context).textTheme.labelMedium,
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
+                          label: localizations.addToPlaylistSentence,
                         ),
                       ),
                       Expanded(
-                        child: ElevatedButton(
+                        child: ActionBarButton(
                           onPressed: () =>
                               _runPresentationForSelected(internalContext),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(
-                              context,
-                            ).scaffoldBackgroundColor,
-                            foregroundColor: Theme.of(
-                              context,
-                            ).colorScheme.onSurface,
-                            elevation: 0,
-                            shape: const RoundedRectangleBorder(),
-                            padding: const EdgeInsets.symmetric(vertical: 15),
+                          icon: const ImageIcon(
+                            AssetImage('assets/images/icons/presentation.png'),
+                            size: iconSize,
                           ),
-                          child: Column(
-                            children: [
-                              const ImageIcon(
-                                AssetImage(
-                                  'assets/images/icons/presentation.png',
-                                ),
-                                size: iconSize,
-                              ),
-                              const SizedBox(height: 5),
-                              Text(
-                                localizations.presentationScreen,
-                                style: Theme.of(context).textTheme.labelMedium,
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
+                          label: localizations.presentationScreen,
                         ),
                       ),
                     ],

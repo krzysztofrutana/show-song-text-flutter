@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/action_bar.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
@@ -52,22 +53,10 @@ class _SongPlaylistsListComponentState
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: SizedBox(
                 width: double.infinity,
-                child: ElevatedButton(
+                child: ActionBarButton(
                   onPressed: widget.onAddToPlaylist,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                    foregroundColor: Theme.of(context).colorScheme.onSurface,
-                    elevation: 0,
-                    shape: const RoundedRectangleBorder(),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  child: Column(
-                    children: [
-                      const Icon(Icons.playlist_add),
-                      const SizedBox(height: 4),
-                      Text(AppLocalizations.of(context)!.addToFirstPlaylist),
-                    ],
-                  ),
+                  icon: const Icon(Icons.playlist_add),
+                  label: AppLocalizations.of(context)!.addToFirstPlaylist,
                 ),
               ),
             )

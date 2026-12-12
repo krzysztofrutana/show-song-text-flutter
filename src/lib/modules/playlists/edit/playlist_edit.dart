@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/ads/ad_banner.dart';
 import 'package:pomocnik_wokalisty/app_router.dart';
+import 'package:pomocnik_wokalisty/helpers/action_bar.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/not_found_screen.dart';
 import 'package:pomocnik_wokalisty/helpers/readable_width.dart';
@@ -94,6 +95,15 @@ class _PlaylistEditState extends State<PlaylistEdit>
                   localizations.editPlaylist,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
+                // Away from Save in the action row below.
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline),
+                    color: Theme.of(context).colorScheme.error,
+                    tooltip: localizations.delete,
+                    onPressed: () => _confirmDelete(context, cubit),
+                  ),
+                ],
               ),
               body: ReadableWidth(
                 child: Column(
@@ -117,95 +127,37 @@ class _PlaylistEditState extends State<PlaylistEdit>
                                               CrossAxisAlignment.stretch,
                                           children: [
                                             Expanded(
-                                              child: ElevatedButton(
+                                              child: ActionBarButton(
                                                 onPressed: () =>
                                                     _showSongSelectionDialog(
                                                       context,
                                                       cubit,
                                                     ),
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor: Theme.of(
-                                                    context,
-                                                  ).scaffoldBackgroundColor,
-                                                  foregroundColor: Theme.of(
-                                                    context,
-                                                  ).colorScheme.onSurface,
-                                                  elevation: 0,
-                                                  shape:
-                                                      const RoundedRectangleBorder(),
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        vertical: 12,
-                                                      ),
+                                                icon: const Icon(
+                                                  Icons.queue_music,
                                                 ),
-                                                child: Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    const Icon(
-                                                      Icons.queue_music,
-                                                    ),
-                                                    const SizedBox(height: 4),
-                                                    FittedBox(
-                                                      child: Text(
-                                                        localizations.addSong,
-                                                        style: Theme.of(
-                                                          context,
-                                                        ).textTheme.labelMedium,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
+                                                label: localizations.addSong,
                                               ),
                                             ),
                                             Expanded(
-                                              child: ElevatedButton(
+                                              child: ActionBarButton(
                                                 onPressed: () =>
                                                     _runPresentationForSelected(
                                                       context,
                                                       cubit,
                                                     ),
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor: Theme.of(
-                                                    context,
-                                                  ).scaffoldBackgroundColor,
-                                                  foregroundColor: Theme.of(
-                                                    context,
-                                                  ).colorScheme.onSurface,
-                                                  elevation: 0,
-                                                  shape:
-                                                      const RoundedRectangleBorder(),
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        vertical: 12,
-                                                      ),
+                                                icon: const ImageIcon(
+                                                  AssetImage(
+                                                    'assets/images/icons/presentation.png',
+                                                  ),
+                                                  size: 18,
                                                 ),
-                                                child: Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    const ImageIcon(
-                                                      AssetImage(
-                                                        'assets/images/icons/presentation.png',
-                                                      ),
-                                                      size: 18,
-                                                    ),
-                                                    const SizedBox(height: 4),
-                                                    FittedBox(
-                                                      child: Text(
-                                                        localizations
-                                                            .presentationScreen,
-                                                        style: Theme.of(
-                                                          context,
-                                                        ).textTheme.labelMedium,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
+                                                label: localizations
+                                                    .presentationScreen,
                                               ),
                                             ),
                                             Expanded(
-                                              child: ElevatedButton(
+                                              child: ActionBarButton(
                                                 onPressed: () {
                                                   if (_formKey.currentState!
                                                       .validate()) {
@@ -221,76 +173,8 @@ class _PlaylistEditState extends State<PlaylistEdit>
                                                         );
                                                   }
                                                 },
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor: Theme.of(
-                                                    context,
-                                                  ).scaffoldBackgroundColor,
-                                                  foregroundColor: Theme.of(
-                                                    context,
-                                                  ).colorScheme.onSurface,
-                                                  elevation: 0,
-                                                  shape:
-                                                      const RoundedRectangleBorder(),
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        vertical: 12,
-                                                      ),
-                                                ),
-                                                child: Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    const Icon(Icons.save),
-                                                    const SizedBox(height: 4),
-                                                    FittedBox(
-                                                      child: Text(
-                                                        localizations.save,
-                                                        style: Theme.of(
-                                                          context,
-                                                        ).textTheme.labelMedium,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                            Expanded(
-                                              child: ElevatedButton(
-                                                onPressed: () => _confirmDelete(
-                                                  context,
-                                                  cubit,
-                                                ),
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor: Theme.of(
-                                                    context,
-                                                  ).scaffoldBackgroundColor,
-                                                  foregroundColor: Theme.of(
-                                                    context,
-                                                  ).colorScheme.error,
-                                                  elevation: 0,
-                                                  shape:
-                                                      const RoundedRectangleBorder(),
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        vertical: 12,
-                                                      ),
-                                                ),
-                                                child: Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    const Icon(Icons.delete),
-                                                    const SizedBox(height: 4),
-                                                    FittedBox(
-                                                      child: Text(
-                                                        localizations.delete,
-                                                        style: Theme.of(
-                                                          context,
-                                                        ).textTheme.labelMedium,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
+                                                icon: const Icon(Icons.save),
+                                                label: localizations.save,
                                               ),
                                             ),
                                           ],
