@@ -20,7 +20,7 @@ class AdBanner extends StatefulWidget {
   State<AdBanner> createState() => _AdBannerState();
 }
 
-class _AdBannerState extends State<AdBanner> {
+class _AdBannerState extends State<AdBanner> with WidgetsBindingObserver {
   final _consent = AdMobInitializationHelper();
   final _retries = BannerRetrySchedule();
   BannerAd? _ad;
@@ -32,6 +32,22 @@ class _AdBannerState extends State<AdBanner> {
   int _generation = 0;
   Timer? _retryTimer;
   Timer? _resizeTimer;
+
+  /// Read from the view - a Scaffold hides the keyboard from the
+  /// MediaQuery of its body.
+  bool _keyboardOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeMetrics() {
+    final open = View.of(context).viewInsets.bottom > 0;
+    if (open != _keyboardOpen) setState(() => _keyboardOpen = open);
+  }
 
   @override
   void didChangeDependencies() {
@@ -57,6 +73,7 @@ class _AdBannerState extends State<AdBanner> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _generation++;
     _retryTimer?.cancel();
     _resizeTimer?.cancel();
@@ -117,19 +134,22 @@ class _AdBannerState extends State<AdBanner> {
   @override
   Widget build(BuildContext context) {
     final ad = _ad;
+    if (ad == null) return const SizedBox.shrink();
+
     // Hidden while the keyboard is open: in landscape the space above it is
     // smaller than the banner, and an ad next to the keys invites mistaps.
-    if (ad == null || MediaQuery.viewInsetsOf(context).bottom > 0) {
-      return const SizedBox.shrink();
-    }
-
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: SafeArea(
-        child: SizedBox(
-          width: ad.size.width.toDouble(),
-          height: ad.size.height.toDouble(),
-          child: AdWidget(ad: ad),
+    // Offstage keeps the AdWidget mounted - one taken out of the tree cannot
+    // show its ad again.
+    return Offstage(
+      offstage: _keyboardOpen,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: SafeArea(
+          child: SizedBox(
+            width: ad.size.width.toDouble(),
+            height: ad.size.height.toDouble(),
+            child: AdWidget(ad: ad),
+          ),
         ),
       ),
     );
