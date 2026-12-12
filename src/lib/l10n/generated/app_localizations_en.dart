@@ -513,6 +513,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removingSongFromPlaylist => 'Removing a song from a playlist';
 
   @override
+  String get replace => 'Replace';
+
+  @override
+  String get replaceSongText => 'Replace the song text?';
+
+  @override
+  String get replaceSongTextDescription =>
+      'The found text replaces the current one, and the title and author change to the found ones.';
+
+  @override
   String get reuseThisAddress => 'Reuse this address?';
 
   @override

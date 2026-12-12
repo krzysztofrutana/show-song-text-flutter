@@ -42,6 +42,23 @@ class SongsUIHelper {
 
   /// Tells that no song is selected; [message] says what the selection is
   /// for (adding to a playlist by default).
+  /// Asks before a found text replaces what the user already typed.
+  /// Returns `true` right away when the song has no text yet.
+  static Future<bool> confirmReplaceWithFound(
+    BuildContext context, {
+    required String currentText,
+  }) async {
+    if (currentText.trim().isEmpty) return true;
+    final localizations = AppLocalizations.of(context)!;
+    final confirmed = await UIHelper.showConfirmDialog(
+      context: context,
+      title: localizations.replaceSongText,
+      content: localizations.replaceSongTextDescription,
+      confirmLabel: localizations.replace,
+    );
+    return confirmed == true;
+  }
+
   static Future<void> showNoSongsSelectedDialog(
     BuildContext context, {
     String? message,

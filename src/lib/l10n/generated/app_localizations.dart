@@ -992,6 +992,24 @@ abstract class AppLocalizations {
   /// **'Usuwanie utworu z listy odtwarzania'**
   String get removingSongFromPlaylist;
 
+  /// No description provided for @replace.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zastąp'**
+  String get replace;
+
+  /// No description provided for @replaceSongText.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zastąpić tekst utworu?'**
+  String get replaceSongText;
+
+  /// No description provided for @replaceSongTextDescription.
+  ///
+  /// In pl, this message translates to:
+  /// **'Znaleziony tekst zastąpi obecny, a tytuł i autor zostaną zmienione na znalezione.'**
+  String get replaceSongTextDescription;
+
   /// No description provided for @reuseThisAddress.
   ///
   /// In pl, this message translates to:

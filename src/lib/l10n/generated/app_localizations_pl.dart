@@ -518,6 +518,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get removingSongFromPlaylist => 'Usuwanie utworu z listy odtwarzania';
 
   @override
+  String get replace => 'Zastąp';
+
+  @override
+  String get replaceSongText => 'Zastąpić tekst utworu?';
+
+  @override
+  String get replaceSongTextDescription =>
+      'Znaleziony tekst zastąpi obecny, a tytuł i autor zostaną zmienione na znalezione.';
+
+  @override
   String get reuseThisAddress => 'Czy ponownie użyć tego adresu?';
 
   @override

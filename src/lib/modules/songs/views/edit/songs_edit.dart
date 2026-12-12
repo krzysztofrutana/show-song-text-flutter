@@ -650,6 +650,13 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
 
       if (searchResult != null) {
         if (mounted) context.read<InterstitialAdService>().maybeShow();
+        if (!builderContext.mounted ||
+            !await SongsUIHelper.confirmReplaceWithFound(
+              builderContext,
+              currentText: songEditCubit.state.text,
+            )) {
+          return;
+        }
         songEditCubit.updateText(searchResult.text);
 
         if (searchResult.author != null &&

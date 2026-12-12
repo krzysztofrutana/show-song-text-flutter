@@ -10,6 +10,7 @@ import 'package:pomocnik_wokalisty/helpers/readable_width.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/songs/helpers/song_validator.dart';
+import 'package:pomocnik_wokalisty/modules/songs/helpers/songs_ui_helper.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/add/cubit/songs_add_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/cubit/song_search_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/models/search_dialog_result_model.dart';
@@ -370,6 +371,13 @@ class _SongsAddState extends State<SongsAdd> with SongValidator {
       if (searchResult != null) {
         if (mounted) context.read<InterstitialAdService>().maybeShow();
 
+        if (!builderContext.mounted ||
+            !await SongsUIHelper.confirmReplaceWithFound(
+              builderContext,
+              currentText: songAddCubit.state.text,
+            )) {
+          return;
+        }
         songAddCubit.updateText(searchResult.text);
 
         if (searchResult.author != null &&
