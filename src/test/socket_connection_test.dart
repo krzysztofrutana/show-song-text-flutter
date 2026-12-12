@@ -240,6 +240,8 @@ void main() {
       final watchdogClient = Client(
         watchdogTimeout: const Duration(milliseconds: 100),
       );
+      final errors = <Object>[];
+      watchdogClient.dataStream.listen((_) {}, onError: errors.add);
       await watchdogClient.connect(localhost);
       expect(watchdogClient.isConnected, isTrue);
 
@@ -247,6 +249,7 @@ void main() {
 
       expect(watchdogClient.isConnected, isFalse);
       expect(watchdogClient.connectionError, isTrue);
+      expect(errors.single, isA<ConnectionTimeoutException>());
 
       await watchdogClient.stop();
       watchdogClient.dispose();

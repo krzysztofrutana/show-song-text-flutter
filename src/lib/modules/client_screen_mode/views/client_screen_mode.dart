@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
+import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
@@ -11,6 +12,7 @@ import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/client_screen_mode/cubit/client_screen_mode_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/models/send_to_client_model.dart';
 import 'package:pomocnik_wokalisty/socket_connection/cubit/client_cubit/client_cubit.dart';
+import 'package:pomocnik_wokalisty/socket_connection/services/socket_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ClientScreenMode extends StatefulWidget {
@@ -225,18 +227,19 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
     _connect(ip);
   }
 
-  void _showConnectionErrorToast(dynamic error) {
+  void _showConnectionErrorToast(Object error, StackTrace stackTrace) {
+    // A silent server is expected (it was closed, the network dropped);
+    // other socket errors are worth a look.
+    if (error is! ConnectionTimeoutException) {
+      ErrorReporting.report(error, stackTrace);
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context)!.connectionError(error)),
-      ),
+      SnackBar(content: Text(AppLocalizations.of(context)!.connectionLost)),
     );
   }
 }
 
-/// Dialog for entering the server IP. Returns the entered IP, or `null` when
-/// the user cancels - in that case nothing typed in the dialog is kept.
 class _ServerIpDialog extends StatefulWidget {
   const _ServerIpDialog({required this.initialIp, this.errorMessage});
 

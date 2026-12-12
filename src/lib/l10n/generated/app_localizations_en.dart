@@ -155,11 +155,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connecting => 'Connecting';
 
   @override
-  String connectionError(Object error) {
-    return 'Connection error: $error';
-  }
-
-  @override
   String get connectionFailed => 'Connection failed';
 
   @override
@@ -168,6 +163,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get connectionFailedPleaseReenterIp =>
       'Connection failed, please re-enter IP';
+
+  @override
+  String get connectionLost => 'Lost the connection to the server';
 
   @override
   String get connectionToTheServer => 'Connection to the server';

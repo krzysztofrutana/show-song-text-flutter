@@ -350,12 +350,6 @@ abstract class AppLocalizations {
   /// **'Trwa łączenie'**
   String get connecting;
 
-  /// No description provided for @connectionError.
-  ///
-  /// In pl, this message translates to:
-  /// **'Błąd połączenia: {error}'**
-  String connectionError(Object error);
-
   /// No description provided for @connectionFailed.
   ///
   /// In pl, this message translates to:
@@ -373,6 +367,12 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Połączenie nieudane, wprowadź ponownie IP'**
   String get connectionFailedPleaseReenterIp;
+
+  /// No description provided for @connectionLost.
+  ///
+  /// In pl, this message translates to:
+  /// **'Utracono połączenie z serwerem'**
+  String get connectionLost;
 
   /// No description provided for @connectionToTheServer.
   ///

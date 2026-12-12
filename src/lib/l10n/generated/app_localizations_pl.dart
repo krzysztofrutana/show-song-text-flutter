@@ -156,11 +156,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get connecting => 'Trwa łączenie';
 
   @override
-  String connectionError(Object error) {
-    return 'Błąd połączenia: $error';
-  }
-
-  @override
   String get connectionFailed => 'Połączenie nieudane';
 
   @override
@@ -169,6 +164,9 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get connectionFailedPleaseReenterIp =>
       'Połączenie nieudane, wprowadź ponownie IP';
+
+  @override
+  String get connectionLost => 'Utracono połączenie z serwerem';
 
   @override
   String get connectionToTheServer => 'Podłączenie do serwera';
