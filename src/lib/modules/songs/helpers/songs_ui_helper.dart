@@ -40,8 +40,6 @@ class SongsUIHelper {
     );
   }
 
-  /// Tells that no song is selected; [message] says what the selection is
-  /// for (adding to a playlist by default).
   /// Asks before a found text replaces what the user already typed.
   /// Returns `true` right away when the song has no text yet.
   static Future<bool> confirmReplaceWithFound(
@@ -59,6 +57,8 @@ class SongsUIHelper {
     return confirmed == true;
   }
 
+  /// Tells that no song is selected; [message] says what the selection is
+  /// for (adding to a playlist by default).
   static Future<void> showNoSongsSelectedDialog(
     BuildContext context, {
     String? message,
@@ -107,7 +107,7 @@ class SongsUIHelper {
           children: [
             const Icon(Icons.add_circle_outline),
             const SizedBox(width: 10),
-            Text(localizations.toNewPlaylist),
+            Flexible(child: Text(localizations.toNewPlaylist)),
           ],
         ),
         onPressed: () async {
