@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/search_field.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/sort_menu.dart';
@@ -45,30 +46,12 @@ class SongSelectionDialog extends StatelessWidget {
                         .clamp(160.0, 600.0),
                 child: Column(
                   children: [
-                    Padding(
+                    SearchField(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              onChanged: (value) => context
-                                  .read<SongsListComponentBloc>()
-                                  .add(SearchSongsEvent(value)),
-                              decoration: InputDecoration(
-                                labelText: localizations.search,
-                                border: const OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(25),
-                                  ),
-                                ),
-                                prefixIcon: const Icon(Icons.search),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const SortMenu(),
-                        ],
-                      ),
+                      onChanged: (value) => context
+                          .read<SongsListComponentBloc>()
+                          .add(SearchSongsEvent(value)),
+                      trailing: const SortMenu(),
                     ),
                     const SizedBox(height: 8),
                     Expanded(

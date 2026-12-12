@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/app_router.dart';
+import 'package:pomocnik_wokalisty/helpers/search_field.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
@@ -93,7 +94,7 @@ class _SongsListComponentState extends State<SongsListComponent> {
         final list = state.data;
         return Column(
           children: [
-            const SearchAppBar(),
+            const _SongsSearchField(),
             Flexible(
               child: list.isEmpty && state.searchQuery.trim().isNotEmpty
                   ? Center(child: Text(localizations.noSearchResults))
@@ -280,41 +281,16 @@ class _SongsListComponentState extends State<SongsListComponent> {
   }
 }
 
-class SearchAppBar extends StatelessWidget {
-  const SearchAppBar({super.key});
+class _SongsSearchField extends StatelessWidget {
+  const _SongsSearchField();
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Expanded(
-            // The bar is rebuilt after every reload - start from the active
-            // query, otherwise the list stays filtered by an invisible text.
-            child: TextFormField(
-              initialValue: context
-                  .read<SongsListComponentBloc>()
-                  .state
-                  .searchQuery,
-              onChanged: (value) => context.read<SongsListComponentBloc>().add(
-                SearchSongsEvent(value),
-              ),
-              decoration: InputDecoration(
-                labelText: localizations.search,
-                border: const OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(25)),
-                ),
-                prefixIcon: const Icon(Icons.search),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          const SortMenu(),
-        ],
-      ),
+    final bloc = context.read<SongsListComponentBloc>();
+    return SearchField(
+      initialValue: bloc.state.searchQuery,
+      onChanged: (value) => bloc.add(SearchSongsEvent(value)),
+      trailing: const SortMenu(),
     );
   }
 }

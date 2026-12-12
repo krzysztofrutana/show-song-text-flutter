@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/app_router.dart';
+import 'package:pomocnik_wokalisty/helpers/search_field.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
@@ -90,7 +91,7 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent> {
         final list = state.data;
         return Column(
           children: [
-            const SearchAppBar(),
+            const _PlaylistsSearchField(),
             Flexible(
               child: list.isEmpty && state.searchQuery.trim().isNotEmpty
                   ? Center(child: Text(localizations.noSearchResults))
@@ -255,33 +256,15 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent> {
   }
 }
 
-class SearchAppBar extends StatelessWidget {
-  const SearchAppBar({super.key});
+class _PlaylistsSearchField extends StatelessWidget {
+  const _PlaylistsSearchField();
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      // The bar is rebuilt after every reload - start from the active query,
-      // otherwise the list stays filtered by an invisible text.
-      child: TextFormField(
-        initialValue: context
-            .read<PlaylistsListComponentBloc>()
-            .state
-            .searchQuery,
-        onChanged: (value) => context.read<PlaylistsListComponentBloc>().add(
-          SearchPlaylistsEvent(value),
-        ),
-        decoration: InputDecoration(
-          labelText: localizations.search,
-          border: const OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(25)),
-          ),
-          prefixIcon: const Icon(Icons.search),
-        ),
-      ),
+    final bloc = context.read<PlaylistsListComponentBloc>();
+    return SearchField(
+      initialValue: bloc.state.searchQuery,
+      onChanged: (value) => bloc.add(SearchPlaylistsEvent(value)),
     );
   }
 }
