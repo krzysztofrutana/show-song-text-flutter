@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -7,6 +8,10 @@ import 'package:pomocnik_wokalisty/helpers/initialization_helper.dart';
 
 /// Adaptive anchored banner ad. Takes no space until an ad is loaded and
 /// stays empty on platforms without ads or without the user's consent.
+///
+/// A failed load is retried after [BannerRetrySchedule] delays, and a new
+/// ad sized for the new width is loaded when the width changes (rotation,
+/// split screen).
 class AdBanner extends StatefulWidget {
   const AdBanner({super.key});
 
@@ -16,33 +21,63 @@ class AdBanner extends StatefulWidget {
 
 class _AdBannerState extends State<AdBanner> {
   final _consent = AdMobInitializationHelper();
+  final _retries = BannerRetrySchedule();
   BannerAd? _ad;
-  bool _requested = false;
+
+  /// The width the current ad was requested for.
+  int? _width;
+
+  /// Increased by every load, so a late answer to an older load is dropped.
+  int _generation = 0;
+  Timer? _retryTimer;
+  Timer? _resizeTimer;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_requested) return;
-    _requested = true;
-    _load().catchError((Object e) {
-      debugPrint('Error when loading ads: $e');
-    });
+    final width = MediaQuery.sizeOf(context).width.truncate();
+    if (_width == null) {
+      _width = width;
+      _load();
+    } else if (width != _width) {
+      // Wait for the rotation to settle before asking for a new size.
+      _resizeTimer?.cancel();
+      _resizeTimer = Timer(const Duration(milliseconds: 300), () {
+        _width = width;
+        _retries.reset();
+        _retryTimer?.cancel();
+        // An ad of the old width may not fit any more.
+        _ad?.dispose();
+        setState(() => _ad = null);
+        _load();
+      });
+    }
   }
 
   @override
   void dispose() {
+    _generation++;
+    _retryTimer?.cancel();
+    _resizeTimer?.cancel();
     _ad?.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
+  void _load() {
     if (!Platform.isAndroid) return;
+    final generation = ++_generation;
+    _request(generation).catchError((Object e) {
+      debugPrint('Error when loading ads: $e');
+      _scheduleRetry(generation);
+    });
+  }
 
-    final width = MediaQuery.sizeOf(context).width.truncate();
-    if (!await _consent.canRequestAds() || !mounted) return;
+  Future<void> _request(int generation) async {
+    final width = _width!;
+    if (!await _consent.canRequestAds() || !_isCurrent(generation)) return;
 
     final size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
-    if (size == null || !mounted) return;
+    if (size == null || !_isCurrent(generation)) return;
 
     await BannerAd(
       adUnitId: AdHelper.bannerAdUnitId,
@@ -50,18 +85,32 @@ class _AdBannerState extends State<AdBanner> {
       size: size,
       listener: BannerAdListener(
         onAdLoaded: (ad) {
-          if (!mounted) {
+          if (!_isCurrent(generation)) {
             ad.dispose();
             return;
           }
+          _retries.reset();
+          final previous = _ad;
           setState(() => _ad = ad as BannerAd);
+          previous?.dispose();
         },
         onAdFailedToLoad: (ad, error) {
           debugPrint('Ad failed to load with error: $error');
           ad.dispose();
+          _scheduleRetry(generation);
         },
       ),
     ).load();
+  }
+
+  bool _isCurrent(int generation) => mounted && generation == _generation;
+
+  void _scheduleRetry(int generation) {
+    if (!_isCurrent(generation)) return;
+    final delay = _retries.next();
+    if (delay == null) return;
+    _retryTimer?.cancel();
+    _retryTimer = Timer(delay, _load);
   }
 
   @override
@@ -80,4 +129,27 @@ class _AdBannerState extends State<AdBanner> {
       ),
     );
   }
+}
+
+/// When to retry a failed banner load: after growing [delays], then not
+/// any more until [reset] (a loaded ad or a new width).
+@visibleForTesting
+class BannerRetrySchedule {
+  BannerRetrySchedule({
+    this.delays = const [
+      Duration(seconds: 30),
+      Duration(minutes: 1),
+      Duration(minutes: 2),
+      Duration(minutes: 5),
+      Duration(minutes: 5),
+    ],
+  });
+
+  final List<Duration> delays;
+  int _failures = 0;
+
+  /// The delay before the next attempt, or `null` when there are no more.
+  Duration? next() => _failures < delays.length ? delays[_failures++] : null;
+
+  void reset() => _failures = 0;
 }
