@@ -29,11 +29,20 @@ class SongSelectionDialog extends StatelessWidget {
         child: BlocBuilder<SongsListComponentBloc, SongsListComponentState>(
           builder: (context, state) {
             return AlertDialog(
+              // Scrolls instead of overflowing when even the minimum
+              // height does not fit (landscape with the keyboard open).
+              scrollable: true,
               title: Text(localizations.songSelection),
               contentPadding: const EdgeInsets.only(top: 20),
               content: SizedBox(
                 width: double.maxFinite,
-                height: MediaQuery.of(context).size.height * 0.6,
+                // The space left by the keyboard - in landscape a fixed
+                // share of the screen did not fit above it.
+                height:
+                    ((MediaQuery.sizeOf(context).height -
+                                MediaQuery.viewInsetsOf(context).bottom) *
+                            0.5)
+                        .clamp(160.0, 600.0),
                 child: Column(
                   children: [
                     Padding(
@@ -66,9 +75,14 @@ class SongSelectionDialog extends StatelessWidget {
                       child: state.status == SongsListStatus.loading
                           ? const Center(child: CircularProgressIndicator())
                           : state.data.isEmpty
-                          ? Center(child: Text(localizations.noSongs))
+                          ? Center(
+                              child: Text(
+                                state.searchQuery.trim().isEmpty
+                                    ? localizations.noSongs
+                                    : localizations.noSearchResults,
+                              ),
+                            )
                           : ListView.separated(
-                              shrinkWrap: true,
                               itemCount: state.data.length,
                               separatorBuilder: (context, index) =>
                                   const Divider(),
