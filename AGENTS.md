@@ -12,7 +12,7 @@ flutter pub get          # Install dependencies
 flutter analyze          # Lint & static analysis
 flutter test             # Run all tests
 flutter test <file>      # Run single test file
-flutter test --exclude-tags online --coverage && dart run tool/check_coverage.dart 50  # Coverage gate as in CI
+flutter test --exclude-tags online --coverage && dart run tool/check_coverage.dart 55  # Coverage gate as in CI
 flutter test integration_test -d <device>  # End-to-end test on a device/emulator
 flutter run              # Run on device/emulator
 flutter build apk        # Build Android APK
@@ -20,7 +20,8 @@ flutter build apk        # Build Android APK
 
 ## CI/CD (GitHub Actions)
 - Triggers: push/PR to `master` or `develop`
-- Pipeline: `pub get` → `dart format --set-exit-if-changed` → `analyze` → `test --coverage` → coverage gate (`tool/check_coverage.dart`, minimum 50% of hand-written lines; raise it as coverage grows, never lower it to pass)
+- Flutter is pinned in the workflow (`flutter-version`) - bump it there on purpose
+- Pipeline: `pub get` → generated code check (`gen-l10n` + `build_runner`, then `git diff --exit-code`) → `dart format --set-exit-if-changed` → `analyze` → `test --coverage` → coverage gate (`tool/check_coverage.dart`, minimum 55% of hand-written lines; raise it as coverage grows, never lower it to pass) → `flutter build apk --debug`
 - Working directory: `src/`
 
 ## Architecture
