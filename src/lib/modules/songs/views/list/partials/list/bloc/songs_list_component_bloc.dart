@@ -127,19 +127,13 @@ class SongsListComponentBloc
     final sortedSongs = List<Song>.from(songs);
     switch (sortOption) {
       case SongsSortOption.latest:
-        sortedSongs.sort(
-          (a, b) => UuidTimestampHelper.compareByCreation(
-            a.uuid,
-            b.uuid,
-            descending: true,
-          ),
+        return UuidTimestampHelper.sortedByCreation(
+          songs,
+          (song) => song.uuid,
+          descending: true,
         );
-        break;
       case SongsSortOption.oldest:
-        sortedSongs.sort(
-          (a, b) => UuidTimestampHelper.compareByCreation(a.uuid, b.uuid),
-        );
-        break;
+        return UuidTimestampHelper.sortedByCreation(songs, (song) => song.uuid);
       case SongsSortOption.artistAndTitle:
         // Keys computed once per song, not in every comparison.
         final keys = {

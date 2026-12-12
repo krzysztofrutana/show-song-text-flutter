@@ -53,4 +53,20 @@ void main() {
       );
     });
   });
+
+  test('sortedByCreation orders like compareByCreation', () {
+    final ids = [
+      for (var i = 0; i < 30; i++) const Uuid().v8(),
+      'legacy-id',
+      'another-legacy',
+    ]..shuffle();
+    final expected = List.of(ids)
+      ..sort((a, b) => UuidTimestampHelper.compareByCreation(a, b));
+
+    expect(UuidTimestampHelper.sortedByCreation(ids, (id) => id), expected);
+    expect(
+      UuidTimestampHelper.sortedByCreation(ids, (id) => id, descending: true),
+      expected.reversed.toList(),
+    );
+  });
 }
