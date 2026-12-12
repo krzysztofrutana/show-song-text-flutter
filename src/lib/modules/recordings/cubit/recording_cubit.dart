@@ -34,11 +34,16 @@ class RecordingCubit extends Cubit<RecordingState> {
 
   Future<void> start(String songId) async {
     if (state.isRecording) return;
-    if (state.failed) emit(state.copyWith(failed: false));
+    if (state.failed || state.permissionDenied) {
+      emit(state.copyWith(failed: false, permissionDenied: false));
+    }
 
     final bool started;
     try {
       started = await _recordingService.start(songId);
+    } on RecordingPermissionException {
+      if (!isClosed) emit(state.copyWith(permissionDenied: true));
+      return;
     } on RecordingException {
       if (!isClosed) emit(state.copyWith(failed: true));
       return;

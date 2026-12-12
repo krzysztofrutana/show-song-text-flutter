@@ -129,6 +129,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get byTitle => 'By title';
 
   @override
+  String get cameraPermissionDenied =>
+      'No access to the camera - allow it in the app settings to scan the QR code';
+
+  @override
+  String get cameraUnavailable => 'The camera could not be started';
+
+  @override
   String get cancel => 'Cancel';
 
   @override
@@ -368,6 +375,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loading => 'Loading...';
 
   @override
+  String get microphonePermissionDenied =>
+      'No access to the microphone - allow recording audio in the app settings';
+
+  @override
   String get name => 'Name';
 
   @override
@@ -420,6 +431,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get oldest => 'Oldest';
+
+  @override
+  String get openSettings => 'Settings';
 
   @override
   String get parametersProvidedAreIncorrect =>
@@ -510,6 +524,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get savedSuccessfully => 'Saved successfully';
+
+  @override
+  String get scanQrCode => 'Scan the server QR code';
 
   @override
   String get search => 'Search';

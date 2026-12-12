@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
+import 'package:pomocnik_wokalisty/helpers/app_settings.dart';
 import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
@@ -355,11 +356,23 @@ class _QrScannerDialogState extends State<_QrScannerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return AlertDialog(
+      title: Text(localizations.scanQrCode),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(localizations.cancel),
+        ),
+      ],
       content: SizedBox(
         width: 300,
         height: 300,
         child: MobileScanner(
+          errorBuilder: (context, error) => _ScannerError(
+            permissionDenied:
+                error.errorCode == MobileScannerErrorCode.permissionDenied,
+          ),
           onDetect: (capture) {
             if (_handled) return;
             for (final barcode in capture.barcodes) {
@@ -372,6 +385,44 @@ class _QrScannerDialogState extends State<_QrScannerDialog> {
             }
           },
         ),
+      ),
+    );
+  }
+}
+
+/// Shown instead of the camera preview when the camera cannot be used.
+class _ScannerError extends StatelessWidget {
+  const _ScannerError({required this.permissionDenied});
+
+  final bool permissionDenied;
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.no_photography_outlined,
+            size: 48,
+            color: Theme.of(context).colorScheme.error,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            permissionDenied
+                ? localizations.cameraPermissionDenied
+                : localizations.cameraUnavailable,
+            textAlign: TextAlign.center,
+          ),
+          if (permissionDenied) ...[
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: AppSettings.open,
+              child: Text(localizations.openSettings),
+            ),
+          ],
+        ],
       ),
     );
   }

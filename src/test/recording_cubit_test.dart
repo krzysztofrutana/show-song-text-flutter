@@ -41,12 +41,22 @@ void main() {
   });
 
   blocTest<RecordingCubit, RecordingState>(
-    'start does nothing when the service refuses (busy or no permission)',
+    'start does nothing while another recording runs',
     setUp: () =>
         when(() => service.start(any())).thenAnswer((_) async => false),
     build: buildCubit,
     act: (cubit) => cubit.start('song-1'),
     expect: () => <RecordingState>[],
+  );
+
+  blocTest<RecordingCubit, RecordingState>(
+    'a denied microphone permission is reported',
+    setUp: () => when(
+      () => service.start(any()),
+    ).thenThrow(const RecordingPermissionException()),
+    build: buildCubit,
+    act: (cubit) => cubit.start('song-1'),
+    expect: () => [const RecordingState(permissionDenied: true)],
   );
 
   blocTest<RecordingCubit, RecordingState>(

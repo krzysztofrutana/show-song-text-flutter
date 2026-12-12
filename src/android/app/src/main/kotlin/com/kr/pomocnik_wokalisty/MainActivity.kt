@@ -1,8 +1,11 @@
 package com.kr.pomocnik_wokalisty
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -31,6 +34,23 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 else -> result.notImplemented()
+            }
+        }
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "pomocnik_wokalisty/app_settings",
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "open") {
+                // The app's page in system settings - permissions are there.
+                startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", packageName, null),
+                    ),
+                )
+                result.success(null)
+            } else {
+                result.notImplemented()
             }
         }
     }

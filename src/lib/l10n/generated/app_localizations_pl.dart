@@ -130,6 +130,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get byTitle => 'Po tytule';
 
   @override
+  String get cameraPermissionDenied =>
+      'Brak dostępu do aparatu - zezwól na jego użycie w ustawieniach aplikacji, aby zeskanować kod QR';
+
+  @override
+  String get cameraUnavailable => 'Nie udało się uruchomić aparatu';
+
+  @override
   String get cancel => 'Anuluj';
 
   @override
@@ -372,6 +379,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get loading => 'Ładowanie...';
 
   @override
+  String get microphonePermissionDenied =>
+      'Brak dostępu do mikrofonu - zezwól na nagrywanie dźwięku w ustawieniach aplikacji';
+
+  @override
   String get name => 'Nazwa';
 
   @override
@@ -425,6 +436,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get oldest => 'Najstarsze';
+
+  @override
+  String get openSettings => 'Ustawienia';
 
   @override
   String get parametersProvidedAreIncorrect =>
@@ -515,6 +529,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get savedSuccessfully => 'Zapisano pomyślnie';
+
+  @override
+  String get scanQrCode => 'Zeskanuj kod QR serwera';
 
   @override
   String get search => 'Wyszukaj';

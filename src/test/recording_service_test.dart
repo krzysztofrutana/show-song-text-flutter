@@ -73,16 +73,16 @@ void main() {
     if (await dir.exists()) await dir.delete(recursive: true);
   });
 
-  test(
-    'start returns false when the microphone permission is denied',
-    () async {
-      when(() => recorder.hasPermission()).thenAnswer((_) async => false);
+  test('start throws when the microphone permission is denied', () async {
+    when(() => recorder.hasPermission()).thenAnswer((_) async => false);
 
-      expect(await service.start('song'), isFalse);
-      expect(service.isRecording, isFalse);
-      verify(() => recorder.dispose()).called(1);
-    },
-  );
+    await expectLater(
+      service.start('song'),
+      throwsA(isA<RecordingPermissionException>()),
+    );
+    expect(service.isRecording, isFalse);
+    verify(() => recorder.dispose()).called(1);
+  });
 
   test('only one recording can run at a time', () async {
     expect(await service.start('song-1'), isTrue);
@@ -138,7 +138,7 @@ void main() {
 
   test('does not hold the foreground when the permission is denied', () async {
     when(() => recorder.hasPermission()).thenAnswer((_) async => false);
-    await service.start('song-1');
+    await expectLater(service.start('song-1'), throwsException);
     expect(foreground.running, isFalse);
   });
 

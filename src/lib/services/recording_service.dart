@@ -19,6 +19,14 @@ class RecordingException implements Exception {
   String toString() => 'RecordingException: $cause';
 }
 
+/// Thrown when the user did not allow the app to use the microphone.
+class RecordingPermissionException implements Exception {
+  const RecordingPermissionException();
+
+  @override
+  String toString() => 'RecordingPermissionException';
+}
+
 /// Records takes of songs and stores them as [Recording]s.
 ///
 /// Registered as a singleton, so only one recording can run at a time in the
@@ -54,9 +62,9 @@ class RecordingService {
 
   /// Starts recording a take of [songId].
   ///
-  /// Returns `false` when another recording is running or the microphone
-  /// permission was denied. Throws [RecordingException] when the recorder
-  /// fails.
+  /// Returns `false` when another recording is running. Throws
+  /// [RecordingPermissionException] when the microphone permission was
+  /// denied and [RecordingException] when the recorder fails.
   Future<bool> start(String songId) async {
     if (_recorder != null || _starting) return false;
     _starting = true;
@@ -65,7 +73,7 @@ class RecordingService {
     try {
       if (!await recorder.hasPermission()) {
         await recorder.dispose();
-        return false;
+        throw const RecordingPermissionException();
       }
 
       final dir = await _recordingsDirectory();
@@ -81,6 +89,8 @@ class RecordingService {
       _path = path;
       _songId = songId;
       return true;
+    } on RecordingPermissionException {
+      rethrow;
     } catch (e) {
       await recorder.dispose();
       throw RecordingException(e);

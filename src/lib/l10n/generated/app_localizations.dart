@@ -302,6 +302,18 @@ abstract class AppLocalizations {
   /// **'Po tytule'**
   String get byTitle;
 
+  /// No description provided for @cameraPermissionDenied.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak dostępu do aparatu - zezwól na jego użycie w ustawieniach aplikacji, aby zeskanować kod QR'**
+  String get cameraPermissionDenied;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się uruchomić aparatu'**
+  String get cameraUnavailable;
+
   /// No description provided for @cancel.
   ///
   /// In pl, this message translates to:
@@ -740,6 +752,12 @@ abstract class AppLocalizations {
   /// **'Ładowanie...'**
   String get loading;
 
+  /// No description provided for @microphonePermissionDenied.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak dostępu do mikrofonu - zezwól na nagrywanie dźwięku w ustawieniach aplikacji'**
+  String get microphonePermissionDenied;
+
   /// No description provided for @name.
   ///
   /// In pl, this message translates to:
@@ -835,6 +853,12 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Najstarsze'**
   String get oldest;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ustawienia'**
+  String get openSettings;
 
   /// No description provided for @parametersProvidedAreIncorrect.
   ///
@@ -997,6 +1021,12 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Zapisano pomyślnie'**
   String get savedSuccessfully;
+
+  /// No description provided for @scanQrCode.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zeskanuj kod QR serwera'**
+  String get scanQrCode;
 
   /// No description provided for @search.
   ///

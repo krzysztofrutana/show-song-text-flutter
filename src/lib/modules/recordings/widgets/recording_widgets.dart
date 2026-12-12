@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/app_settings.dart';
 import 'package:pomocnik_wokalisty/helpers/duration_format.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
@@ -47,11 +48,27 @@ class RecordingErrorListener extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocListener<RecordingCubit, RecordingState>(
-      listenWhen: (previous, current) => !previous.failed && current.failed,
-      listener: (context, state) => UIHelper.showErrorSnackBar(
-        context,
-        AppLocalizations.of(context)!.recordingSaveError,
-      ),
+      listenWhen: (previous, current) =>
+          (!previous.failed && current.failed) ||
+          (!previous.permissionDenied && current.permissionDenied),
+      listener: (context, state) {
+        final localizations = AppLocalizations.of(context)!;
+        if (state.permissionDenied) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(localizations.microphonePermissionDenied),
+                action: SnackBarAction(
+                  label: localizations.openSettings,
+                  onPressed: AppSettings.open,
+                ),
+              ),
+            );
+          return;
+        }
+        UIHelper.showErrorSnackBar(context, localizations.recordingSaveError);
+      },
       child: child,
     );
   }
