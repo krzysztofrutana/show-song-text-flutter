@@ -2,6 +2,8 @@
 /// "zolw" finds "Żółw" and "beyonce" finds "Beyoncé".
 String foldForSearch(String text) {
   final lower = text.toLowerCase();
+  // Most text has no letters to fold - skip building it again.
+  if (!lower.codeUnits.any((unit) => unit > 0x7f)) return lower;
   final buffer = StringBuffer();
   for (final rune in lower.runes) {
     final char = String.fromCharCode(rune);
@@ -15,8 +17,24 @@ String foldForSearch(String text) {
 bool matchesSearch(String query, Iterable<String> fields) {
   final folded = foldForSearch(query.trim());
   if (folded.isEmpty) return true;
-  return fields.any((field) => foldForSearch(field).contains(folded));
+  return fields.any((field) => foldedForSearch(field).contains(folded));
 }
+
+/// [foldForSearch] of [text], remembered for the texts searched before.
+///
+/// Searching the lyrics folds every song's text for every typed letter;
+/// stored texts rarely change, so their folded form is kept. The cache is
+/// cleared when it grows past [_maxCached] entries (edited texts leave old
+/// entries behind).
+String foldedForSearch(String text) {
+  final cached = _foldedCache[text];
+  if (cached != null) return cached;
+  if (_foldedCache.length >= _maxCached) _foldedCache.clear();
+  return _foldedCache[text] = foldForSearch(text);
+}
+
+const _maxCached = 5000;
+final _foldedCache = <String, String>{};
 
 const _folded = {
   // Polish

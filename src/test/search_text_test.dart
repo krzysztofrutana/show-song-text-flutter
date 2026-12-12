@@ -12,4 +12,11 @@ void main() {
     expect(matchesSearch('  ', ['anything']), isTrue);
     expect(matchesSearch('kot', ['Mały żółw', 'pies']), isFalse);
   });
+
+  test('the remembered folded text matches a fresh one', () {
+    const lyrics = 'Żółta łódź płynie po Wiśle';
+    expect(foldedForSearch(lyrics), foldForSearch(lyrics));
+    expect(foldedForSearch(lyrics), 'zolta lodz plynie po wisle');
+    expect(foldForSearch('Plain ASCII'), 'plain ascii');
+  });
 }
