@@ -14,7 +14,7 @@
     "areYouSureYouWantDeletSelectedLists": "Are you sure you want to delete the selected lists?",
     "areYouSureYouWantDeleteSelectedSongs": "Are you sure you want to delete the selected songs?",
     "areYouSureYouWantRemoveCurrentSongFromPlaylistAtPosition": "Are you sure you want to remove the song from the playlist {name} at position {position}?",
-    "areYouSureYouWantRemoveSongFromPlaylistAtPosition": "AAre you sure you want to remove the song {title} by the artist {author} from the playlist?",
+    "areYouSureYouWantRemoveSongFromPlaylistAtPosition": "Are you sure you want to remove the song {title} by the artist {author} from the playlist?",
     "areYouSureYouWantToDeleteThisPlaylist": "Are you sure you want to delete this playlist?",
     "areYouSureYouWantToDeleteThisSong": "Are you sure you want to delete this song?",
     "areYouSureYouWantToExitWithoutSaving": "Are you sure you want to exit without saving changes?",

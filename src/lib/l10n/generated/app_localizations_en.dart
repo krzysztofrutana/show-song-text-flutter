@@ -67,7 +67,7 @@ class AppLocalizationsEn extends AppLocalizations {
     Object author,
     Object title,
   ) {
-    return 'AAre you sure you want to remove the song $title by the artist $author from the playlist?';
+    return 'Are you sure you want to remove the song $title by the artist $author from the playlist?';
   }
 
   @override

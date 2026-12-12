@@ -26,7 +26,7 @@ class SortMenu extends StatelessWidget {
                       Icon(
                         Icons.check,
                         color: state.sortOption == SongsSortOption.latest
-                            ? Colors.red
+                            ? Theme.of(context).colorScheme.primary
                             : Colors.transparent,
                       ),
                       const SizedBox(width: 8),
@@ -41,7 +41,7 @@ class SortMenu extends StatelessWidget {
                       Icon(
                         Icons.check,
                         color: state.sortOption == SongsSortOption.oldest
-                            ? Colors.red
+                            ? Theme.of(context).colorScheme.primary
                             : Colors.transparent,
                       ),
                       const SizedBox(width: 8),
@@ -57,7 +57,7 @@ class SortMenu extends StatelessWidget {
                         Icons.check,
                         color:
                             state.sortOption == SongsSortOption.artistAndTitle
-                            ? Colors.red
+                            ? Theme.of(context).colorScheme.primary
                             : Colors.transparent,
                       ),
                       const SizedBox(width: 8),
@@ -72,7 +72,7 @@ class SortMenu extends StatelessWidget {
                       Icon(
                         Icons.check,
                         color: state.sortOption == SongsSortOption.title
-                            ? Colors.red
+                            ? Theme.of(context).colorScheme.primary
                             : Colors.transparent,
                       ),
                       const SizedBox(width: 8),
