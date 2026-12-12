@@ -37,23 +37,31 @@ class _InitializeScreenState extends State<InitializeScreen> {
   Future<void> _initialize() async {
     final router = GoRouter.of(context);
     final interstitialAds = context.read<InterstitialAdService>();
+    final helper = _initializationHelper;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      try {
-        // The consent flow waits for the user while the form is shown, so
-        // the limit is generous - it only guards against a call that never
-        // completes.
-        await _initializationHelper.initialize().timeout(
-          const Duration(minutes: 2),
-        );
-        // Have an ad ready for the first opportunity.
-        unawaited(interstitialAds.preload());
-      } catch (error, stackTrace) {
-        // Ads must never keep the user out of the app.
-        ErrorReporting.report(error, stackTrace);
-      } finally {
-        router.go(AppRoutes.home);
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // The app opens right away - waiting for the consent server and the
+      // Mobile Ads SDK took seconds on every start. A consent form, when one
+      // is required, is shown over the app.
+      router.go(AppRoutes.home);
+      unawaited(_initializeAds(helper, interstitialAds));
     });
+  }
+
+  static Future<void> _initializeAds(
+    AdMobInitializationHelper helper,
+    InterstitialAdService interstitialAds,
+  ) async {
+    try {
+      // The consent flow waits for the user while the form is shown, so
+      // the limit is generous - it only guards against a call that never
+      // completes.
+      await helper.initialize().timeout(const Duration(minutes: 2));
+      // Have an ad ready for the first opportunity.
+      unawaited(interstitialAds.preload());
+    } catch (error, stackTrace) {
+      // Ads must never get in the user's way.
+      ErrorReporting.report(error, stackTrace);
+    }
   }
 }

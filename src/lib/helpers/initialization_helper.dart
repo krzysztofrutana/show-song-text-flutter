@@ -13,6 +13,11 @@ class AdMobInitializationHelper {
   Future<FormError?> initialize() async {
     if (!Platform.isAndroid) return null;
 
+    // Consent given in an earlier session already allows ads - start the
+    // SDK now instead of after the consent server answers (Google's UMP
+    // guidance).
+    unawaited(_initializeIfAllowed());
+
     final updateError = await _requestConsentInfoUpdate();
     if (updateError != null) {
       // Offline or UMP error - consent from a previous session may still
