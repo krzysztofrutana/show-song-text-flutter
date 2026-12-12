@@ -2,21 +2,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/ads/ad_banner.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/helpers/action_bar.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
-import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/readable_width.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/songs/helpers/song_validator.dart';
 import 'package:pomocnik_wokalisty/modules/songs/helpers/songs_ui_helper.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/add/cubit/songs_add_cubit.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/common/cubit/song_search_cubit.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/common/models/search_dialog_result_model.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/common/views/dialogs/search_dialog.dart';
-import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
+import 'package:pomocnik_wokalisty/modules/songs/views/common/lyrics_search.dart';
 
 class SongsAdd extends StatefulWidget {
   const SongsAdd({super.key, this.cubit});
@@ -253,81 +248,25 @@ class _SongsAddState extends State<SongsAdd> with SongValidator {
     SongsAddCubit songAddCubit,
     AppLocalizations localizations,
   ) async {
-    if (!await ConnectionHelper.checkIfDeviceIsConnectedToInternet()) {
-      if (builderContext.mounted) {
-        _showNotConnectedInfo(localizations);
-      }
+    final searchResult = await searchLyrics(
+      builderContext,
+      author: songAddCubit.state.author,
+      title: songAddCubit.state.title,
+    );
+    if (searchResult == null || !builderContext.mounted) return;
+    if (!await SongsUIHelper.confirmReplaceWithFound(
+      builderContext,
+      currentText: songAddCubit.state.text,
+    )) {
       return;
     }
 
-    if (!builderContext.mounted) return;
-
-    if (songAddCubit.state.author.isEmpty && songAddCubit.state.title.isEmpty) {
-      if (builderContext.mounted) {
-        _showInvalidSearchData(localizations);
-      }
-      return;
+    songAddCubit.updateText(searchResult.text);
+    if (searchResult.author case final author? when author.isNotEmpty) {
+      songAddCubit.updateAuthor(author);
     }
-
-    final songToFind = SongToFindModel(
-      songAddCubit.state.author,
-      songAddCubit.state.title,
-    );
-
-    if (builderContext.mounted) {
-      final searchResult = await showDialog<SearchDialogResultModel>(
-        context: builderContext,
-        builder: (_) {
-          // A fresh search for every dialog.
-          return BlocProvider(
-            create: (_) =>
-                SongSearchCubit(tekstowoService: builderContext.read()),
-            child: SearchDialog(
-              songToFind: songToFind,
-              sourceView: SearchSourceViewEnum.songAddForm,
-            ),
-          );
-        },
-      );
-
-      if (searchResult != null) {
-        if (mounted) context.read<InterstitialAdService>().maybeShow();
-
-        if (!builderContext.mounted ||
-            !await SongsUIHelper.confirmReplaceWithFound(
-              builderContext,
-              currentText: songAddCubit.state.text,
-            )) {
-          return;
-        }
-        songAddCubit.updateText(searchResult.text);
-
-        if (searchResult.author != null &&
-            searchResult.author!.isNotEmpty &&
-            searchResult.author != songAddCubit.state.author) {
-          songAddCubit.updateAuthor(searchResult.author);
-        }
-
-        if (searchResult.title != null &&
-            searchResult.title!.isNotEmpty &&
-            searchResult.title != songAddCubit.state.title) {
-          songAddCubit.updateTitle(searchResult.title);
-        }
-      }
+    if (searchResult.title case final title? when title.isNotEmpty) {
+      songAddCubit.updateTitle(title);
     }
-  }
-
-  void _showNotConnectedInfo(AppLocalizations localizations) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(localizations.noActiveInternetConnection)),
-    );
-  }
-
-  void _showInvalidSearchData(AppLocalizations localizations) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(localizations.toSearchForTextYouNeedAtLeastTitleOrAuthor),
-      ),
-    );
   }
 }

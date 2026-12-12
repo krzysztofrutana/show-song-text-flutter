@@ -3,10 +3,8 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/app_router.dart';
 import 'package:pomocnik_wokalisty/helpers/action_bar.dart';
-import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/name_compare.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
@@ -15,13 +13,10 @@ import 'package:pomocnik_wokalisty/modules/songs/helpers/song_validator.dart';
 import 'package:pomocnik_wokalisty/modules/songs/helpers/songs_ui_helper.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/common/cubit/song_search_cubit.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/common/models/search_dialog_result_model.dart';
-import 'package:pomocnik_wokalisty/modules/songs/views/common/views/dialogs/search_dialog.dart';
+import 'package:pomocnik_wokalisty/modules/songs/views/common/lyrics_search.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/songs_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
-import 'package:pomocnik_wokalisty/webscraping/models/song_to_find_model.dart';
 import 'package:uuid/uuid.dart';
 
 class SongsList extends StatefulWidget {
@@ -347,71 +342,21 @@ class _SongsListState extends State<SongsList> with SongValidator {
   }
 
   Future<void> _onSearchClick(BuildContext builderContext, Song newSong) async {
-    final localizations = AppLocalizations.of(builderContext)!;
-    if (!await ConnectionHelper.checkIfDeviceIsConnectedToInternet()) {
-      _showNotConnectedInfo(localizations);
-      return;
-    }
-
-    if (newSong.author.isEmpty && newSong.title.isEmpty) {
-      _showInvalidSearchData(localizations);
-      return;
-    }
-
-    final songToFind = SongToFindModel(newSong.author, newSong.title);
-
-    if (builderContext.mounted) {
-      final searchResult = await showDialog<SearchDialogResultModel>(
-        context: builderContext,
-        builder: (_) {
-          // A fresh search for every dialog.
-          return BlocProvider(
-            create: (_) =>
-                SongSearchCubit(tekstowoService: builderContext.read()),
-            child: SearchDialog(
-              songToFind: songToFind,
-              sourceView: SearchSourceViewEnum.songAddForm,
-            ),
-          );
-        },
-      );
-
-      if (searchResult != null) {
-        if (mounted) context.read<InterstitialAdService>().maybeShow();
-
-        if (searchResult.author != null &&
-            searchResult.author!.isNotEmpty &&
-            newSong.author != searchResult.author) {
-          newSong = newSong.copyWith(author: searchResult.author);
-        }
-
-        if (searchResult.title != null &&
-            searchResult.title!.isNotEmpty &&
-            newSong.title != searchResult.title) {
-          newSong = newSong.copyWith(title: searchResult.title);
-        }
-
-        newSong = newSong.copyWith(text: searchResult.text);
-
-        if (builderContext.mounted) {
-          _quickSearchResultPreviewModal(builderContext, newSong);
-        }
-      }
-    }
-  }
-
-  void _showNotConnectedInfo(AppLocalizations localizations) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(localizations.noActiveInternetConnection)),
+    final searchResult = await searchLyrics(
+      builderContext,
+      author: newSong.author,
+      title: newSong.title,
     );
-  }
+    if (searchResult == null || !builderContext.mounted) return;
 
-  void _showInvalidSearchData(AppLocalizations localizations) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(localizations.toSearchForTextYouNeedAtLeastTitleOrAuthor),
-      ),
-    );
+    if (searchResult.author case final author? when author.isNotEmpty) {
+      newSong = newSong.copyWith(author: author);
+    }
+    if (searchResult.title case final title? when title.isNotEmpty) {
+      newSong = newSong.copyWith(title: title);
+    }
+    newSong = newSong.copyWith(text: searchResult.text);
+    _quickSearchResultPreviewModal(builderContext, newSong);
   }
 
   final _previewFormKey = GlobalKey<FormState>();
