@@ -175,20 +175,26 @@ class TekstowoHelper {
       return getSongsFromCurrentPage(parser);
     }
 
-    final findedSongs = <FindedSongModel>[];
-    for (final pageLink in pageLinks) {
-      try {
-        final pageParser = pageLink == url
-            ? parser
-            : await loader.load(pageLink);
-        findedSongs.addAll(getSongsFromCurrentPage(pageParser));
-      } on PageLoadException {
-        // Show the songs of the pages that did load.
-        continue;
-      }
-    }
+    // All result pages at once - one after another took seconds.
+    final pages = await Future.wait([
+      for (final pageLink in pageLinks)
+        pageLink == url ? Future<Document?>.value(parser) : _tryLoad(pageLink),
+    ]);
 
-    return findedSongs;
+    return [
+      for (final page in pages)
+        if (page != null) ...getSongsFromCurrentPage(page),
+    ];
+  }
+
+  /// The page, or `null` when it cannot be loaded - the songs of the
+  /// pages that did load are still shown.
+  static Future<Document?> _tryLoad(String url) async {
+    try {
+      return await loader.load(url);
+    } on PageLoadException {
+      return null;
+    }
   }
 
   static List<FindedSongModel> getSongsFromCurrentPage(Document parser) {
