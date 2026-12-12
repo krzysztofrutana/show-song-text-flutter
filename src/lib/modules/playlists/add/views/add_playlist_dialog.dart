@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
+import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/helpers/playlist_edit_validator.dart';
@@ -66,15 +67,21 @@ class AddPlaylistDialog extends StatelessWidget with PlaylistEditValidator {
     );
   }
 
-  void _onSave(BuildContext context) {
+  Future<void> _onSave(BuildContext context) async {
     if (_formKey.currentState!.validate()) {
       final addPlaylistBloc = context.read<AddPlaylistBloc>();
-      final playlistId = addPlaylistBloc.state.playlist.uuid;
+      final navigator = Navigator.of(context);
 
-      addPlaylistBloc.add(AddPlaylistSave());
+      // The caller opens the new playlist - only after it is stored.
+      late final String playlistId;
+      final saved = await UIHelper.runGuarded(
+        context,
+        () async => playlistId = await addPlaylistBloc.save(),
+      );
+      if (!saved) return;
+
       addPlaylistBloc.add(AddPlaylistReset());
-
-      Navigator.of(context).pop(playlistId);
+      navigator.pop(playlistId);
     } else {
       context.read<AddPlaylistBloc>().add(
         const AddPlaylistUpdateAutovalidateMode(AutovalidateMode.always),

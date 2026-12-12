@@ -14,7 +14,6 @@ class AddPlaylistBloc extends Bloc<AddPlaylistEvent, AddPlaylistState> {
     : super(AddPlaylistInitial()) {
     on<PlaylistAddNameChange>(_onNameChange);
     on<PlaylistSetSelectedSongs>(_onSetSelectedSongs);
-    on<AddPlaylistSave>(_onSave);
     on<AddPlaylistReset>(_onReset);
     on<AddPlaylistUpdateAutovalidateMode>(_onUpdateAutovalidateMode);
   }
@@ -46,14 +45,14 @@ class AddPlaylistBloc extends Bloc<AddPlaylistEvent, AddPlaylistState> {
     );
   }
 
-  Future<void> _onSave(
-    AddPlaylistSave event,
-    Emitter<AddPlaylistState> emit,
-  ) async {
+  /// Stores the new playlist and returns its id. Awaited by the dialog -
+  /// the playlist opens only once it is stored.
+  Future<String> save() async {
     final playlist = state.playlist;
     await _playlistsRepository.addPlaylist(
       playlist.copyWith(name: playlist.name.trim()),
     );
+    return playlist.uuid;
   }
 
   /// Playlist names must be unique.

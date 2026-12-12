@@ -156,6 +156,7 @@ void main() {
           playlist: Playlist(uuid: '', name: 'My Playlist', songsIds: []),
         ),
       );
+      when(() => mockAddPlaylistBloc.save()).thenAnswer((_) async => 'p1');
 
       await tester.pumpWidget(
         MultiRepositoryProvider(
@@ -180,7 +181,7 @@ void main() {
       await tester.tap(find.text('Yes'));
       await tester.pumpAndSettle();
 
-      verify(() => mockAddPlaylistBloc.add(AddPlaylistSave())).called(1);
+      verify(() => mockAddPlaylistBloc.save()).called(1);
     });
   });
 
