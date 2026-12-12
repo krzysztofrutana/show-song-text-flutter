@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android Auto Backup up to Android 11 (android:fullBackupContent).
+     path_provider keeps documents in app_flutter/ (the "root" domain).
+     The library (Hive boxes) and settings are backed up; recordings and
+     audio files are left out - they would exceed the 25 MB quota and then
+     nothing would be backed up at all. -->
+<full-backup-content>
+    <exclude domain="root" path="app_flutter/recordings/" />
+    <!-- The recordings box would point to the excluded files. -->
+    <exclude domain="root" path="app_flutter/recordings.hive" />
+    <exclude domain="root" path="app_flutter/audio/" />
+    <exclude domain="root" path="app_flutter/yt_cache/" />
+</full-backup-content>
