@@ -818,6 +818,12 @@ abstract class AppLocalizations {
   /// **'Brak dostępnych nagrań'**
   String get noRecordings;
 
+  /// No description provided for @noSearchResults.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nic nie pasuje do wyszukiwania'**
+  String get noSearchResults;
+
   /// No description provided for @noSongs.
   ///
   /// In pl, this message translates to:

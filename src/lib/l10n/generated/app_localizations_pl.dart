@@ -417,6 +417,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get noRecordings => 'Brak dostępnych nagrań';
 
   @override
+  String get noSearchResults => 'Nic nie pasuje do wyszukiwania';
+
+  @override
   String get noSongs => 'Dodaj pierwszy utwór';
 
   @override

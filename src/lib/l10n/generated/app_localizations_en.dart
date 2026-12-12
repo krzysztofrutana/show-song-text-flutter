@@ -412,6 +412,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noRecordings => 'No recordings available';
 
   @override
+  String get noSearchResults => 'Nothing matches the search';
+
+  @override
   String get noSongs => 'Add your first song';
 
   @override

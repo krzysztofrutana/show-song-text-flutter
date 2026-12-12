@@ -92,7 +92,9 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent> {
           children: [
             const SearchAppBar(),
             Flexible(
-              child: list.isEmpty
+              child: list.isEmpty && state.searchQuery.trim().isNotEmpty
+                  ? Center(child: Text(localizations.noSearchResults))
+                  : list.isEmpty
                   ? Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
