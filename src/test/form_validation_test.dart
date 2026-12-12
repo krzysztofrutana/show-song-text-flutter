@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/views/add_playlist_dialog.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart'
@@ -25,6 +24,7 @@ import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
 
 import 'helpers/mocks.dart';
+import 'helpers/test_app.dart';
 
 class MockAddPlaylistBloc extends MockBloc<AddPlaylistEvent, AddPlaylistState>
     implements AddPlaylistBloc {}
@@ -112,26 +112,15 @@ void main() {
     testWidgets(
       'shows validation error when name is empty and save is pressed',
       (tester) async {
-        await tester.pumpWidget(
-          MultiRepositoryProvider(
-            providers: repositories(),
-            child: MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              locale: const Locale('en'),
-              home: MultiBlocProvider(
-                providers: [
-                  BlocProvider<AddPlaylistBloc>.value(
-                    value: mockAddPlaylistBloc,
-                  ),
-                  BlocProvider<playlists_bloc.PlaylistsListComponentBloc>.value(
-                    value: mockPlaylistsListComponentBloc,
-                  ),
-                ],
-                child: Scaffold(body: AddPlaylistDialog()),
-              ),
+        await tester.pumpApp(
+          Scaffold(body: AddPlaylistDialog()),
+          providers: [
+            ...repositories(),
+            BlocProvider<AddPlaylistBloc>.value(value: mockAddPlaylistBloc),
+            BlocProvider<playlists_bloc.PlaylistsListComponentBloc>.value(
+              value: mockPlaylistsListComponentBloc,
             ),
-          ),
+          ],
         );
 
         expect(find.text('Adding a playlist'), findsOneWidget);
@@ -158,24 +147,15 @@ void main() {
       );
       when(() => mockAddPlaylistBloc.save()).thenAnswer((_) async => 'p1');
 
-      await tester.pumpWidget(
-        MultiRepositoryProvider(
-          providers: repositories(),
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: MultiBlocProvider(
-              providers: [
-                BlocProvider<AddPlaylistBloc>.value(value: mockAddPlaylistBloc),
-                BlocProvider<playlists_bloc.PlaylistsListComponentBloc>.value(
-                  value: mockPlaylistsListComponentBloc,
-                ),
-              ],
-              child: Scaffold(body: AddPlaylistDialog()),
-            ),
+      await tester.pumpApp(
+        Scaffold(body: AddPlaylistDialog()),
+        providers: [
+          ...repositories(),
+          BlocProvider<AddPlaylistBloc>.value(value: mockAddPlaylistBloc),
+          BlocProvider<playlists_bloc.PlaylistsListComponentBloc>.value(
+            value: mockPlaylistsListComponentBloc,
           ),
-        ),
+        ],
       );
 
       await tester.tap(find.text('Yes'));
@@ -224,23 +204,14 @@ void main() {
     testWidgets(
       'shows validation error when fields are empty and save is pressed',
       (tester) async {
-        await tester.pumpWidget(
-          MultiRepositoryProvider(
-            providers: repositories(),
-            child: MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              locale: const Locale('en'),
-              home: MultiBlocProvider(
-                providers: [
-                  BlocProvider<songs_bloc.SongsListComponentBloc>.value(
-                    value: mockSongsListComponentBloc,
-                  ),
-                ],
-                child: SongsAdd(cubit: mockSongsAddCubit),
-              ),
+        await tester.pumpApp(
+          SongsAdd(cubit: mockSongsAddCubit),
+          providers: [
+            ...repositories(),
+            BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+              value: mockSongsListComponentBloc,
             ),
-          ),
+          ],
         );
 
         await tester.tap(find.byIcon(Icons.save));
@@ -284,17 +255,14 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MultiRepositoryProvider(
-          providers: repositories(),
-          child: BlocProvider<songs_bloc.SongsListComponentBloc>.value(
-            value: mockSongsListComponentBloc,
-            child: MaterialApp.router(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              locale: const Locale('en'),
-              routerConfig: router,
+        testRouterApp(
+          router,
+          providers: [
+            ...repositories(),
+            BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+              value: mockSongsListComponentBloc,
             ),
-          ),
+          ],
         ),
       );
 
@@ -320,23 +288,14 @@ void main() {
       );
       when(() => mockSongsAddCubit.isModified).thenReturn(true);
 
-      await tester.pumpWidget(
-        MultiRepositoryProvider(
-          providers: repositories(),
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: MultiBlocProvider(
-              providers: [
-                BlocProvider<songs_bloc.SongsListComponentBloc>.value(
-                  value: mockSongsListComponentBloc,
-                ),
-              ],
-              child: SongsAdd(cubit: mockSongsAddCubit),
-            ),
+      await tester.pumpApp(
+        SongsAdd(cubit: mockSongsAddCubit),
+        providers: [
+          ...repositories(),
+          BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+            value: mockSongsListComponentBloc,
           ),
-        ),
+        ],
       );
 
       await tester.tap(find.byIcon(Icons.arrow_back));
@@ -354,19 +313,14 @@ void main() {
     ) async {
       when(() => mockSongsAddCubit.isModified).thenReturn(true);
 
-      await tester.pumpWidget(
-        MultiRepositoryProvider(
-          providers: repositories(),
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: BlocProvider<songs_bloc.SongsListComponentBloc>.value(
-              value: mockSongsListComponentBloc,
-              child: SongsAdd(cubit: mockSongsAddCubit),
-            ),
+      await tester.pumpApp(
+        SongsAdd(cubit: mockSongsAddCubit),
+        providers: [
+          ...repositories(),
+          BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+            value: mockSongsListComponentBloc,
           ),
-        ),
+        ],
       );
 
       await tester.tap(find.byIcon(Icons.cancel_outlined));
@@ -390,23 +344,14 @@ void main() {
       );
       when(() => mockSongsAddCubit.isTitleTaken('Taken')).thenReturn(true);
 
-      await tester.pumpWidget(
-        MultiRepositoryProvider(
-          providers: repositories(),
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: MultiBlocProvider(
-              providers: [
-                BlocProvider<songs_bloc.SongsListComponentBloc>.value(
-                  value: MockSongsListComponentBloc(),
-                ),
-              ],
-              child: SongsAdd(cubit: mockSongsAddCubit),
-            ),
+      await tester.pumpApp(
+        SongsAdd(cubit: mockSongsAddCubit),
+        providers: [
+          ...repositories(),
+          BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+            value: MockSongsListComponentBloc(),
           ),
-        ),
+        ],
       );
 
       await tester.tap(find.byIcon(Icons.save));
@@ -445,23 +390,14 @@ void main() {
     testWidgets(
       'shows validation error when fields are empty and save is pressed',
       (tester) async {
-        await tester.pumpWidget(
-          MultiRepositoryProvider(
-            providers: repositories(),
-            child: MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              locale: const Locale('en'),
-              home: MultiBlocProvider(
-                providers: [
-                  BlocProvider<songs_bloc.SongsListComponentBloc>.value(
-                    value: mockSongsListComponentBloc,
-                  ),
-                ],
-                child: SongsEdit(songId: '1', cubit: mockSongsEditCubit),
-              ),
+        await tester.pumpApp(
+          SongsEdit(songId: '1', cubit: mockSongsEditCubit),
+          providers: [
+            ...repositories(),
+            BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+              value: mockSongsListComponentBloc,
             ),
-          ),
+          ],
         );
 
         await tester.tap(find.byIcon(Icons.save));
@@ -492,23 +428,14 @@ void main() {
       );
       when(() => mockSongsEditCubit.save()).thenAnswer((_) async {});
 
-      await tester.pumpWidget(
-        MultiRepositoryProvider(
-          providers: repositories(),
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: MultiBlocProvider(
-              providers: [
-                BlocProvider<songs_bloc.SongsListComponentBloc>.value(
-                  value: mockSongsListComponentBloc,
-                ),
-              ],
-              child: SongsEdit(songId: '1', cubit: mockSongsEditCubit),
-            ),
+      await tester.pumpApp(
+        SongsEdit(songId: '1', cubit: mockSongsEditCubit),
+        providers: [
+          ...repositories(),
+          BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+            value: mockSongsListComponentBloc,
           ),
-        ),
+        ],
       );
 
       await tester.tap(find.byIcon(Icons.save));

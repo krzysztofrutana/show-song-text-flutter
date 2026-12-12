@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/recordings/cubit/recording_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/recordings/widgets/recording_widgets.dart';
 
 import 'helpers/mocks.dart';
+import 'helpers/test_app.dart';
 
 void main() {
   late MockRecordingService service;
@@ -24,17 +24,12 @@ void main() {
   tearDown(() => cubit.close());
 
   Future<void> askToLeave(WidgetTester tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () async =>
-                mayLeave = await confirmLeavingRecording(context, cubit),
-            child: const Text('leave'),
-          ),
+    await tester.pumpApp(
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () async =>
+              mayLeave = await confirmLeavingRecording(context, cubit),
+          child: const Text('leave'),
         ),
       ),
     );

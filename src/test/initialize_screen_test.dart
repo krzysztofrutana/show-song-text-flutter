@@ -11,6 +11,8 @@ import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
 import 'package:pomocnik_wokalisty/helpers/initialization_helper.dart';
 import 'package:pomocnik_wokalisty/modules/initialize_screen.dart';
 
+import 'helpers/test_app.dart';
+
 class MockConsent extends Mock implements AdMobInitializationHelper {}
 
 class MockInterstitialAdService extends Mock implements InterstitialAdService {}
@@ -43,9 +45,11 @@ void main() {
     );
 
     await tester.pumpWidget(
-      RepositoryProvider<InterstitialAdService>.value(
-        value: ads,
-        child: MaterialApp.router(routerConfig: router),
+      testRouterApp(
+        router,
+        providers: [
+          RepositoryProvider<InterstitialAdService>.value(value: ads),
+        ],
       ),
     );
     await tester.pumpAndSettle();
@@ -76,9 +80,11 @@ void main() {
     );
 
     await tester.pumpWidget(
-      RepositoryProvider<InterstitialAdService>.value(
-        value: ads,
-        child: MaterialApp.router(routerConfig: router),
+      testRouterApp(
+        router,
+        providers: [
+          RepositoryProvider<InterstitialAdService>.value(value: ads),
+        ],
       ),
     );
     await tester.pumpAndSettle();

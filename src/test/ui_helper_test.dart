@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
-import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
+import 'helpers/test_app.dart';
 
 void main() {
   Future<bool> run(
@@ -10,21 +10,13 @@ void main() {
     GuardedAction kind = GuardedAction.save,
   }) async {
     late bool result;
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
-              onPressed: () async => result = await UIHelper.runGuarded(
-                context,
-                action,
-                kind: kind,
-              ),
-              child: const Text('run'),
-            ),
+    await tester.pumpApp(
+      Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async =>
+                result = await UIHelper.runGuarded(context, action, kind: kind),
+            child: const Text('run'),
           ),
         ),
       ),

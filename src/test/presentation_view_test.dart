@@ -9,7 +9,6 @@ import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/local_storage.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
-import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
@@ -17,6 +16,7 @@ import 'package:pomocnik_wokalisty/socket_connection/cubit/server_cubit/server_c
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/songs_helper.dart';
+import 'helpers/test_app.dart';
 
 class MockPresentationBloc
     extends MockBloc<PresentationEvent, PresentationState>
@@ -35,6 +35,22 @@ class WakelockHelperMock extends Mock implements WakelockHelper {}
 class InterstitialAdServiceMock extends Mock implements InterstitialAdService {}
 
 late InterstitialAdServiceMock ads;
+
+/// Pumps the presentation with its dependencies.
+Future<void> pumpPresentation(
+  WidgetTester tester,
+  PresentationBloc presentationBloc,
+  ServerCubit serverCubit,
+) => tester.pumpApp(
+  const PresentationView(),
+  providers: [
+    RepositoryProvider<SharedPreferences>.value(value: LocalStorage.instance),
+    RepositoryProvider<RecordingService>.value(value: RecordingServiceMock()),
+    RepositoryProvider<InterstitialAdService>.value(value: ads),
+    BlocProvider.value(value: presentationBloc),
+    BlocProvider.value(value: serverCubit),
+  ],
+);
 
 void main() {
   setUp(() => ads = InterstitialAdServiceMock());
@@ -70,26 +86,7 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       tester.view.physicalSize = const Size(1080, 1920);
 
-      await tester.pumpWidget(
-        MultiBlocProvider(
-          providers: [
-            RepositoryProvider<SharedPreferences>.value(
-              value: LocalStorage.instance,
-            ),
-            RepositoryProvider<RecordingService>.value(
-              value: RecordingServiceMock(),
-            ),
-            RepositoryProvider<InterstitialAdService>.value(value: ads),
-            BlocProvider.value(value: presentationBlock),
-            BlocProvider.value(value: serverCubit),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: PresentationView(),
-          ),
-        ),
-      );
+      await pumpPresentation(tester, presentationBlock, serverCubit);
 
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
@@ -112,26 +109,7 @@ void main() {
         initialState: PresentationInitial(),
       );
 
-      await tester.pumpWidget(
-        MultiBlocProvider(
-          providers: [
-            RepositoryProvider<SharedPreferences>.value(
-              value: LocalStorage.instance,
-            ),
-            RepositoryProvider<RecordingService>.value(
-              value: RecordingServiceMock(),
-            ),
-            RepositoryProvider<InterstitialAdService>.value(value: ads),
-            BlocProvider.value(value: presentationBlock),
-            BlocProvider.value(value: serverCubit),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: PresentationView(),
-          ),
-        ),
-      );
+      await pumpPresentation(tester, presentationBlock, serverCubit);
       await tester.pumpAndSettle();
 
       expect(find.byType(PageView), findsOneWidget);
@@ -167,26 +145,7 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       tester.view.physicalSize = const Size(1080, 1920);
 
-      await tester.pumpWidget(
-        MultiBlocProvider(
-          providers: [
-            RepositoryProvider<SharedPreferences>.value(
-              value: LocalStorage.instance,
-            ),
-            RepositoryProvider<RecordingService>.value(
-              value: RecordingServiceMock(),
-            ),
-            RepositoryProvider<InterstitialAdService>.value(value: ads),
-            BlocProvider.value(value: presentationBlock),
-            BlocProvider.value(value: serverCubit),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: PresentationView(),
-          ),
-        ),
-      );
+      await pumpPresentation(tester, presentationBlock, serverCubit);
 
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
@@ -205,26 +164,7 @@ void main() {
       tester.view.physicalSize = const Size(1080, 1920);
       addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(
-        MultiBlocProvider(
-          providers: [
-            RepositoryProvider<SharedPreferences>.value(
-              value: LocalStorage.instance,
-            ),
-            RepositoryProvider<RecordingService>.value(
-              value: RecordingServiceMock(),
-            ),
-            RepositoryProvider<InterstitialAdService>.value(value: ads),
-            BlocProvider.value(value: presentationBlock),
-            BlocProvider.value(value: serverCubit),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: PresentationView(),
-          ),
-        ),
-      );
+      await pumpPresentation(tester, presentationBlock, serverCubit);
       await tester.pumpAndSettle();
 
       ScrollPosition songPosition() => tester

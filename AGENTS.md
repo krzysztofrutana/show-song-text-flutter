@@ -63,7 +63,7 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`). l10n files (`src/lib
 - Services that wrap platform plugins (`NetworkMonitor`, `RecordingService`, `InterstitialAdService`) are injected, so tests can replace them (`di.sl.allowReassignment = true` in flow tests)
 - Tests use `mocktail` for mocking; `bloc_test` for bloc/cubit tests
 - Repository tests mock Hive `Box<Song>` / `Box<Playlist>` directly (box passed as constructor param)
-- Bloc/cubit tests pass mocks to constructors. Widget tests provide mocks with `RepositoryProvider` / `BlocProvider` placed above `MaterialApp` (a route pushed during the test sees only providers above the navigator)
+- Bloc/cubit tests pass mocks to constructors. Widget tests pump screens with `tester.pumpApp(home, providers: [...])` or `testRouterApp(router, providers: [...])` from `test/helpers/test_app.dart` (localizations, English locale, providers placed above `MaterialApp` - a route pushed during the test sees only providers above the navigator). Shared mocks live in `test/helpers/mocks.dart`
 - See `test/helpers/songs_helper.dart` for reusable `Song` test fixtures
 - SharedPreferences keys live in `src/lib/helpers/prefs_keys.dart`
 - IDs are generated with `Uuid().v8()` (keep it - stored data uses this format). Sort by creation with `UuidTimestampHelper.compareByCreation` (decodes the time from v8 IDs to the millisecond), not by plain string comparison

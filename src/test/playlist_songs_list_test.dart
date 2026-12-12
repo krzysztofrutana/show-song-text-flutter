@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/cubit/playlist_edit_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/partials/playlist_songs_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
@@ -10,6 +9,7 @@ import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 
 import 'helpers/mocks.dart';
+import 'helpers/test_app.dart';
 
 void main() {
   const a = Song(uuid: 'a', title: 'Alpha', author: 'X', text: '');
@@ -26,19 +26,13 @@ void main() {
       ..initForm('p');
     addTearDown(cubit.close);
 
-    await tester.pumpWidget(
-      RepositoryProvider<SongsRepository>.value(
-        value: songs,
-        child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: CustomScrollView(
-              slivers: [PlaylistSongsListComponent(playlistEditCubit: cubit)],
-            ),
-          ),
+    await tester.pumpApp(
+      Scaffold(
+        body: CustomScrollView(
+          slivers: [PlaylistSongsListComponent(playlistEditCubit: cubit)],
         ),
       ),
+      providers: [RepositoryProvider<SongsRepository>.value(value: songs)],
     );
 
     expect(find.text('1. Alpha'), findsOneWidget);

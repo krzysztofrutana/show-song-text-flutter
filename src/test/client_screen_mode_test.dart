@@ -11,12 +11,12 @@ import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/local_storage.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
-import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/client_screen_mode/cubit/client_screen_mode_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/client_screen_mode/views/client_screen_mode.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/models/send_to_client_model.dart';
 import 'package:pomocnik_wokalisty/socket_connection/cubit/client_cubit/client_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'helpers/test_app.dart';
 
 class MockClientCubit extends MockCubit<ClientState> implements ClientCubit {}
 
@@ -31,6 +31,26 @@ void main() {
   group('ClientScreenMode', () {
     late MockClientCubit mockClientCubit;
     late MockClientScreenModeCubit mockClientScreenModeCubit;
+
+    /// Pumps the client screen with its dependencies.
+    Future<void> pumpClient(
+      WidgetTester tester, {
+      ClientScreenModeCubit? screenCubit,
+      InterstitialAdService? ads,
+    }) => tester.pumpApp(
+      ClientScreenMode(cubit: mockClientCubit),
+      providers: [
+        RepositoryProvider<SharedPreferences>.value(
+          value: LocalStorage.instance,
+        ),
+        RepositoryProvider<InterstitialAdService>.value(
+          value: ads ?? InterstitialAdService(),
+        ),
+        BlocProvider<ClientScreenModeCubit>.value(
+          value: screenCubit ?? mockClientScreenModeCubit,
+        ),
+      ],
+    );
 
     setUpAll(() async {
       TestWidgetsFlutterBinding.ensureInitialized();
@@ -75,26 +95,7 @@ void main() {
     });
 
     testWidgets('shows song text when connected', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: MultiBlocProvider(
-            providers: [
-              RepositoryProvider<SharedPreferences>.value(
-                value: LocalStorage.instance,
-              ),
-              RepositoryProvider<InterstitialAdService>(
-                create: (_) => InterstitialAdService(),
-              ),
-              BlocProvider<ClientScreenModeCubit>.value(
-                value: mockClientScreenModeCubit,
-              ),
-            ],
-            child: ClientScreenMode(cubit: mockClientCubit),
-          ),
-        ),
-      );
+      await pumpClient(tester);
 
       await tester.pumpAndSettle();
 
@@ -111,52 +112,14 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: MultiBlocProvider(
-            providers: [
-              RepositoryProvider<SharedPreferences>.value(
-                value: LocalStorage.instance,
-              ),
-              RepositoryProvider<InterstitialAdService>(
-                create: (_) => InterstitialAdService(),
-              ),
-              BlocProvider<ClientScreenModeCubit>.value(
-                value: mockClientScreenModeCubit,
-              ),
-            ],
-            child: ClientScreenMode(cubit: mockClientCubit),
-          ),
-        ),
-      );
+      await pumpClient(tester);
 
       await tester.pumpAndSettle();
 
       expect(find.text('Connection to the server'), findsOneWidget);
     });
     Future<void> pumpScreen(WidgetTester tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: MultiBlocProvider(
-            providers: [
-              RepositoryProvider<SharedPreferences>.value(
-                value: LocalStorage.instance,
-              ),
-              RepositoryProvider<InterstitialAdService>(
-                create: (_) => InterstitialAdService(),
-              ),
-              BlocProvider<ClientScreenModeCubit>.value(
-                value: mockClientScreenModeCubit,
-              ),
-            ],
-            child: ClientScreenMode(cubit: mockClientCubit),
-          ),
-        ),
-      );
+      await pumpClient(tester);
       await tester.pumpAndSettle();
     }
 
@@ -259,24 +222,7 @@ void main() {
         SendToClientModel(text: text, title: 'T').toMessage(),
       );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: MultiBlocProvider(
-            providers: [
-              RepositoryProvider<SharedPreferences>.value(
-                value: LocalStorage.instance,
-              ),
-              RepositoryProvider<InterstitialAdService>(
-                create: (_) => InterstitialAdService(),
-              ),
-              BlocProvider<ClientScreenModeCubit>.value(value: screenCubit),
-            ],
-            child: ClientScreenMode(cubit: mockClientCubit),
-          ),
-        ),
-      );
+      await pumpClient(tester, screenCubit: screenCubit);
       await tester.pumpAndSettle();
 
       data.add(line(List.filled(200, 'first song line').join('\n')));
@@ -311,24 +257,7 @@ void main() {
       );
       when(() => mockClientCubit.startConnection()).thenAnswer((_) async {});
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: MultiBlocProvider(
-            providers: [
-              RepositoryProvider<SharedPreferences>.value(
-                value: LocalStorage.instance,
-              ),
-              RepositoryProvider<InterstitialAdService>.value(value: ads),
-              BlocProvider<ClientScreenModeCubit>.value(
-                value: mockClientScreenModeCubit,
-              ),
-            ],
-            child: ClientScreenMode(cubit: mockClientCubit),
-          ),
-        ),
-      );
+      await pumpClient(tester, ads: ads);
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextFormField), '192.168.1.20');

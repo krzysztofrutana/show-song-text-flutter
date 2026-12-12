@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/readable_width.dart';
 import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
 
+import 'helpers/test_app.dart';
+
 void main() {
   Future<double> contentWidth(WidgetTester tester, Size window) async {
     tester.view.physicalSize = window;
@@ -10,9 +12,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      const MaterialApp(
-        home: ReadableWidth(child: SizedBox.expand(key: Key('content'))),
-      ),
+      testApp(const ReadableWidth(child: SizedBox.expand(key: Key('content')))),
     );
     return tester.getSize(find.byKey(const Key('content'))).width;
   }
@@ -28,16 +28,16 @@ void main() {
   testWidgets('AppColors are available from the app theme', (tester) async {
     late AppColors colors;
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        themeMode: ThemeMode.dark,
-        home: Builder(
+      testApp(
+        Builder(
           builder: (context) {
             colors = AppColors.of(context);
             return const SizedBox();
           },
         ),
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: ThemeMode.dark,
       ),
     );
 

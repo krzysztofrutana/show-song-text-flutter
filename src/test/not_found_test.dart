@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/playlist_edit.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
@@ -13,16 +12,14 @@ import 'package:pomocnik_wokalisty/services/audio_file_storage.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
 
 import 'helpers/mocks.dart';
+import 'helpers/test_app.dart';
 
 void main() {
-  Widget app(Widget home) => RepositoryProvider<RecordingService>.value(
-    value: MockRecordingService(),
-    child: MaterialApp(
-      locale: const Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: home,
-    ),
+  Widget app(Widget home) => testApp(
+    home,
+    providers: [
+      RepositoryProvider<RecordingService>.value(value: MockRecordingService()),
+    ],
   );
 
   testWidgets('a deleted song opens a message, not an empty form', (
