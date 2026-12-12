@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/duration_format.dart';
+import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 
 class AudioPlayerBar extends StatefulWidget {
   const AudioPlayerBar({
@@ -83,6 +84,9 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
       children: [
         if (widget.showPlayButton)
           IconButton(
+            tooltip: _playing
+                ? AppLocalizations.of(context)!.pause
+                : AppLocalizations.of(context)!.play,
             icon: Icon(_playing ? Icons.pause : Icons.play_arrow),
             onPressed: () {
               if (_playing) {

@@ -399,6 +399,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nameIsRequired => 'Name is required';
 
   @override
+  String get nextSong => 'Next song';
+
+  @override
   String get noActiveInternetConnection => 'No active internet connection';
 
   @override
@@ -457,6 +460,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'The parameters provided are incorrect';
 
   @override
+  String get pause => 'Pause';
+
+  @override
+  String get play => 'Play';
+
+  @override
   String get playerLoading => 'Loading player...';
 
   @override
@@ -494,6 +503,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presentationSettings => 'Presentation settings';
 
   @override
+  String get previousSong => 'Previous song';
+
+  @override
   String get privacyPolicy => 'Privacy policy';
 
   @override
@@ -516,6 +528,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recordingsList => 'Recordings list';
+
+  @override
+  String get removeAudioFile => 'Remove the audio file';
+
+  @override
+  String get removeFromPlaylist => 'Remove from the playlist';
 
   @override
   String get removingSongFromPlaylist => 'Removing a song from a playlist';
@@ -618,6 +636,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get startupFailedDescription =>
       'The saved data could not be loaded. Try again; if that does not help, restart the phone or free up some storage.';
+
+  @override
+  String get stop => 'Stop';
 
   @override
   String get stopRecording => 'Stop recording';

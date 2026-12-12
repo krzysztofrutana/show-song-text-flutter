@@ -788,6 +788,12 @@ abstract class AppLocalizations {
   /// **'Nazwa jest wymagana'**
   String get nameIsRequired;
 
+  /// No description provided for @nextSong.
+  ///
+  /// In pl, this message translates to:
+  /// **'Następny utwór'**
+  String get nextSong;
+
   /// No description provided for @noActiveInternetConnection.
   ///
   /// In pl, this message translates to:
@@ -890,6 +896,18 @@ abstract class AppLocalizations {
   /// **'Podane parametry są niepoprawne'**
   String get parametersProvidedAreIncorrect;
 
+  /// No description provided for @pause.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wstrzymaj'**
+  String get pause;
+
+  /// No description provided for @play.
+  ///
+  /// In pl, this message translates to:
+  /// **'Odtwórz'**
+  String get play;
+
   /// No description provided for @playerLoading.
   ///
   /// In pl, this message translates to:
@@ -950,6 +968,12 @@ abstract class AppLocalizations {
   /// **'Ustawienia prezentacji'**
   String get presentationSettings;
 
+  /// No description provided for @previousSong.
+  ///
+  /// In pl, this message translates to:
+  /// **'Poprzedni utwór'**
+  String get previousSong;
+
   /// No description provided for @privacyPolicy.
   ///
   /// In pl, this message translates to:
@@ -997,6 +1021,18 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Lista nagrań'**
   String get recordingsList;
+
+  /// No description provided for @removeAudioFile.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń plik audio'**
+  String get removeAudioFile;
+
+  /// No description provided for @removeFromPlaylist.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń z playlisty'**
+  String get removeFromPlaylist;
 
   /// No description provided for @removingSongFromPlaylist.
   ///
@@ -1189,6 +1225,12 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Nie udało się wczytać zapisanych danych. Spróbuj ponownie, a jeśli to nie pomoże, uruchom ponownie telefon lub zwolnij miejsce w pamięci.'**
   String get startupFailedDescription;
+
+  /// No description provided for @stop.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zatrzymaj'**
+  String get stop;
 
   /// No description provided for @stopRecording.
   ///

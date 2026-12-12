@@ -131,6 +131,7 @@ class _PlaylistSongsListComponentState
           ),
           contentPadding: const EdgeInsets.only(right: 4),
           trailing: IconButton(
+            tooltip: AppLocalizations.of(context)!.removeFromPlaylist,
             onPressed: () => _removeSongFromPlaylist(song, index, context),
             color: Theme.of(context).colorScheme.error,
             icon: const Icon(Icons.highlight_remove_outlined, size: 20),

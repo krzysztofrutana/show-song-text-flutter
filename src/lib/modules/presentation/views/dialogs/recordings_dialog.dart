@@ -83,6 +83,7 @@ class _RecordingsDialogState extends State<RecordingsDialog>
                     style: const TextStyle(fontSize: 11),
                   ),
                   trailing: IconButton(
+                    tooltip: AppLocalizations.of(context)!.delete,
                     icon: Icon(
                       Icons.delete,
                       color: Theme.of(context).colorScheme.error,

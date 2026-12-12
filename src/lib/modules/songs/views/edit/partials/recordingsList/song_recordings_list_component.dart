@@ -129,12 +129,16 @@ class _SongRecordingsListComponentState
         final isCurrent = currentRecording?.uuid == rec.uuid;
         return ListTile(
           leading: IconButton(
+            tooltip: isCurrent
+                ? AppLocalizations.of(context)!.stop
+                : AppLocalizations.of(context)!.play,
             icon: Icon(isCurrent ? Icons.stop : Icons.play_arrow),
             onPressed: () => isCurrent ? stopPlayback() : playRecording(rec),
           ),
           title: Text(formatRecordingDate(rec.createdAt)),
           subtitle: Text(formatRecordingDuration(rec.durationMs)),
           trailing: IconButton(
+            tooltip: AppLocalizations.of(context)!.delete,
             icon: Icon(
               Icons.delete,
               color: Theme.of(context).colorScheme.error,

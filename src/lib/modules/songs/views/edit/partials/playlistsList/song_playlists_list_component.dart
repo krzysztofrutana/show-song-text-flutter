@@ -94,6 +94,7 @@ class _SongPlaylistsListComponentState
                         ),
                     contentPadding: const EdgeInsets.only(),
                     trailing: IconButton(
+                      tooltip: AppLocalizations.of(context)!.removeFromPlaylist,
                       onPressed: () {
                         _removeSongFromPlaylist(playlistModel, context);
                       },

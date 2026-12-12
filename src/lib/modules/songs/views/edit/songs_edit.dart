@@ -133,8 +133,7 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
                     context.read<InterstitialAdService>().maybeShow(),
                 child: Scaffold(
                   appBar: AppBar(
-                    leading: IconButton(
-                      icon: const Icon(Icons.arrow_back),
+                    leading: BackButton(
                       onPressed: () => Navigator.maybePop(context),
                     ),
                     title: Text(
@@ -518,6 +517,7 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
                   ),
                   if (hasFile)
                     IconButton(
+                      tooltip: loc.removeAudioFile,
                       icon: Icon(
                         Icons.clear,
                         color: Theme.of(context).colorScheme.error,

@@ -402,6 +402,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get nameIsRequired => 'Nazwa jest wymagana';
 
   @override
+  String get nextSong => 'Następny utwór';
+
+  @override
   String get noActiveInternetConnection =>
       'Brak aktywnego połączenia internetowego';
 
@@ -461,6 +464,12 @@ class AppLocalizationsPl extends AppLocalizations {
       'Podane parametry są niepoprawne';
 
   @override
+  String get pause => 'Wstrzymaj';
+
+  @override
+  String get play => 'Odtwórz';
+
+  @override
   String get playerLoading => 'Ładowanie odtwarzacza...';
 
   @override
@@ -498,6 +507,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get presentationSettings => 'Ustawienia prezentacji';
 
   @override
+  String get previousSong => 'Poprzedni utwór';
+
+  @override
   String get privacyPolicy => 'Polityka prywatności';
 
   @override
@@ -520,6 +532,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get recordingsList => 'Lista nagrań';
+
+  @override
+  String get removeAudioFile => 'Usuń plik audio';
+
+  @override
+  String get removeFromPlaylist => 'Usuń z playlisty';
 
   @override
   String get removingSongFromPlaylist => 'Usuwanie utworu z listy odtwarzania';
@@ -621,6 +639,9 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get startupFailedDescription =>
       'Nie udało się wczytać zapisanych danych. Spróbuj ponownie, a jeśli to nie pomoże, uruchom ponownie telefon lub zwolnij miejsce w pamięci.';
+
+  @override
+  String get stop => 'Zatrzymaj';
 
   @override
   String get stopRecording => 'Zatrzymaj nagrywanie';

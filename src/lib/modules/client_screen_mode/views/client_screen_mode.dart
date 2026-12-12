@@ -102,10 +102,7 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
                     onPressed: () => _showSetIpDialog(null),
                   ),
               ],
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
+              leading: BackButton(onPressed: () => Navigator.of(context).pop()),
               title: Text(_title, overflow: TextOverflow.ellipsis, maxLines: 1),
             ),
             body: _getBody(state, localizations),
@@ -330,6 +327,7 @@ class _ServerIpDialogState extends State<_ServerIpDialog> {
                   hintText: localizations.enterTheIpFromTheServerSettings,
                   labelText: 'IP',
                   suffixIcon: IconButton(
+                    tooltip: localizations.scanQrCode,
                     icon: const Icon(Icons.qr_code_scanner),
                     onPressed: _scan,
                   ),

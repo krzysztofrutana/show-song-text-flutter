@@ -87,8 +87,7 @@ class _PlaylistEditState extends State<PlaylistEdit>
             },
             child: Scaffold(
               appBar: AppBar(
-                leading: IconButton(
-                  icon: const Icon(Icons.arrow_back),
+                leading: BackButton(
                   onPressed: () => Navigator.maybePop(context),
                 ),
                 title: Text(

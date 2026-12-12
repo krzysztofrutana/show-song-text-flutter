@@ -195,8 +195,7 @@ class _PresentationViewState extends State<PresentationView> {
             child: SafeArea(
               child: Scaffold(
                 appBar: AppBar(
-                  leading: IconButton(
-                    icon: const Icon(Icons.arrow_back),
+                  leading: BackButton(
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                   title: Row(
@@ -248,12 +247,14 @@ class _PresentationViewState extends State<PresentationView> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     IconButton(
+                      tooltip: AppLocalizations.of(context)!.previousSong,
                       icon: const Icon(Icons.first_page),
                       onPressed: currentPage?.previousSongExist ?? false
                           ? _handlePreviousSong
                           : null,
                     ),
                     IconButton(
+                      tooltip: AppLocalizations.of(context)!.nextSong,
                       icon: const Icon(Icons.last_page),
                       onPressed: currentPage?.nextSongExist ?? false
                           ? _handleNextSong

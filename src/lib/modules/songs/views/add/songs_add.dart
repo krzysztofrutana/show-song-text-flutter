@@ -85,8 +85,7 @@ class _SongsAddState extends State<SongsAdd> with SongValidator {
             },
             child: Scaffold(
               appBar: AppBar(
-                leading: IconButton(
-                  icon: const Icon(Icons.arrow_back),
+                leading: BackButton(
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
                 title: Text(
