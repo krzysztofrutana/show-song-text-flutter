@@ -12,6 +12,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get addFirstRecording => 'Dodaj pierwsze nagranie';
 
   @override
+  String get addPlaylist => 'Dodaj playlistę';
+
+  @override
   String get addSong => 'Dodaj utwór';
 
   @override

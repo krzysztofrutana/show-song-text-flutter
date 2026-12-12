@@ -45,6 +45,7 @@ class _PlaylistsListState extends State<PlaylistsList> {
         visible: !_isAtEnd,
         child: FloatingActionButton(
           heroTag: "add",
+          tooltip: AppLocalizations.of(context)!.addPlaylist,
           child: const Icon(Icons.add, size: 30),
           onPressed: () => _showCreatePlaylistModal(context),
         ),

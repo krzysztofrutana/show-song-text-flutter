@@ -12,6 +12,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addFirstRecording => 'Add first recording';
 
   @override
+  String get addPlaylist => 'Add a playlist';
+
+  @override
   String get addSong => 'Add a song';
 
   @override

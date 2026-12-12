@@ -104,6 +104,12 @@ abstract class AppLocalizations {
   /// **'Dodaj pierwsze nagranie'**
   String get addFirstRecording;
 
+  /// No description provided for @addPlaylist.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodaj playlistę'**
+  String get addPlaylist;
+
   /// No description provided for @addSong.
   ///
   /// In pl, this message translates to:

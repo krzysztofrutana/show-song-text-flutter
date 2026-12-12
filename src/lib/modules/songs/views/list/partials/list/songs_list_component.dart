@@ -118,6 +118,9 @@ class _SongsListComponentState extends State<SongsListComponent> {
                                   ),
                                   child: FloatingActionButton(
                                     heroTag: "addEmpty",
+                                    tooltip: AppLocalizations.of(
+                                      context,
+                                    )!.addSong,
                                     onPressed: widget.onAddPressed,
                                     child: const Icon(Icons.add, size: 30),
                                   ),
@@ -153,6 +156,9 @@ class _SongsListComponentState extends State<SongsListComponent> {
                                         height: 56,
                                         child: FloatingActionButton(
                                           heroTag: "quickSearchEnd",
+                                          tooltip: AppLocalizations.of(
+                                            context,
+                                          )!.quickSearch,
                                           backgroundColor: AppColors.of(
                                             context,
                                           ).accent,
@@ -172,6 +178,9 @@ class _SongsListComponentState extends State<SongsListComponent> {
                                         height: 56,
                                         child: FloatingActionButton(
                                           heroTag: "addEnd",
+                                          tooltip: AppLocalizations.of(
+                                            context,
+                                          )!.addSong,
                                           onPressed: widget.onAddPressed,
                                           child: const Icon(
                                             Icons.add,

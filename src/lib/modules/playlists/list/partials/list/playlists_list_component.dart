@@ -129,6 +129,9 @@ class _PlaylistsListComponentState extends State<PlaylistsListComponent> {
                                     height: 56,
                                     child: FloatingActionButton(
                                       heroTag: "addEnd",
+                                      tooltip: AppLocalizations.of(
+                                        context,
+                                      )!.addPlaylist,
                                       onPressed: widget.onAddPressed,
                                       child: const Icon(Icons.add, size: 30),
                                     ),

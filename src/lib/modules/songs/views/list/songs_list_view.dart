@@ -58,6 +58,7 @@ class _SongsListState extends State<SongsList> with SongValidator {
                 children: [
                   FloatingActionButton(
                     heroTag: "quickSearch",
+                    tooltip: AppLocalizations.of(context)!.quickSearch,
                     backgroundColor: AppColors.of(context).accent,
                     foregroundColor: AppColors.of(context).onAccent,
                     child: const Icon(Icons.manage_search, size: 30),
@@ -67,6 +68,7 @@ class _SongsListState extends State<SongsList> with SongValidator {
                     visible: state.data.isNotEmpty,
                     child: FloatingActionButton(
                       heroTag: "add",
+                      tooltip: AppLocalizations.of(context)!.addSong,
                       child: const Icon(Icons.add, size: 30),
                       onPressed: () => _redirectToSongsAdd(context),
                     ),
