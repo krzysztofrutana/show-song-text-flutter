@@ -504,6 +504,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get quickSearch => 'Szybkie wyszukiwanie';
 
   @override
+  String get reconnecting => 'Utracono połączenie - łączenie ponownie…';
+
+  @override
   String get record => 'Nagraj';
 
   @override

@@ -116,6 +116,19 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
   }
 
   Widget _getBody(ClientState state, AppLocalizations localizations) {
+    if (state.reconnecting) {
+      // The last text stays readable while the connection comes back.
+      return Column(
+        children: [
+          const LinearProgressIndicator(),
+          Padding(
+            padding: const EdgeInsets.all(4),
+            child: Text(localizations.reconnecting),
+          ),
+          Expanded(child: _buildText(localizations)),
+        ],
+      );
+    }
     if (!state.isConnected) {
       return Center(
         child: state.connectionStarted
@@ -124,6 +137,10 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
       );
     }
 
+    return _buildText(localizations);
+  }
+
+  Widget _buildText(AppLocalizations localizations) {
     return BlocBuilder<ClientScreenModeCubit, ClientScreenModeState>(
       builder: (context, state) => SizedBox.expand(
         child: SingleChildScrollView(

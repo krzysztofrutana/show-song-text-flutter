@@ -500,6 +500,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickSearch => 'Quick search';
 
   @override
+  String get reconnecting => 'Connection lost - reconnecting…';
+
+  @override
   String get record => 'Record';
 
   @override

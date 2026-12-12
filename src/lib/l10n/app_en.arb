@@ -181,6 +181,7 @@
     "presentationSettings": "Presentation settings",
     "privacyPolicy": "Privacy policy",
     "quickSearch": "Quick search",
+    "reconnecting": "Connection lost - reconnecting…",
     "record": "Record",
     "recordingInProgress": "Recording in progress",
     "recordingSaveError": "Failed to save recording",

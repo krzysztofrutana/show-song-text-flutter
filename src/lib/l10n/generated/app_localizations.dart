@@ -962,6 +962,12 @@ abstract class AppLocalizations {
   /// **'Szybkie wyszukiwanie'**
   String get quickSearch;
 
+  /// No description provided for @reconnecting.
+  ///
+  /// In pl, this message translates to:
+  /// **'Utracono połączenie - łączenie ponownie…'**
+  String get reconnecting;
+
   /// No description provided for @record.
   ///
   /// In pl, this message translates to:

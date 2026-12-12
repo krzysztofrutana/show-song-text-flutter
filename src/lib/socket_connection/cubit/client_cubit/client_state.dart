@@ -6,6 +6,7 @@ class ClientState extends Equatable {
     required this.connectionStarted,
     required this.isConnected,
     required this.connectionError,
+    this.reconnecting = false,
   });
 
   final String ip;
@@ -13,17 +14,23 @@ class ClientState extends Equatable {
   final bool isConnected;
   final bool connectionError;
 
+  /// The connection was lost and the cubit tries to get it back - the screen
+  /// keeps showing the last text meanwhile.
+  final bool reconnecting;
+
   ClientState copyWith({
     String? ip,
     bool? connectionStarted,
     bool? isConnected,
     bool? connectionError,
+    bool? reconnecting,
   }) {
     return ClientState(
       ip: ip ?? this.ip,
       connectionStarted: connectionStarted ?? this.connectionStarted,
       isConnected: isConnected ?? this.isConnected,
       connectionError: connectionError ?? this.connectionError,
+      reconnecting: reconnecting ?? this.reconnecting,
     );
   }
 
@@ -33,6 +40,7 @@ class ClientState extends Equatable {
     connectionStarted,
     isConnected,
     connectionError,
+    reconnecting,
   ];
 }
 
