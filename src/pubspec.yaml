@@ -89,4 +89,3 @@ flutter_app_name_localization:
 flutter_icons:
   image_path: "assets/images/logo/logo.png"
   android: true
-  ios: true
