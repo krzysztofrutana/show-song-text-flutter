@@ -6,8 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/ad_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/initialization_helper.dart';
 
-/// Adaptive anchored banner ad. Takes no space until an ad is loaded and
-/// stays empty on platforms without ads or without the user's consent.
+/// Adaptive anchored banner ad. Takes no space until an ad is loaded, while
+/// the keyboard is open, and on platforms without ads or without the user's
+/// consent.
 ///
 /// A failed load is retried after [BannerRetrySchedule] delays, and a new
 /// ad sized for the new width is loaded when the width changes (rotation,
@@ -116,7 +117,11 @@ class _AdBannerState extends State<AdBanner> {
   @override
   Widget build(BuildContext context) {
     final ad = _ad;
-    if (ad == null) return const SizedBox.shrink();
+    // Hidden while the keyboard is open: in landscape the space above it is
+    // smaller than the banner, and an ad next to the keys invites mistaps.
+    if (ad == null || MediaQuery.viewInsetsOf(context).bottom > 0) {
+      return const SizedBox.shrink();
+    }
 
     return Align(
       alignment: Alignment.bottomCenter,
