@@ -383,11 +383,23 @@ class _PresentationViewState extends State<PresentationView> {
 
     _audioGeneration++;
     _disposeAudioPlayer();
+    // The audio is loaded when Play is pressed - preparing it for every
+    // song passed (for a YouTube link a network request and buffering)
+    // wasted data and battery during a performance.
     if (mounted) setState(() {});
-    _initAudioPlayer(page.song, _audioGeneration);
   }
 
-  Future<void> _initAudioPlayer(Song song, int generation) async {
+  void _startAudio() {
+    final page = _currentPageInfo;
+    if (page == null || _isPlayerLoading) return;
+    _initAudioPlayer(page.song, _audioGeneration, play: true);
+  }
+
+  Future<void> _initAudioPlayer(
+    Song song,
+    int generation, {
+    bool play = false,
+  }) async {
     final audioSource = _resolveAudioSource(song);
     if (audioSource == null) return;
 
@@ -419,6 +431,8 @@ class _PresentationViewState extends State<PresentationView> {
       _audioPlayer = player;
       _isPlayerLoading = false;
     });
+    // Completes only when playback stops - not awaited.
+    if (play) unawaited(player.play());
   }
 
   /// Returns a factory for the song's audio source, or `null` if the song has
@@ -511,7 +525,14 @@ class _PresentationViewState extends State<PresentationView> {
                       ],
                     ),
                   )
-                : const SizedBox.shrink(),
+                : Align(
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      icon: const Icon(Icons.play_arrow),
+                      tooltip: loc.play,
+                      onPressed: _startAudio,
+                    ),
+                  ),
           ),
         IconButton(
           icon: const Icon(Icons.mic, size: 28),
