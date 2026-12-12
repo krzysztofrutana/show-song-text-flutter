@@ -93,6 +93,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get audioFile => 'Audio file';
 
   @override
+  String get audioFileCopyFailed => 'Could not copy the audio file';
+
+  @override
+  String get audioFileMissing =>
+      'The audio file is missing - pick it again in the song editor';
+
+  @override
   String audioFileSelected(Object path) {
     return 'Selected file: $path';
   }
@@ -170,6 +177,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectionToTheServer => 'Connection to the server';
+
+  @override
+  String get copyingAudioFile => 'Copying the audio file…';
 
   @override
   String get couldNotFindTextForGivenParameters =>

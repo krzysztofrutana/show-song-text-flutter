@@ -94,6 +94,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get audioFile => 'Plik audio';
 
   @override
+  String get audioFileCopyFailed => 'Nie udało się skopiować pliku audio';
+
+  @override
+  String get audioFileMissing =>
+      'Nie znaleziono pliku audio - wybierz go ponownie w edycji utworu';
+
+  @override
   String audioFileSelected(Object path) {
     return 'Wybrano plik: $path';
   }
@@ -171,6 +178,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get connectionToTheServer => 'Podłączenie do serwera';
+
+  @override
+  String get copyingAudioFile => 'Kopiowanie pliku audio…';
 
   @override
   String get couldNotFindTextForGivenParameters =>

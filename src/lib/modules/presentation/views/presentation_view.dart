@@ -416,7 +416,9 @@ class _PresentationViewState extends State<PresentationView> {
       final loc = AppLocalizations.of(context)!;
       UIHelper.showErrorSnackBar(
         context,
-        loc.errorWithMessage(loc.cannotPlayAudioFromSavedLink),
+        e is _MissingAudioFile
+            ? loc.audioFileMissing
+            : loc.errorWithMessage(loc.cannotPlayAudioFromSavedLink),
       );
       return;
     }
@@ -443,10 +445,12 @@ class _PresentationViewState extends State<PresentationView> {
     final cachePath = song.audioCachePath;
 
     if (sourceFile != null) {
-      final fileUri = sourceFile.startsWith('content://')
-          ? Uri.parse(sourceFile)
-          : Uri.file(sourceFile);
-      return () async => AudioSource.uri(fileUri);
+      return () async {
+        if (!await File(sourceFile).exists()) {
+          throw const _MissingAudioFile();
+        }
+        return AudioSource.file(sourceFile);
+      };
     }
 
     if (sourceUrl == null) return null;
@@ -585,4 +589,9 @@ class _PresentationViewState extends State<PresentationView> {
       ],
     );
   }
+}
+
+/// The song's audio file was deleted or moved outside the app.
+class _MissingAudioFile implements Exception {
+  const _MissingAudioFile();
 }

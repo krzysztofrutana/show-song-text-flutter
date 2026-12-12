@@ -11,7 +11,10 @@ import 'helpers/mocks.dart';
 class SongFake extends Fake implements Song {}
 
 void main() {
-  setUpAll(() => registerFallbackValue(SongFake()));
+  setUpAll(() {
+    registerFallbackValue(SongFake());
+    registerFallbackValue(const Stream<List<int>>.empty());
+  });
 
   late MockSongsRepository repository;
   late MockAudioDownloadService downloadService;
@@ -253,6 +256,86 @@ void main() {
     await cubit.save();
 
     verifyNever(() => fileStorage.deleteIfStored(any()));
+  });
+
+  group('picked document without a path', () {
+    setUp(() {
+      var copies = 0;
+      when(
+        () => fileStorage.storeStream(
+          any(),
+          any(),
+          fileName: any(named: 'fileName'),
+        ),
+      ).thenAnswer((_) async => 'stored/copy${++copies}.mp3');
+    });
+
+    Stream<List<int>> bytes() => Stream.value([1, 2, 3]);
+
+    test('is copied into the app and saved with the song', () async {
+      cubit.updateAudioUrl('');
+      await cubit.importAudioFile(bytes(), fileName: 'song.mp3');
+
+      expect(cubit.state.audioFilePath, 'stored/copy1.mp3');
+      expect(cubit.state.isImportingAudio, isFalse);
+
+      await cubit.save();
+      expect(savedSong().audioFilePath, 'stored/copy1.mp3');
+      verifyNever(() => fileStorage.deleteIfStored('stored/copy1.mp3'));
+
+      await cubit.close();
+      verifyNever(() => fileStorage.deleteIfStored('stored/copy1.mp3'));
+    });
+
+    test('picked again replaces the previous unsaved copy', () async {
+      await cubit.importAudioFile(bytes());
+      await cubit.importAudioFile(bytes());
+
+      verify(() => fileStorage.deleteIfStored('stored/copy1.mp3')).called(1);
+      expect(cubit.state.audioFilePath, 'stored/copy2.mp3');
+    });
+
+    test('is deleted when the form closes without saving', () async {
+      await cubit.importAudioFile(bytes());
+      await cubit.close();
+
+      verify(() => fileStorage.deleteIfStored('stored/copy1.mp3')).called(1);
+    });
+
+    test('a failed copy is passed on and clears the progress', () async {
+      when(
+        () => fileStorage.storeStream(
+          any(),
+          any(),
+          fileName: any(named: 'fileName'),
+        ),
+      ).thenThrow(const FileSystemException('read failed'));
+
+      await expectLater(
+        cubit.importAudioFile(bytes()),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(cubit.state.isImportingAudio, isFalse);
+      expect(cubit.state.audioFilePath, isNull);
+    });
+  });
+
+  test('reports a saved audio file that no longer exists', () {
+    when(() => repository.getSong('1')).thenReturn(
+      const Song(
+        uuid: '1',
+        title: 'Title',
+        author: 'Author',
+        text: 'Text',
+        audioFilePath: 'stored/gone.mp3',
+      ),
+    );
+    cubit.initForm('1');
+    expect(cubit.state.isAudioFileMissing, isTrue);
+
+    existingFiles.add('stored/new.mp3');
+    cubit.updateAudioFilePath('stored/new.mp3');
+    expect(cubit.state.isAudioFileMissing, isFalse);
   });
 
   test('isTitleTaken ignores the edited song and letter case', () {

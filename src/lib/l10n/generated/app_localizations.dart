@@ -236,6 +236,18 @@ abstract class AppLocalizations {
   /// **'Plik audio'**
   String get audioFile;
 
+  /// No description provided for @audioFileCopyFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się skopiować pliku audio'**
+  String get audioFileCopyFailed;
+
+  /// No description provided for @audioFileMissing.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie znaleziono pliku audio - wybierz go ponownie w edycji utworu'**
+  String get audioFileMissing;
+
   /// No description provided for @audioFileSelected.
   ///
   /// In pl, this message translates to:
@@ -379,6 +391,12 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Podłączenie do serwera'**
   String get connectionToTheServer;
+
+  /// No description provided for @copyingAudioFile.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kopiowanie pliku audio…'**
+  String get copyingAudioFile;
 
   /// No description provided for @couldNotFindTextForGivenParameters.
   ///

@@ -37,6 +37,10 @@ class SongsEditCubit extends Cubit<SongsEditState> {
   /// deleted.
   CachedAudio? _pendingCache;
 
+  /// A picked document copied into the app but not saved with the song yet.
+  /// Deleted unless the song is saved with it.
+  String? _pendingFile;
+
   void initForm(String songId) {
     final song = _songsRepository.getSong(songId);
 
@@ -53,6 +57,7 @@ class SongsEditCubit extends Cubit<SongsEditState> {
         audioUrl: song.audioUrl,
         audioFilePath: song.audioFilePath,
         isAudioCached: _isSavedCacheOf(song, song.audioUrl),
+        isAudioFileMissing: _isMissing(song.audioFilePath),
       ),
     );
   }
@@ -80,11 +85,46 @@ class SongsEditCubit extends Cubit<SongsEditState> {
 
   void updateAudioFilePath(String? audioFilePath) {
     if (audioFilePath == null || audioFilePath.isEmpty) {
-      emit(state.copyWith(clearAudioFilePath: true));
+      emit(state.copyWith(clearAudioFilePath: true, isAudioFileMissing: false));
     } else {
-      emit(state.copyWith(audioFilePath: audioFilePath));
+      emit(
+        state.copyWith(
+          audioFilePath: audioFilePath,
+          isAudioFileMissing: _isMissing(audioFilePath),
+        ),
+      );
     }
   }
+
+  /// Copies a picked document that has no file path (on Android a
+  /// `content://` URI, readable only while the app runs) into the app and
+  /// selects the copy. Rethrows copy errors.
+  Future<void> importAudioFile(
+    Stream<List<int>> data, {
+    String? fileName,
+  }) async {
+    if (state.isImportingAudio) return;
+    emit(state.copyWith(isImportingAudio: true));
+    try {
+      final path = await _audioFileStorage.storeStream(
+        state.uuid,
+        data,
+        fileName: fileName,
+      );
+      if (isClosed) {
+        await _audioFileStorage.deleteIfStored(path);
+        return;
+      }
+      final previous = _pendingFile;
+      if (previous != null) await _audioFileStorage.deleteIfStored(previous);
+      _pendingFile = path;
+      updateAudioFilePath(path);
+    } finally {
+      if (!isClosed) emit(state.copyWith(isImportingAudio: false));
+    }
+  }
+
+  bool _isMissing(String? path) => path != null && !_fileExists(path);
 
   void updateAutovalidateMode(AutovalidateMode? autovalidateMode) {
     emit(state.copyWith(autovalidateMode: autovalidateMode));
@@ -149,6 +189,11 @@ class SongsEditCubit extends Cubit<SongsEditState> {
       await FileHelper.tryDelete(pending.path);
     }
     _pendingCache = null;
+    final pendingFile = _pendingFile;
+    _pendingFile = null;
+    if (pendingFile != null && pendingFile != audioFilePath) {
+      await _audioFileStorage.deleteIfStored(pendingFile);
+    }
     if (existingSong?.audioFilePath != audioFilePath) {
       await _audioFileStorage.deleteIfStored(existingSong?.audioFilePath);
     }
@@ -159,6 +204,7 @@ class SongsEditCubit extends Cubit<SongsEditState> {
       state.copyWith(
         audioFilePath: audioFilePath,
         isAudioCached: _isCached(song.audioUrl),
+        isAudioFileMissing: _isMissing(audioFilePath),
       ),
     );
   }
@@ -236,6 +282,12 @@ class SongsEditCubit extends Cubit<SongsEditState> {
     final pending = _pendingCache;
     _pendingCache = null;
     if (pending != null) await FileHelper.tryDelete(pending.path);
+    // So is a picked file the song was not saved with.
+    final pendingFile = _pendingFile;
+    _pendingFile = null;
+    if (pendingFile != null) {
+      await _audioFileStorage.deleteIfStored(pendingFile);
+    }
     return super.close();
   }
 

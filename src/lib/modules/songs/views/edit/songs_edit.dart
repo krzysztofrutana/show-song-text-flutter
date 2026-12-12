@@ -387,20 +387,30 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      hasFile
-                          ? loc.audioFileSelected(
-                              state.audioFilePath!
-                                  .split(Platform.pathSeparator)
-                                  .last,
-                            )
-                          : loc.audioNoFile,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    child: state.isImportingAudio
+                        ? Text(loc.copyingAudioFile)
+                        : Text(
+                            hasFile
+                                ? loc.audioFileSelected(
+                                    state.audioFilePath!
+                                        .split(Platform.pathSeparator)
+                                        .last,
+                                  )
+                                : loc.audioNoFile,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.folder_open),
-                    onPressed: hasUrl ? null : () => _pickAudioFile(cubit),
+                    icon: state.isImportingAudio
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.folder_open),
+                    onPressed: hasUrl || state.isImportingAudio
+                        ? null
+                        : () => _pickAudioFile(cubit),
                     tooltip: loc.audioFile,
                   ),
                   if (hasFile)
@@ -414,6 +424,11 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
                     ),
                 ],
               ),
+              if (hasFile && state.isAudioFileMissing)
+                Text(
+                  loc.audioFileMissing,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
             ],
           ),
         );
@@ -452,9 +467,24 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
     final file = await FilePicker.pickFile(type: FileType.audio);
     if (file == null) return;
 
-    // On Android the picker may return a content:// URI without a file path;
-    // the presentation player supports both.
-    cubit.updateAudioFilePath(file.path ?? file.uri.toString());
+    final path = file.path;
+    if (path != null) {
+      cubit.updateAudioFilePath(path);
+      return;
+    }
+    // A document without a path (an Android content:// URI) can be read only
+    // while the app runs - copy it now, or it would not play after a restart.
+    try {
+      await cubit.importAudioFile(file.readAsByteStream(), fileName: file.name);
+    } catch (error, stackTrace) {
+      ErrorReporting.report(error, stackTrace);
+      if (mounted) {
+        UIHelper.showErrorSnackBar(
+          context,
+          AppLocalizations.of(context)!.audioFileCopyFailed,
+        );
+      }
+    }
   }
 
   Future<void> _saveSong(
