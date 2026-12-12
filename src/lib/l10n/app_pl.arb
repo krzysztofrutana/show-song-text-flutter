@@ -23,6 +23,7 @@
     "audioFile": "Plik audio",
     "audioFileCopyFailed": "Nie udało się skopiować pliku audio",
     "audioFileMissing": "Nie znaleziono pliku audio - wybierz go ponownie w edycji utworu",
+    "audioFileNotFound": "Nie znaleziono tego pliku - wybierz go ponownie",
     "audioFileSelected": "Wybrano plik: {path}",
     "audioLinkIsNotAudio": "Ten link nie prowadzi do pliku audio ani filmu na YouTube",
     "audioLinkMustBeHttps": "Podaj link do YouTube albo link https:// do pliku audio",

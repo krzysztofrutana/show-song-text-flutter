@@ -23,6 +23,7 @@
     "audioFile": "Audio file",
     "audioFileCopyFailed": "Could not copy the audio file",
     "audioFileMissing": "The audio file is missing - pick it again in the song editor",
+    "audioFileNotFound": "This file was not found - pick it again",
     "audioFileSelected": "Selected file: {path}",
     "audioLinkIsNotAudio": "This link does not lead to an audio file or a YouTube video",
     "audioLinkMustBeHttps": "Enter a YouTube link or an https:// link to an audio file",

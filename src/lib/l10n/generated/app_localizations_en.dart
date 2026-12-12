@@ -100,6 +100,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The audio file is missing - pick it again in the song editor';
 
   @override
+  String get audioFileNotFound => 'This file was not found - pick it again';
+
+  @override
   String audioFileSelected(Object path) {
     return 'Selected file: $path';
   }

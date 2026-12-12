@@ -101,6 +101,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie znaleziono pliku audio - wybierz go ponownie w edycji utworu';
 
   @override
+  String get audioFileNotFound =>
+      'Nie znaleziono tego pliku - wybierz go ponownie';
+
+  @override
   String audioFileSelected(Object path) {
     return 'Wybrano plik: $path';
   }

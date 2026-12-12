@@ -426,7 +426,7 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
               ),
               if (hasFile && state.isAudioFileMissing)
                 Text(
-                  loc.audioFileMissing,
+                  loc.audioFileNotFound,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
             ],

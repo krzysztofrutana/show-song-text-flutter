@@ -248,6 +248,12 @@ abstract class AppLocalizations {
   /// **'Nie znaleziono pliku audio - wybierz go ponownie w edycji utworu'**
   String get audioFileMissing;
 
+  /// No description provided for @audioFileNotFound.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie znaleziono tego pliku - wybierz go ponownie'**
+  String get audioFileNotFound;
+
   /// No description provided for @audioFileSelected.
   ///
   /// In pl, this message translates to:
