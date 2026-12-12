@@ -69,7 +69,11 @@ class SongsListComponentBloc
     LoadSongsEvent event,
     Emitter<SongsListComponentState> emit,
   ) async {
-    emit(state.copyWith(status: SongsListStatus.loading));
+    // Coming back to the page keeps the list on screen - no spinner while
+    // the subscription starts again.
+    if (state.status != SongsListStatus.success) {
+      emit(state.copyWith(status: SongsListStatus.loading));
+    }
     await emit.forEach<List<Song>>(
       _songsRepository.watchAllSongs(),
       onData: (songs) {

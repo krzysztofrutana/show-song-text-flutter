@@ -38,7 +38,11 @@ class PlaylistsListComponentBloc
     LoadPlaylistsEvent event,
     Emitter<PlaylistsListComponentState> emit,
   ) async {
-    emit(state.copyWith(status: PlaylistsListStatus.loading));
+    // Coming back to the page keeps the list on screen - no spinner while
+    // the subscription starts again.
+    if (state.status != PlaylistsListStatus.success) {
+      emit(state.copyWith(status: PlaylistsListStatus.loading));
+    }
     await emit.forEach<List<Playlist>>(
       _playlistsRepository.watchAllPlaylists(),
       onData: (playlists) {
