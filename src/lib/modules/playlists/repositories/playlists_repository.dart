@@ -42,6 +42,20 @@ class PlaylistsRepository {
     await _box.delete(uuid);
   }
 
+  /// Stores many playlists in one write.
+  Future<void> putPlaylists(Iterable<Playlist> playlists) async {
+    if (playlists.isEmpty) return;
+    await _box.putAll({
+      for (final playlist in playlists) playlist.uuid: playlist,
+    });
+  }
+
+  /// Deletes many playlists in one write.
+  Future<void> deletePlaylists(Iterable<String> uuids) async {
+    if (uuids.isEmpty) return;
+    await _box.deleteAll(uuids);
+  }
+
   Future<void> updatePlaylist(Playlist playlist) async {
     await _box.put(playlist.uuid, playlist);
   }

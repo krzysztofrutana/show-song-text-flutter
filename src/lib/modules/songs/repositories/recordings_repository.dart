@@ -31,13 +31,16 @@ class RecordingsRepository {
     await _box.delete(uuid);
   }
 
-  Future<void> deleteBySongUuid(String songUuid) async {
+  Future<void> deleteBySongUuid(String songUuid) =>
+      deleteBySongUuids({songUuid});
+
+  /// Deletes the recordings of all [songUuids] in one write.
+  Future<void> deleteBySongUuids(Set<String> songUuids) async {
     final keys = _box.values
-        .where((r) => r.songUuid == songUuid)
+        .where((r) => songUuids.contains(r.songUuid))
         .map((r) => r.uuid)
         .toList();
-    for (final key in keys) {
-      await _box.delete(key);
-    }
+    if (keys.isEmpty) return;
+    await _box.deleteAll(keys);
   }
 }

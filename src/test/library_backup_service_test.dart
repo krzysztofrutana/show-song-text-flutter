@@ -21,6 +21,13 @@ class FakeSongsRepository extends Fake implements SongsRepository {
 
   @override
   Future<void> updateSong(Song song) async => songs[song.uuid] = song;
+
+  @override
+  Future<void> putSongs(Iterable<Song> list) async {
+    for (final song in list) {
+      songs[song.uuid] = song;
+    }
+  }
 }
 
 class FakePlaylistsRepository extends Fake implements PlaylistsRepository {
@@ -39,6 +46,13 @@ class FakePlaylistsRepository extends Fake implements PlaylistsRepository {
   @override
   Future<void> updatePlaylist(Playlist playlist) async =>
       playlists[playlist.uuid] = playlist;
+
+  @override
+  Future<void> putPlaylists(Iterable<Playlist> list) async {
+    for (final playlist in list) {
+      playlists[playlist.uuid] = playlist;
+    }
+  }
 }
 
 void main() {

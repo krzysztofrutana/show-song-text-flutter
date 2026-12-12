@@ -107,9 +107,7 @@ class PlaylistsListComponentBloc
     Emitter<PlaylistsListComponentState> emit,
   ) async {
     try {
-      for (final uuid in state.selectedPlaylists) {
-        await _playlistsRepository.deletePlaylist(uuid);
-      }
+      await _playlistsRepository.deletePlaylists(state.selectedPlaylists);
     } catch (error, stackTrace) {
       final done = event.done;
       if (done == null) rethrow;

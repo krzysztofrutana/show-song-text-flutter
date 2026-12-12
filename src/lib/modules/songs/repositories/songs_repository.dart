@@ -23,6 +23,19 @@ class SongsRepository {
     await _box.delete(uuid);
   }
 
+  /// Stores many songs in one write - watchers get one update, not one per
+  /// song.
+  Future<void> putSongs(Iterable<Song> songs) async {
+    if (songs.isEmpty) return;
+    await _box.putAll({for (final song in songs) song.uuid: song});
+  }
+
+  /// Deletes many songs in one write.
+  Future<void> deleteSongs(Iterable<String> uuids) async {
+    if (uuids.isEmpty) return;
+    await _box.deleteAll(uuids);
+  }
+
   Future<void> updateSong(Song song) async {
     await _box.put(song.uuid, song);
   }

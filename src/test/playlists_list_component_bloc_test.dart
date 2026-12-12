@@ -20,7 +20,7 @@ void main() {
     when(
       () => repository.watchAllPlaylists(),
     ).thenAnswer((_) => Stream.value(const [rock, pop]));
-    when(() => repository.deletePlaylist(any())).thenAnswer((_) async {});
+    when(() => repository.deletePlaylists(any())).thenAnswer((_) async {});
   });
 
   PlaylistsListComponentBloc build() =>
@@ -78,8 +78,7 @@ void main() {
       ),
     ],
     verify: (_) {
-      verify(() => repository.deletePlaylist('p1')).called(1);
-      verify(() => repository.deletePlaylist('p2')).called(1);
+      verify(() => repository.deletePlaylists(['p1', 'p2'])).called(1);
     },
   );
 
@@ -87,7 +86,7 @@ void main() {
     'a failed removal is passed to the screen and keeps the selection',
     () async {
       when(
-        () => repository.deletePlaylist(any()),
+        () => repository.deletePlaylists(any()),
       ).thenThrow(Exception('disk full'));
       final bloc = build()
         ..emit(

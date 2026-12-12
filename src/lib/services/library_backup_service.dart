@@ -132,6 +132,9 @@ class LibraryBackupService {
         _nameKey(song.title): song.uuid,
     };
 
+    // Written at once - one update of the lists instead of one per song.
+    final songsToWrite = <String, Song>{};
+
     for (final imported in backup.songs) {
       final existing = _songsRepository.getSong(imported.uuid);
       final sameTitleId = titles[_nameKey(imported.title)];
@@ -145,15 +148,13 @@ class LibraryBackupService {
       }
       if (existing != null) {
         final linkChanged = existing.audioUrl != imported.audioUrl;
-        await _songsRepository.updateSong(
-          existing.copyWith(
-            title: imported.title,
-            author: imported.author,
-            text: imported.text,
-            audioUrl: imported.audioUrl,
-            clearAudioUrl: imported.audioUrl == null,
-            clearAudioCache: linkChanged,
-          ),
+        songsToWrite[existing.uuid] = existing.copyWith(
+          title: imported.title,
+          author: imported.author,
+          text: imported.text,
+          audioUrl: imported.audioUrl,
+          clearAudioUrl: imported.audioUrl == null,
+          clearAudioCache: linkChanged,
         );
         titles.remove(_nameKey(existing.title));
         titles[_nameKey(imported.title)] = imported.uuid;
@@ -168,12 +169,15 @@ class LibraryBackupService {
         continue;
       }
 
-      await _songsRepository.addSong(imported);
+      songsToWrite[imported.uuid] = imported;
       titles[_nameKey(imported.title)] = imported.uuid;
       songIds[imported.uuid] = imported.uuid;
       songsAdded++;
     }
 
+    await _songsRepository.putSongs(songsToWrite.values);
+
+    final playlistsToWrite = <String, Playlist>{};
     final playlistNames = {
       for (final playlist in _playlistsRepository.getAllPlaylists())
         _nameKey(playlist.name),
@@ -187,7 +191,7 @@ class LibraryBackupService {
       final playlist = imported.copyWith(songsIds: songsIds);
 
       if (_playlistsRepository.getPlaylist(imported.uuid) != null) {
-        await _playlistsRepository.updatePlaylist(playlist);
+        playlistsToWrite[playlist.uuid] = playlist;
         playlistsUpdated++;
         continue;
       }
@@ -195,10 +199,12 @@ class LibraryBackupService {
         skipped++;
         continue;
       }
-      await _playlistsRepository.addPlaylist(playlist);
+      playlistsToWrite[playlist.uuid] = playlist;
       playlistNames.add(_nameKey(imported.name));
       playlistsAdded++;
     }
+
+    await _playlistsRepository.putPlaylists(playlistsToWrite.values);
 
     return ImportResult(
       songsAdded: songsAdded,

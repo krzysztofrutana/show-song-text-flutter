@@ -19,31 +19,38 @@ class SongDeletionService {
   final RecordingsRepository _recordingsRepository;
   final AudioFileStorage _audioFileStorage;
 
+  /// Deletes songs with everything that belongs to them: their entries in
+  /// playlists, their recordings and their audio files. Each box is written
+  /// once, so the lists update once, not once per song.
   Future<void> deleteSongs(Iterable<String> songUuids) async {
-    for (final uuid in List<String>.of(songUuids)) {
-      await deleteSong(uuid);
+    final ids = songUuids.toSet();
+    if (ids.isEmpty) return;
+
+    await _playlistsRepository.putPlaylists([
+      for (final playlist in _playlistsRepository.getAllPlaylists())
+        if (playlist.songsIds.any(ids.contains))
+          playlist.copyWith(
+            songsIds: playlist.songsIds
+                .where((id) => !ids.contains(id))
+                .toList(),
+          ),
+    ]);
+
+    for (final id in ids) {
+      for (final recording in _recordingsRepository.getBySongUuid(id)) {
+        await FileHelper.tryDelete(recording.filePath);
+      }
     }
+    await _recordingsRepository.deleteBySongUuids(ids);
+
+    for (final id in ids) {
+      final song = _songsRepository.getSong(id);
+      await FileHelper.tryDelete(song?.audioCachePath);
+      await _audioFileStorage.deleteIfStored(song?.audioFilePath);
+    }
+
+    await _songsRepository.deleteSongs(ids);
   }
 
-  Future<void> deleteSong(String songUuid) async {
-    for (final playlist in _playlistsRepository.getAllPlaylists()) {
-      if (!playlist.songsIds.contains(songUuid)) continue;
-      await _playlistsRepository.updatePlaylist(
-        playlist.copyWith(
-          songsIds: playlist.songsIds.where((id) => id != songUuid).toList(),
-        ),
-      );
-    }
-
-    for (final recording in _recordingsRepository.getBySongUuid(songUuid)) {
-      await FileHelper.tryDelete(recording.filePath);
-    }
-    await _recordingsRepository.deleteBySongUuid(songUuid);
-
-    final song = _songsRepository.getSong(songUuid);
-    await FileHelper.tryDelete(song?.audioCachePath);
-    await _audioFileStorage.deleteIfStored(song?.audioFilePath);
-
-    await _songsRepository.deleteSong(songUuid);
-  }
+  Future<void> deleteSong(String songUuid) => deleteSongs([songUuid]);
 }
