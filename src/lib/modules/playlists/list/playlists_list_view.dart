@@ -212,7 +212,7 @@ class _PlaylistsListState extends State<PlaylistsList> {
     );
 
     if (playlistId != null && parentContext.mounted) {
-      parentContext.push(AppRoutes.playlist(playlistId));
+      unawaited(parentContext.push(AppRoutes.playlist(playlistId)));
     }
   }
 
@@ -317,7 +317,7 @@ class _PlaylistsListState extends State<PlaylistsList> {
         PlaylistPresentation(playlist: playlist),
       );
 
-      parentContext.push(AppRoutes.presentation);
+      unawaited(parentContext.push(AppRoutes.presentation));
     }
   }
 }

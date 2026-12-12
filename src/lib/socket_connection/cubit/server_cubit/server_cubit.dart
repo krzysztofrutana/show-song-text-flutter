@@ -23,8 +23,8 @@ class ServerCubit extends Cubit<ServerState> {
   }
 
   final Server _server;
-  StreamSubscription? _subscription;
-  StreamSubscription? _connectivitySubscription;
+  StreamSubscription<String>? _subscription;
+  StreamSubscription<void>? _connectivitySubscription;
 
   Future<void> start() async {
     if (_server.serverStarted) return;

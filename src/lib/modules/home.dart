@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -79,7 +81,7 @@ class _MyHomePageState extends State<MyHomePage> {
         if (_stepBack(context)) return;
         final shouldPop = await _showBackDialog(context) ?? false;
         if (context.mounted && shouldPop) {
-          SystemNavigator.pop();
+          unawaited(SystemNavigator.pop());
         }
       },
       child: const Home(),

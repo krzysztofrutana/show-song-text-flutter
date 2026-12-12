@@ -247,7 +247,7 @@ class _SongsListState extends State<SongsList> with SongValidator {
       SongIdsPresentation(songIds: selectedSongs),
     );
 
-    parentContext.push(AppRoutes.presentation);
+    unawaited(parentContext.push(AppRoutes.presentation));
   }
 
   Future<void> _showQuickAddModal(BuildContext parentContext) async {
@@ -356,7 +356,7 @@ class _SongsListState extends State<SongsList> with SongValidator {
       newSong = newSong.copyWith(title: title);
     }
     newSong = newSong.copyWith(text: searchResult.text);
-    _quickSearchResultPreviewModal(builderContext, newSong);
+    await _quickSearchResultPreviewModal(builderContext, newSong);
   }
 
   final _previewFormKey = GlobalKey<FormState>();
@@ -452,7 +452,7 @@ class _SongsListState extends State<SongsList> with SongValidator {
                 presentationBloc.add(SongsPresentation(songs: [saved]));
 
                 dialogNavigator.pop();
-                router.push(AppRoutes.presentation);
+                unawaited(router.push(AppRoutes.presentation));
               },
             ),
           ],

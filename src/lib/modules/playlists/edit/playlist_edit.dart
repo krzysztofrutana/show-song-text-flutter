@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -328,7 +330,7 @@ class _PlaylistEditState extends State<PlaylistEdit>
     );
 
     if (parentContext.mounted) {
-      parentContext.push(AppRoutes.presentation);
+      unawaited(parentContext.push(AppRoutes.presentation));
     }
   }
 

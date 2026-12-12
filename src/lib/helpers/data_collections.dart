@@ -13,7 +13,7 @@ class DataCollections {
 
   /// Opens the boxes. Safe to call again after a failure - a retry must not
   /// register the adapters twice.
-  static Future initCollections() async {
+  static Future<void> initCollections() async {
     await Hive.initFlutter();
 
     if (!_adaptersRegistered) {

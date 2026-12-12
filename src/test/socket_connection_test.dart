@@ -22,7 +22,7 @@ void main() {
     tearDown(() async {
       await server.stop();
       await client.stop();
-      server.dispose();
+      await server.dispose();
       client.dispose();
     });
 
@@ -226,7 +226,7 @@ void main() {
       await newClient.stop();
       newClient.dispose();
       await newServer.stop();
-      newServer.dispose();
+      await newServer.dispose();
 
       server = Server();
       server.ip = localhost;
@@ -254,7 +254,7 @@ void main() {
       await watchdogClient.stop();
       watchdogClient.dispose();
       await watchdogServer.stop();
-      watchdogServer.dispose();
+      await watchdogServer.dispose();
     });
 
     test('Watchdog is reset by incoming data', () async {
@@ -281,7 +281,7 @@ void main() {
       await watchdogClient.stop();
       watchdogClient.dispose();
       await watchdogServer.stop();
-      watchdogServer.dispose();
+      await watchdogServer.dispose();
     });
 
     test('Watchdog is reset by heartbeat', () async {
@@ -304,7 +304,7 @@ void main() {
       await watchdogClient.stop();
       watchdogClient.dispose();
       await heartbeatServer.stop();
-      heartbeatServer.dispose();
+      await heartbeatServer.dispose();
     });
   });
 

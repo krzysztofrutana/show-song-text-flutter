@@ -4,7 +4,7 @@ class FullScreenHelper {
   static late final FullScreenHelper instance;
 
   static bool _init = false;
-  static Future init() async {
+  static Future<void> init() async {
     if (_init) return;
     await FullScreen.ensureInitialized();
     instance = FullScreenHelper();
