@@ -5,7 +5,7 @@
 ///   the CI; platform plugins (full screen, wakelock, connectivity) are
 ///   faked,
 /// - `integration_test/app_test.dart` - on an emulator or a device, with the
-///   real plugins: `flutter test integration_test -d <device id>`.
+///   real plugins: `flutter test integration_test --no-uninstall -d <id>`.
 ///
 /// Both use the real repositories, services, blocs, router and screens. The
 /// database lives in memory and the preferences are mocked, so a run on a

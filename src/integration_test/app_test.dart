@@ -9,7 +9,9 @@ import '../test/flows/flow_harness.dart';
 /// settings are kept in memory, so the data stored on the device is not
 /// touched.
 ///
-/// Run: `flutter test integration_test -d <device id>`. The CI has no device -
+/// Run: `flutter test integration_test --no-uninstall -d <device id>` - without
+/// `--no-uninstall` Flutter removes the app and its stored data afterwards.
+/// The CI has no device -
 /// it runs the same flows in `test/app_flow_test.dart`.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
