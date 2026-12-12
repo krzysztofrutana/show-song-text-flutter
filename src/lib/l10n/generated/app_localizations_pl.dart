@@ -292,8 +292,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get fontSize => 'Wielkość czcionki';
 
   @override
-  String get fontSizeMustBeGreaterThan5 =>
-      'Wielkość czcionki musi być większa od 5';
+  String fontSizeOutOfRange(int min, int max) {
+    return 'Wielkość czcionki musi być liczbą od $min do $max';
+  }
 
   @override
   String get help => 'Pomoc';

@@ -289,7 +289,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fontSize => 'Font size';
 
   @override
-  String get fontSizeMustBeGreaterThan5 => 'Font size must be greater than 5';
+  String fontSizeOutOfRange(int min, int max) {
+    return 'Font size must be a number from $min to $max';
+  }
 
   @override
   String get help => 'Help';

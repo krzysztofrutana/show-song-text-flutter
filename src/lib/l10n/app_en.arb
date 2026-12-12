@@ -91,7 +91,17 @@
     "exitApplication": "Exit the application",
     "exportLibrary": "Export library",
     "fontSize": "Font size",
-    "fontSizeMustBeGreaterThan5": "Font size must be greater than 5",
+    "fontSizeOutOfRange": "Font size must be a number from {min} to {max}",
+    "@fontSizeOutOfRange": {
+        "placeholders": {
+            "min": {
+                "type": "int"
+            },
+            "max": {
+                "type": "int"
+            }
+        }
+    },
     "help": "Help",
     "helpAudioPlaybackDescription": "You can add an audio file link to a song as a direct mp3 URL or a YouTube link. For YouTube links, the app attempts to download the audio stream from Google servers. This is an experimental and not recommended feature, as it only works with the current version of YouTube's solutions, which may change dynamically — the app author is not responsible for its functionality. The recommended approach is to select an audio file directly from your device's storage. Please note that downloading songs from YouTube without proper copyright permission may violate copyright laws and YouTube's terms of service. If a link or file has been added, you will be able to play it back during song presentation.",
     "helpAudioPlaybackTitle": "Audio playback",

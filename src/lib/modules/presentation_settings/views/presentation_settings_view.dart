@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation_settings/cubit/presentation_settings_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/presentation_settings/helpers/presentation_settings_validator.dart';
@@ -82,7 +81,7 @@ class _PresentationSettingsState extends State<PresentationSettings>
                     >(
                       bloc: _presentationSettingsCubit,
                       buildWhen: (previous, current) =>
-                          double.tryParse(current.fontSize) != null,
+                          previous.fontSize != current.fontSize,
                       builder: (context, state) => Text(
                         localizations.thisWillBeTheFontSize,
                         style: TextStyle(
@@ -200,18 +199,14 @@ class _PresentationSettingsState extends State<PresentationSettings>
   }
 
   void _onFontSizeChange(String value, BuildContext context) {
+    // Saved as soon as it is valid - the sample text above shows the size,
+    // a "saved" message for every typed digit would only get in the way.
     if (_formKey.currentState!.validate()) {
       _presentationSettingsCubit.setFontSize(value);
-      _showConfirmSaveToast(context);
     } else {
       _presentationSettingsCubit.updateAutovalidateMode(
         AutovalidateMode.always,
       );
     }
-  }
-
-  void _showConfirmSaveToast(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
-    UIHelper.showSnackBar(context, localizations.settingsHaveBeenSaved);
   }
 }

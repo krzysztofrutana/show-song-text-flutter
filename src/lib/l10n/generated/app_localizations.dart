@@ -596,11 +596,11 @@ abstract class AppLocalizations {
   /// **'Wielkość czcionki'**
   String get fontSize;
 
-  /// No description provided for @fontSizeMustBeGreaterThan5.
+  /// No description provided for @fontSizeOutOfRange.
   ///
   /// In pl, this message translates to:
-  /// **'Wielkość czcionki musi być większa od 5'**
-  String get fontSizeMustBeGreaterThan5;
+  /// **'Wielkość czcionki musi być liczbą od {min} do {max}'**
+  String fontSizeOutOfRange(int min, int max);
 
   /// No description provided for @help.
   ///

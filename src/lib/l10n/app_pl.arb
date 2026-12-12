@@ -91,7 +91,17 @@
     "exitApplication": "Wyjście z aplikacji",
     "exportLibrary": "Eksportuj bibliotekę",
     "fontSize": "Wielkość czcionki",
-    "fontSizeMustBeGreaterThan5": "Wielkość czcionki musi być większa od 5",
+    "fontSizeOutOfRange": "Wielkość czcionki musi być liczbą od {min} do {max}",
+    "@fontSizeOutOfRange": {
+        "placeholders": {
+            "min": {
+                "type": "int"
+            },
+            "max": {
+                "type": "int"
+            }
+        }
+    },
     "help": "Pomoc",
     "helpAudioPlaybackDescription": "Do utworu można dodać link do pliku audio w postaci bezpośredniego adresu URL pliku mp3 lub linku do YouTube. W przypadku linków YouTube, aplikacja próbuje pobrać strumień audio z serwerów Google. Jest to funkcja eksperymentalna i niezalecana, ponieważ działa poprawnie tylko z aktualną wersją rozwiązań YouTube, które mogą się dynamicznie zmieniać — autor aplikacji nie ponosi odpowiedzialności za jej działanie. Zalecanym rozwiązaniem jest wybór pliku audio bezpośrednio z pamięci urządzenia. Pamiętaj, że pobieranie utworów z YouTube, do których nie posiadasz praw autorskich, może naruszać prawa autorskie oraz regulamin YouTube. Jeśli link lub plik został dodany, podczas prezentacji utworu będzie możliwy jego odsłuch.",
     "helpAudioPlaybackTitle": "Odsłuch utworów",

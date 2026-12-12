@@ -26,10 +26,14 @@ class PresentationSettingsCubit extends Cubit<PresentationSettingsStateBase> {
 
   Future<void> setFontSize(String fontSize) async {
     final value = int.tryParse(fontSize);
-    if (value == null) return;
+    if (value == null ||
+        value < PrefsKeys.minFontSize ||
+        value > PrefsKeys.maxFontSize) {
+      return;
+    }
 
     await _prefs.setInt(PrefsKeys.fontSize, value);
-    emit(state.copyWith(fontSize: fontSize));
+    if (!isClosed) emit(state.copyWith(fontSize: fontSize));
   }
 
   void updateAutovalidateMode(AutovalidateMode? autovalidateMode) {
