@@ -5,9 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/list/partials/list/bloc/playlists_list_component_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 
-class MockPlaylistsRepository extends Mock implements PlaylistsRepository {}
+import 'helpers/mocks.dart';
 
 void main() {
   late MockPlaylistsRepository repository;

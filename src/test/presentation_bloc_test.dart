@@ -2,14 +2,10 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
-import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 
-class MockSongsRepository extends Mock implements SongsRepository {}
-
-class MockPlaylistsRepository extends Mock implements PlaylistsRepository {}
+import 'helpers/mocks.dart';
 
 void main() {
   group('PresentationBloc', () {

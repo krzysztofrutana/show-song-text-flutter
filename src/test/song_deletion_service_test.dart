@@ -12,9 +12,8 @@ import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/recordings_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
-import 'package:pomocnik_wokalisty/services/audio_file_storage.dart';
 
-class MockAudioFileStorage extends Mock implements AudioFileStorage {}
+import 'helpers/mocks.dart';
 
 /// Runs against real repositories over in-memory Hive boxes.
 void main() {

@@ -2,16 +2,12 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
-import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
-import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/songs_list_component_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class MockSongsRepository extends Mock implements SongsRepository {}
+import 'helpers/mocks.dart';
 
 class MockSharedPreferences extends Mock implements SharedPreferences {}
-
-class MockSongDeletionService extends Mock implements SongDeletionService {}
 
 void main() {
   group('SongsListComponentBloc', () {

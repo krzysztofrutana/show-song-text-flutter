@@ -6,13 +6,10 @@ import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/cubit/playlist_edit_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/partials/playlist_songs_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 
-class MockPlaylistsRepository extends Mock implements PlaylistsRepository {}
-
-class MockSongsRepository extends Mock implements SongsRepository {}
+import 'helpers/mocks.dart';
 
 void main() {
   const a = Song(uuid: 'a', title: 'Alpha', author: 'X', text: '');

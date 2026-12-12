@@ -5,7 +5,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/playlist_edit.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
-import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/cubit/songs_edit_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/songs_edit.dart';
@@ -13,11 +12,7 @@ import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
 import 'package:pomocnik_wokalisty/services/audio_file_storage.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
 
-class MockSongsRepository extends Mock implements SongsRepository {}
-
-class MockPlaylistsRepository extends Mock implements PlaylistsRepository {}
-
-class MockRecordingService extends Mock implements RecordingService {}
+import 'helpers/mocks.dart';
 
 void main() {
   Widget app(Widget home) => RepositoryProvider<RecordingService>.value(

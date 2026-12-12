@@ -3,7 +3,7 @@ import 'package:uuid/uuid.dart';
 
 class SongsHelper {
   static final Song songHappysad30Raz = Song(
-    uuid: const Uuid().v4(),
+    uuid: const Uuid().v8(),
     title: "30 raz",
     author: "Happysad",
     text: """Odchodzisz już trzydziesty raz
@@ -37,7 +37,7 @@ Ale proszę cię wróć do mnie trzydziesty raz""",
   );
 
   static final Song songHappysadDlugaDrogaWDol = Song(
-    uuid: const Uuid().v4(),
+    uuid: const Uuid().v8(),
     title: "Długa droga w dół",
     author: "Happysad",
     text: """Tak często Cię widzę

@@ -24,6 +24,8 @@ import 'package:pomocnik_wokalisty/modules/songs/views/list/partials/list/bloc/s
 import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
 
+import 'helpers/mocks.dart';
+
 class MockAddPlaylistBloc extends MockBloc<AddPlaylistEvent, AddPlaylistState>
     implements AddPlaylistBloc {}
 
@@ -48,18 +50,6 @@ class MockSongsListComponentBloc
           songs_bloc.SongsListComponentState
         >
     implements songs_bloc.SongsListComponentBloc {}
-
-class MockSongsRepository extends Mock implements SongsRepository {}
-
-class MockPlaylistsRepository extends Mock implements PlaylistsRepository {}
-
-class MockRecordingsRepository extends Mock implements RecordingsRepository {}
-
-class MockSongDeletionService extends Mock implements SongDeletionService {}
-
-class MockRecordingService extends Mock implements RecordingService {}
-
-class MockAudioDownloadService extends Mock implements AudioDownloadService {}
 
 class SongFake extends Fake implements Song {}
 
@@ -119,56 +109,46 @@ void main() {
       );
     });
 
-    testWidgets('shows validation error when name is empty and save is pressed', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MultiRepositoryProvider(
-          providers: repositories(),
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: MultiBlocProvider(
-              providers: [
-                BlocProvider<AddPlaylistBloc>.value(value: mockAddPlaylistBloc),
-                BlocProvider<playlists_bloc.PlaylistsListComponentBloc>.value(
-                  value: mockPlaylistsListComponentBloc,
-                ),
-              ],
-              child: Scaffold(body: AddPlaylistDialog()),
+    testWidgets(
+      'shows validation error when name is empty and save is pressed',
+      (tester) async {
+        await tester.pumpWidget(
+          MultiRepositoryProvider(
+            providers: repositories(),
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('en'),
+              home: MultiBlocProvider(
+                providers: [
+                  BlocProvider<AddPlaylistBloc>.value(
+                    value: mockAddPlaylistBloc,
+                  ),
+                  BlocProvider<playlists_bloc.PlaylistsListComponentBloc>.value(
+                    value: mockPlaylistsListComponentBloc,
+                  ),
+                ],
+                child: Scaffold(body: AddPlaylistDialog()),
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      // Verify initial state
-      expect(
-        find.text('Add Playlist'),
-        findsNothing,
-      ); // It's in the dialog title
-      // Wait, the title in English is 'Adding playlist'? Let's check AppLocalizations
-      // line 101: pl: 'Dodawanie playlisty', so en is likely 'Adding playlist'
+        expect(find.text('Adding a playlist'), findsOneWidget);
 
-      // Since it's an AlertDialog, it might not be visible immediately if not shown correctly
-      // But here it's the home widget, so it should be visible.
+        await tester.tap(find.text('Yes'));
+        await tester.pumpAndSettle();
 
-      await tester.tap(
-        find.text('Yes'),
-      ); // The save button text is 'Yes' (Tak in PL)
-      await tester.pumpAndSettle();
+        expect(find.text('Name is required'), findsOneWidget);
 
-      // Should find 'Name is required' (localizations.nameIsRequired)
-      // pl: 'Nazwa jest wymagana', en: likely 'Name is required'
-      expect(find.text('Name is required'), findsOneWidget);
-
-      // Verify that AddPlaylistUpdateAutovalidateMode was added
-      verify(
-        () => mockAddPlaylistBloc.add(
-          const AddPlaylistUpdateAutovalidateMode(AutovalidateMode.always),
-        ),
-      ).called(1);
-    });
+        // Verify that AddPlaylistUpdateAutovalidateMode was added
+        verify(
+          () => mockAddPlaylistBloc.add(
+            const AddPlaylistUpdateAutovalidateMode(AutovalidateMode.always),
+          ),
+        ).called(1);
+      },
+    );
 
     testWidgets('calls save when name is provided', (tester) async {
       when(() => mockAddPlaylistBloc.state).thenReturn(

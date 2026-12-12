@@ -4,14 +4,13 @@ import 'package:pomocnik_wokalisty/l10n/generated/app_localizations_en.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/add/bloc/add_playlist_bloc.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/edit/helpers/playlist_edit_validator.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
-import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
 import 'package:pomocnik_wokalisty/modules/songs/helpers/song_validator.dart';
+
+import 'helpers/mocks.dart';
 
 class _SongForm with SongValidator {}
 
 class _PlaylistForm with PlaylistEditValidator {}
-
-class MockPlaylistsRepository extends Mock implements PlaylistsRepository {}
 
 void main() {
   final loc = AppLocalizationsEn();

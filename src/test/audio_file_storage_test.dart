@@ -3,10 +3,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
-import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
 import 'package:pomocnik_wokalisty/services/audio_file_storage.dart';
 
-class MockSongsRepository extends Mock implements SongsRepository {}
+import 'helpers/mocks.dart';
 
 class SongFake extends Fake implements Song {}
 

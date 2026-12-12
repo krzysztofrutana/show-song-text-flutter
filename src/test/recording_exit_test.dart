@@ -4,9 +4,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/recordings/cubit/recording_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/recordings/widgets/recording_widgets.dart';
-import 'package:pomocnik_wokalisty/services/recording_service.dart';
 
-class MockRecordingService extends Mock implements RecordingService {}
+import 'helpers/mocks.dart';
 
 void main() {
   late MockRecordingService service;

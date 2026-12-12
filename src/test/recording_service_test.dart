@@ -3,14 +3,13 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/recording_model.dart';
-import 'package:pomocnik_wokalisty/modules/songs/repositories/recordings_repository.dart';
 import 'package:pomocnik_wokalisty/services/recording_foreground_service.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
 import 'package:record/record.dart';
 
-class MockAudioRecorder extends Mock implements AudioRecorder {}
+import 'helpers/mocks.dart';
 
-class MockRecordingsRepository extends Mock implements RecordingsRepository {}
+class MockAudioRecorder extends Mock implements AudioRecorder {}
 
 class RecordConfigFake extends Fake implements RecordConfig {}
 

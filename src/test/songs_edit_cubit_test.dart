@@ -3,19 +3,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
-import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
-import 'package:pomocnik_wokalisty/modules/songs/services/song_deletion_service.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/cubit/songs_edit_cubit.dart';
 import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
-import 'package:pomocnik_wokalisty/services/audio_file_storage.dart';
 
-class MockSongsRepository extends Mock implements SongsRepository {}
-
-class MockSongDeletionService extends Mock implements SongDeletionService {}
-
-class MockAudioDownloadService extends Mock implements AudioDownloadService {}
-
-class MockAudioFileStorage extends Mock implements AudioFileStorage {}
+import 'helpers/mocks.dart';
 
 class SongFake extends Fake implements Song {}
 
