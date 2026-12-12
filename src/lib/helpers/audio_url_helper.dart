@@ -13,6 +13,14 @@ class AudioUrlHelper {
 
   static bool isYoutubeUrl(String url) => youtubeVideoId(url) != null;
 
+  /// Whether the app can play [url]: a YouTube video or an `https` link.
+  /// Plain `http` is blocked by Android's network security config.
+  static bool isPlayableLink(String url) {
+    if (isYoutubeUrl(url)) return true;
+    final uri = Uri.tryParse(url.trim());
+    return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
+  }
+
   /// The id of the YouTube video [url] points to, or `null` when it is not a
   /// YouTube video link. Handles watch, youtu.be, Shorts, live and embed
   /// links, with or without the scheme and with extra query parameters (e.g.

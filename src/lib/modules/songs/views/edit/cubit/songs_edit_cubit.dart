@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/audio_url_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/file_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/name_compare.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
@@ -168,7 +169,10 @@ class SongsEditCubit extends Cubit<SongsEditState> {
   Future<bool> downloadAudio() async {
     final savedSong = _songsRepository.getSong(state.uuid);
     final url = state.audioUrl;
-    if (savedSong == null || url == null || state.isDownloadingAudio) {
+    if (savedSong == null ||
+        url == null ||
+        !AudioUrlHelper.isPlayableLink(url) ||
+        state.isDownloadingAudio) {
       return false;
     }
 

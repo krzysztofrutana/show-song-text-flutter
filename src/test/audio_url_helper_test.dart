@@ -39,4 +39,12 @@ void main() {
       expect(AudioUrlHelper.youtubeVideoId(url), isNull, reason: url);
     }
   });
+
+  test('only YouTube and https links can be played', () {
+    expect(AudioUrlHelper.isPlayableLink('youtu.be/dQw4w9WgXcQ'), isTrue);
+    expect(AudioUrlHelper.isPlayableLink('https://example.com/a.mp3'), isTrue);
+    expect(AudioUrlHelper.isPlayableLink('http://example.com/a.mp3'), isFalse);
+    expect(AudioUrlHelper.isPlayableLink('example.com/a.mp3'), isFalse);
+    expect(AudioUrlHelper.isPlayableLink('file:///sdcard/a.mp3'), isFalse);
+  });
 }

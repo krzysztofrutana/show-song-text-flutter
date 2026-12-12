@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/ads/ad_banner.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
+import 'package:pomocnik_wokalisty/helpers/audio_url_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/connection_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
@@ -458,6 +459,13 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
                         labelText: loc.audioYouTubeHint,
                         border: const OutlineInputBorder(),
                       ),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      validator: (value) =>
+                          value == null ||
+                              value.trim().isEmpty ||
+                              AudioUrlHelper.isPlayableLink(value)
+                          ? null
+                          : loc.audioLinkMustBeHttps,
                       onChanged: (value) =>
                           cubit.updateAudioUrl(value.isEmpty ? null : value),
                     ),

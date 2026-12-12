@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:isolate';
 
+import 'package:pomocnik_wokalisty/helpers/audio_url_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/name_compare.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
@@ -268,12 +269,11 @@ class LibraryBackupService {
     return name;
   }
 
-  /// Only web links - a backup must not point the player at device files or
-  /// other schemes.
+  /// Only links the app can play (YouTube, https) - a backup must not point
+  /// the player at device files or other schemes.
   static String? _audioUrl(String? value) {
     final url = value?.trim();
     if (url == null || url.isEmpty) return null;
-    final scheme = Uri.tryParse(url)?.scheme;
-    return scheme == 'https' || scheme == 'http' ? url : null;
+    return AudioUrlHelper.isPlayableLink(url) ? url : null;
   }
 }

@@ -24,6 +24,7 @@
     "audioFile": "Audio file",
     "audioFileSelected": "Selected file: {path}",
     "audioLinkIsNotAudio": "This link does not lead to an audio file or a YouTube video",
+    "audioLinkMustBeHttps": "Enter a YouTube link or an https:// link to an audio file",
     "audioNoFile": "No file selected",
     "audioUrl": "Song URL",
     "audioYouTubeHint": "Song URL (YouTube or mp3 file)",

@@ -254,6 +254,12 @@ abstract class AppLocalizations {
   /// **'Ten link nie prowadzi do pliku audio ani filmu na YouTube'**
   String get audioLinkIsNotAudio;
 
+  /// No description provided for @audioLinkMustBeHttps.
+  ///
+  /// In pl, this message translates to:
+  /// **'Podaj link do YouTube albo link https:// do pliku audio'**
+  String get audioLinkMustBeHttps;
+
   /// No description provided for @audioNoFile.
   ///
   /// In pl, this message translates to:
