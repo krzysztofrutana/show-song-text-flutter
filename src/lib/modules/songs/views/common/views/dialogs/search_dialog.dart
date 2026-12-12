@@ -47,6 +47,11 @@ class _SearchDialogState extends State<SearchDialog> {
         content: SingleChildScrollView(
           child: Column(
             children: [
+              if (state.status == ResultState.searchStarted) ...[
+                // Loading pages may take a few seconds on a slow network.
+                const CircularProgressIndicator(),
+                const SizedBox(height: 16),
+              ],
               Visibility(
                 visible: state.status != ResultState.textFinded,
                 child: Text(_getTextByStatus(state.status, localizations)),
@@ -67,6 +72,15 @@ class _SearchDialogState extends State<SearchDialog> {
             },
             child: Text(localizations.cancel),
           ),
+          if (state.status == ResultState.connectionError ||
+              state.status == ResultState.unexpectedError)
+            TextButton(
+              onPressed: () {
+                context.read<SongSearchCubit>().initSearch(widget.songToFind);
+                initSearch(context);
+              },
+              child: Text(localizations.tryAgain),
+            ),
           BlocBuilder<SongSearchCubit, SongSearchState>(
             builder: (context, state) => Visibility(
               visible:
