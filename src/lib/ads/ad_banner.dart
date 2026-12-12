@@ -28,6 +28,9 @@ class _AdBannerState extends State<AdBanner> with WidgetsBindingObserver {
   /// The width the current ad was requested for.
   int? _width;
 
+  /// Whether the current ad was requested for a landscape screen.
+  bool _landscape = false;
+
   /// Increased by every load, so a late answer to an older load is dropped.
   int _generation = 0;
   Timer? _retryTimer;
@@ -52,15 +55,19 @@ class _AdBannerState extends State<AdBanner> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final width = MediaQuery.sizeOf(context).width.truncate();
+    final screen = MediaQuery.sizeOf(context);
+    final width = screen.width.truncate();
+    final landscape = screen.width > screen.height;
     if (_width == null) {
       _width = width;
+      _landscape = landscape;
       _load();
     } else if (width != _width) {
       // Wait for the rotation to settle before asking for a new size.
       _resizeTimer?.cancel();
       _resizeTimer = Timer(const Duration(milliseconds: 300), () {
         _width = width;
+        _landscape = landscape;
         _retries.reset();
         _retryTimer?.cancel();
         // An ad of the old width may not fit any more.
@@ -94,7 +101,11 @@ class _AdBannerState extends State<AdBanner> with WidgetsBindingObserver {
     final width = _width!;
     if (!await _consent.canRequestAds() || !_isCurrent(generation)) return;
 
-    final size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
+    // In landscape an adaptive banner takes a quarter of the height - the
+    // standard one leaves room for the form.
+    final size = _landscape
+        ? AdSize.banner
+        : await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
     if (size == null || !_isCurrent(generation)) return;
 
     await BannerAd(
