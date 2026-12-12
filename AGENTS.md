@@ -25,13 +25,13 @@ flutter build apk        # Build Android APK
 
 ## Architecture
 - **Entry point:** `src/lib/main.dart`
-- **Init order:** `DataCollections.initCollections()` (Hive) → `LocalStorage.init()` (SharedPrefs) → `di.init()` (GetIt) → `FullScreenHelper.init()` → `WakelockHelper.init()`. The Mobile Ads SDK is initialized later in `InitializeScreen` via `AdMobInitializationHelper`, only after the UMP consent flow (Android only)
-- **DI:** GetIt container (`src/lib/injection_container.dart`) holds services and repositories only. It is read solely by the composition root `AppDependencies` (`src/lib/app_dependencies.dart`), which exposes them with `RepositoryProvider` and creates the app-wide blocs. Blocs used by one screen or dialog (search, add playlist, client screen, edit forms) are created by that screen, not globally. Blocs, cubits and services take dependencies as required constructor parameters; widgets use `context.read<T>()`. Do not call `sl` anywhere else
+- **Init order:** `ErrorReporting.install()` → `DataCollections.initCollections()` (Hive) → `LocalStorage.init()` (SharedPrefs) → `di.init()` (GetIt) → `AudioFileStorage.migrate` (in the background) → `FullScreenHelper.init()` → `WakelockHelper.init()`. When any step throws, `main` shows `StartupErrorApp` with "Try again" (a retry resets GetIt) instead of a launch screen forever. The Mobile Ads SDK is initialized later in `InitializeScreen` via `AdMobInitializationHelper`, only after the UMP consent flow (Android only)
+- **DI:** GetIt container (`src/lib/injection_container.dart`) holds services and repositories only. It is read solely by the composition root - `main.dart` and `AppDependencies` (`src/lib/app_dependencies.dart`), which exposes them with `RepositoryProvider` and creates the app-wide blocs. Blocs used by one screen or dialog (search, add playlist, client screen, edit forms) are created by that screen, not globally. Blocs, cubits and services take dependencies as required constructor parameters; widgets use `context.read<T>()`. Do not call `sl` anywhere else
 - **State:** flutter_bloc (Cubits/Blocs)
 - **Storage:** Hive (local DB), SharedPreferences
 - **Reactive data:** repositories expose `watch*` streams (`Box.watchQuery` in `src/lib/helpers/box_watch.dart`); list blocs subscribe with `emit.forEach`, so screens never reload lists by hand after a write
-- **Recording:** `RecordingService` (`src/lib/services/`, a DI singleton - one recording at a time in the whole app) owns the recorder and saves takes; screens drive it through a `RecordingCubit` (`src/lib/modules/recordings/`), which discards an unfinished take when the screen closes
-- **Errors:** `ErrorReporting.install()` in `main` routes framework, async and bloc errors to one reporter (logs only for now - plug a crash reporting service into `install(reporter: ...)`). Show users localized messages, never `e.toString()`; report the original error with `ErrorReporting.report`
+- **Recording:** `RecordingService` (`src/lib/services/`, a DI singleton - one recording at a time in the whole app) owns the recorder and saves takes; screens drive it through a `RecordingCubit` (`src/lib/modules/recordings/`), which discards an unfinished take when the screen closes (screens ask first with `confirmLeavingRecording`). While a take runs, `RecordingService` keeps the app in the foreground through `RecordingForegroundService` (Dart wrapper in `src/lib/services/`, Android service of type `microphone` in `MainActivity`'s package) - otherwise Android records silence when the screen is off. A denied microphone throws `RecordingPermissionException`; `AppSettings.open()` opens the app's system settings
+- **Errors:** `ErrorReporting.install()` in `main` routes framework, async and bloc errors to one reporter (logs only for now - plug a crash reporting service into `install(reporter: ...)`). Show users localized messages, never `e.toString()`; report the original error with `ErrorReporting.report`. For saves and deletes in screens use `UIHelper.runGuarded` (reports, shows "could not save / delete", returns success) and leave the screen or confirm only after it succeeded
 - **Navigation:** `go_router` (`src/lib/app_router.dart`). Open screens with `context.push(AppRoutes.x)`; do not add `MaterialPageRoute`s. Dialogs still use `showDialog` / `Navigator.pop`. The drawer pages inside Home (songs, playlists, settings, help) are switched by `NavigationDrawerBloc`, not by routes. Widget tests that navigate need `MaterialApp.router` with a test `GoRouter`
 - **Modules:** `src/lib/modules/` (songs, playlists, presentation, etc.)
 - **Tests:** `src/test/` (unit & widget tests)
@@ -48,7 +48,7 @@ Run after modifying `.dart` files with annotations:
 ```bash
 cd src && flutter pub run build_runner build --delete-conflicting-outputs
 ```
-Generates: Hive adapters (`src/lib/hive_registrar.g.dart`), l10n files (`src/lib/l10n/generated/`)
+Generates: Hive adapters (`src/lib/hive_registrar.g.dart`). l10n files (`src/lib/l10n/generated/`) come from `flutter gen-l10n` (also run by `flutter pub get` / `flutter run`)
 - `hive_registrar.g.dart` is generated but **checked in** (see its "Check in to version control" comment)
 
 ## Localization
