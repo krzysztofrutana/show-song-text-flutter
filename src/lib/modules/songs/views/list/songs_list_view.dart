@@ -283,7 +283,7 @@ class _SongsListState extends State<SongsList> with SongValidator {
                 onPressed: () => Navigator.of(context).pop(),
               ),
               TextButton(
-                child: Text(localizations.yes),
+                child: Text(localizations.delete),
                 onPressed: () async {
                   // A second tap while the dialog closes is ignored.
                   if (!ModalRoute.of(context)!.isCurrent) return;

@@ -225,7 +225,7 @@ class _PlaylistsListState extends State<PlaylistsList> {
                 onPressed: () => Navigator.of(context).pop(),
               ),
               TextButton(
-                child: Text(localizations.yes),
+                child: Text(localizations.delete),
                 onPressed: () async {
                   // A second tap while the dialog closes is ignored.
                   if (!ModalRoute.of(context)!.isCurrent) return;

@@ -11,12 +11,12 @@
     "anErrorOccurredWhileRetrievingListInformation": "Wystąpił błąd przy pobieraniu informacji o liście",
     "anErrorOccurredWhileTryingToChangeYourPrivacyPreferences": "Wystąpił błąd podczas próby zmiany preferencji prywatności",
     "and": "i",
-    "areYouSureYouWantDeletSelectedLists": "Czy na pewno chcesz usunąć zaznaczone listy?",
-    "areYouSureYouWantDeleteSelectedSongs": "Czy na pewno chcesz usunąć zaznaczone utwory?",
+    "areYouSureYouWantDeletSelectedLists": "Czy na pewno chcesz usunąć zaznaczone playlisty? Utwory zostaną w bibliotece.",
+    "areYouSureYouWantDeleteSelectedSongs": "Czy na pewno chcesz usunąć zaznaczone utwory? Razem z nimi znikną ich nagrania i zapisane pliki audio.",
     "areYouSureYouWantRemoveCurrentSongFromPlaylistAtPosition": "Czy na pewno chcesz usunąć utwór z listy odtwarzania {name} z pozycji {position}?",
     "areYouSureYouWantRemoveSongFromPlaylistAtPosition": "Czy na pewno chcesz usunąć utwór {title}, artysty {author} z listy odtwarzania?",
-    "areYouSureYouWantToDeleteThisPlaylist": "Czy na pewno chcesz usunąć tę playlistę?",
-    "areYouSureYouWantToDeleteThisSong": "Czy na pewno chcesz usunąć ten utwór?",
+    "areYouSureYouWantToDeleteThisPlaylist": "Czy na pewno chcesz usunąć tę playlistę? Utwory zostaną w bibliotece.",
+    "areYouSureYouWantToDeleteThisSong": "Czy na pewno chcesz usunąć ten utwór? Razem z nim znikną jego nagrania i zapisany plik audio.",
     "areYouSureYouWantToExitWithoutSaving": "Czy na pewno chcesz wyjść bez zapisywania zmian?",
     "areYouSureYouWantToLeaveTheApplication": "Czy na pewno chcesz opuścić aplikację?",
     "audioDownloadFailed": "Nie udało się pobrać audio",
@@ -62,6 +62,15 @@
     "delete": "Usuń",
     "deleteFailed": "Nie udało się usunąć",
     "deletePlaylist": "Usuń playlistę",
+    "deleteRecording": "Usunąć nagranie?",
+    "deleteRecordingDescription": "Nagranie z {date} zostanie trwale usunięte.",
+    "@deleteRecordingDescription": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
     "deleteSong": "Usuń utwór",
     "deletedSuccessfully": "Usunięto pomyślnie",
     "deletingPlaylists": "Usuwanie list odtwarzania",

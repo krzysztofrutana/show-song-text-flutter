@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/duration_format.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
+import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/widgets/audio_player_bar.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/recording_model.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
@@ -54,6 +55,17 @@ mixin RecordingPlaybackMixin<T extends StatefulWidget> on State<T> {
   }
 
   Future<void> deleteRecording(Recording recording) async {
+    final localizations = AppLocalizations.of(context)!;
+    final confirmed = await UIHelper.showConfirmDialog(
+      context: context,
+      title: localizations.deleteRecording,
+      content: localizations.deleteRecordingDescription(
+        formatRecordingDate(recording.createdAt),
+      ),
+      confirmLabel: localizations.delete,
+    );
+    if (confirmed != true || !mounted) return;
+
     if (currentRecording?.uuid == recording.uuid) {
       stopPlayback(rebuild: false);
     }

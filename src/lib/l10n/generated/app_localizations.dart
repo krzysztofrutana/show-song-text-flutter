@@ -173,13 +173,13 @@ abstract class AppLocalizations {
   /// No description provided for @areYouSureYouWantDeletSelectedLists.
   ///
   /// In pl, this message translates to:
-  /// **'Czy na pewno chcesz usunąć zaznaczone listy?'**
+  /// **'Czy na pewno chcesz usunąć zaznaczone playlisty? Utwory zostaną w bibliotece.'**
   String get areYouSureYouWantDeletSelectedLists;
 
   /// No description provided for @areYouSureYouWantDeleteSelectedSongs.
   ///
   /// In pl, this message translates to:
-  /// **'Czy na pewno chcesz usunąć zaznaczone utwory?'**
+  /// **'Czy na pewno chcesz usunąć zaznaczone utwory? Razem z nimi znikną ich nagrania i zapisane pliki audio.'**
   String get areYouSureYouWantDeleteSelectedSongs;
 
   /// No description provided for @areYouSureYouWantRemoveCurrentSongFromPlaylistAtPosition.
@@ -203,13 +203,13 @@ abstract class AppLocalizations {
   /// No description provided for @areYouSureYouWantToDeleteThisPlaylist.
   ///
   /// In pl, this message translates to:
-  /// **'Czy na pewno chcesz usunąć tę playlistę?'**
+  /// **'Czy na pewno chcesz usunąć tę playlistę? Utwory zostaną w bibliotece.'**
   String get areYouSureYouWantToDeleteThisPlaylist;
 
   /// No description provided for @areYouSureYouWantToDeleteThisSong.
   ///
   /// In pl, this message translates to:
-  /// **'Czy na pewno chcesz usunąć ten utwór?'**
+  /// **'Czy na pewno chcesz usunąć ten utwór? Razem z nim znikną jego nagrania i zapisany plik audio.'**
   String get areYouSureYouWantToDeleteThisSong;
 
   /// No description provided for @areYouSureYouWantToExitWithoutSaving.
@@ -463,6 +463,18 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Usuń playlistę'**
   String get deletePlaylist;
+
+  /// No description provided for @deleteRecording.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usunąć nagranie?'**
+  String get deleteRecording;
+
+  /// No description provided for @deleteRecordingDescription.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nagranie z {date} zostanie trwale usunięte.'**
+  String deleteRecordingDescription(String date);
 
   /// No description provided for @deleteSong.
   ///

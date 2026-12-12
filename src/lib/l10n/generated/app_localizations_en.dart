@@ -48,11 +48,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get areYouSureYouWantDeletSelectedLists =>
-      'Are you sure you want to delete the selected lists?';
+      'Are you sure you want to delete the selected playlists? The songs stay in the library.';
 
   @override
   String get areYouSureYouWantDeleteSelectedSongs =>
-      'Are you sure you want to delete the selected songs?';
+      'Are you sure you want to delete the selected songs? Their recordings and stored audio files are deleted with them.';
 
   @override
   String areYouSureYouWantRemoveCurrentSongFromPlaylistAtPosition(
@@ -72,11 +72,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get areYouSureYouWantToDeleteThisPlaylist =>
-      'Are you sure you want to delete this playlist?';
+      'Are you sure you want to delete this playlist? The songs stay in the library.';
 
   @override
   String get areYouSureYouWantToDeleteThisSong =>
-      'Are you sure you want to delete this song?';
+      'Are you sure you want to delete this song? Its recordings and stored audio file are deleted with it.';
 
   @override
   String get areYouSureYouWantToExitWithoutSaving =>
@@ -214,6 +214,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deletePlaylist => 'Delete playlist';
+
+  @override
+  String get deleteRecording => 'Delete the recording?';
+
+  @override
+  String deleteRecordingDescription(String date) {
+    return 'The recording from $date will be deleted for good.';
+  }
 
   @override
   String get deleteSong => 'Delete song';
