@@ -572,6 +572,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get startServer => 'Uruchom serwer';
 
   @override
+  String get startupFailed => 'Nie udało się uruchomić aplikacji';
+
+  @override
+  String get startupFailedDescription =>
+      'Nie udało się wczytać zapisanych danych. Spróbuj ponownie, a jeśli to nie pomoże, uruchom ponownie telefon lub zwolnij miejsce w pamięci.';
+
+  @override
   String get stopRecording => 'Zatrzymaj nagrywanie';
 
   @override

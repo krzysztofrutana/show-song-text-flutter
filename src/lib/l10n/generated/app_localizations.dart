@@ -1100,6 +1100,18 @@ abstract class AppLocalizations {
   /// **'Uruchom serwer'**
   String get startServer;
 
+  /// No description provided for @startupFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się uruchomić aplikacji'**
+  String get startupFailed;
+
+  /// No description provided for @startupFailedDescription.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się wczytać zapisanych danych. Spróbuj ponownie, a jeśli to nie pomoże, uruchom ponownie telefon lub zwolnij miejsce w pamięci.'**
+  String get startupFailedDescription;
+
   /// No description provided for @stopRecording.
   ///
   /// In pl, this message translates to:

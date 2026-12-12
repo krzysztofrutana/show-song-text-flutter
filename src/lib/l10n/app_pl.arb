@@ -187,6 +187,8 @@
     "songsList": "Lista utworów",
     "sortBy": "Sortuj według",
     "startServer": "Uruchom serwer",
+    "startupFailed": "Nie udało się uruchomić aplikacji",
+    "startupFailedDescription": "Nie udało się wczytać zapisanych danych. Spróbuj ponownie, a jeśli to nie pomoże, uruchom ponownie telefon lub zwolnij miejsce w pamięci.",
     "stopRecording": "Zatrzymaj nagrywanie",
     "stopServer": "Zatrzymaj serwer",
     "systemTheme": "Systemowy",

@@ -12,6 +12,7 @@ import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
 import 'package:pomocnik_wokalisty/injection_container.dart' as di;
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/localization/bloc/localization_cubit.dart';
+import 'package:pomocnik_wokalisty/modules/startup_error_screen.dart';
 import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
 import 'package:pomocnik_wokalisty/modules/theme/bloc/theme_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/theme/bloc/theme_state.dart';
@@ -20,6 +21,25 @@ import 'package:pomocnik_wokalisty/services/audio_file_storage.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   ErrorReporting.install();
+  await _start();
+}
+
+/// Opens the stored data and starts the app. When that fails, an error
+/// screen with "Try again" is shown - not a launch screen forever.
+Future<void> _start() async {
+  try {
+    await _init();
+  } catch (error, stackTrace) {
+    ErrorReporting.report(error, stackTrace, fatal: true);
+    runApp(const StartupErrorApp(onRetry: _start));
+    return;
+  }
+  runApp(const MyApp());
+}
+
+Future<void> _init() async {
+  // A retry starts from a clean container.
+  await di.sl.reset();
 
   await DataCollections.initCollections();
   await LocalStorage.init();
@@ -32,8 +52,6 @@ void main() async {
   WakelockHelper.init();
   // Mobile Ads SDK is initialized in InitializeScreen, after the user's
   // consent has been gathered (AdMobInitializationHelper).
-
-  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {

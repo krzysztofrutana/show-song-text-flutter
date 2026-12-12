@@ -187,6 +187,8 @@
     "songsList": "Songs list",
     "sortBy": "Sort by",
     "startServer": "Start server",
+    "startupFailed": "The app could not start",
+    "startupFailedDescription": "The saved data could not be loaded. Try again; if that does not help, restart the phone or free up some storage.",
     "stopRecording": "Stop recording",
     "stopServer": "Stop server",
     "systemTheme": "System",

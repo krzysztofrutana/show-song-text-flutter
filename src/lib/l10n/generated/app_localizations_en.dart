@@ -568,6 +568,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startServer => 'Start server';
 
   @override
+  String get startupFailed => 'The app could not start';
+
+  @override
+  String get startupFailedDescription =>
+      'The saved data could not be loaded. Try again; if that does not help, restart the phone or free up some storage.';
+
+  @override
   String get stopRecording => 'Stop recording';
 
   @override
