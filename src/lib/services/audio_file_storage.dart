@@ -27,7 +27,7 @@ class AudioFileStorage {
   /// stored here.
   Future<String> store(String songId, String sourcePath) async {
     if (await isStored(sourcePath)) return sourcePath;
-    final target = await _newTarget(songId, _extension(sourcePath));
+    final target = await _newTarget(songId, sourcePath);
     await File(sourcePath).copy(target);
     return target;
   }
@@ -35,16 +35,13 @@ class AudioFileStorage {
   /// Writes [data] - a picked document without a file path, such as an
   /// Android `content://` URI, whose access ends with the app process - as
   /// the audio file of [songId] and returns its path. [fileName] gives the
-  /// extension. A failed write leaves no partial file behind.
+  /// name shown in the app. A failed write leaves no partial file behind.
   Future<String> storeStream(
     String songId,
     Stream<List<int>> data, {
     String? fileName,
   }) async {
-    final target = await _newTarget(
-      songId,
-      fileName == null ? '' : _extension(fileName),
-    );
+    final target = await _newTarget(songId, fileName ?? '');
     final sink = File(target).openWrite();
     try {
       await sink.addStream(data);
@@ -57,12 +54,15 @@ class AudioFileStorage {
     return target;
   }
 
-  Future<String> _newTarget(String songId, String extension) async {
+  /// A new path for a copy of [sourceName] - the song id and a time stamp
+  /// keep it unique (the previous file may still be played), the original
+  /// name keeps it recognizable in the song form.
+  Future<String> _newTarget(String songId, String sourceName) async {
     final dir = await _directory();
     if (!await dir.exists()) await dir.create(recursive: true);
-    // A new name for every copy - the previous file may still be played.
     final stamp = DateTime.now().microsecondsSinceEpoch;
-    return '${dir.path}/$songId-$stamp$extension';
+    final name = _safeName(sourceName);
+    return '${dir.path}/$songId-$stamp${name.isEmpty ? '' : '-$name'}';
   }
 
   /// Deletes [path] if it is a file kept by this storage - files elsewhere
@@ -98,13 +98,35 @@ class AudioFileStorage {
   }
 
   static final _plainExtension = RegExp(r'^\.[A-Za-z0-9]{1,10}$');
+  static final _unsafeCharacters = RegExp(r'[^\p{L}\p{N} _-]', unicode: true);
+  static const _maxStemLength = 60;
 
-  static String _extension(String path) {
+  /// [path]'s file name made safe: names of picked documents come from other
+  /// apps, so only letters, digits, spaces, `_` and `-` are kept, and the
+  /// extension only when it is a plain one.
+  static String _safeName(String path) {
     final name = path.split(Platform.pathSeparator).last;
     final dot = name.lastIndexOf('.');
-    final extension = dot > 0 ? name.substring(dot) : '';
-    // Names of picked documents come from other apps - keep plain ones only.
-    return _plainExtension.hasMatch(extension) ? extension : '';
+    var extension = dot > 0 ? name.substring(dot) : '';
+    if (!_plainExtension.hasMatch(extension)) extension = '';
+    var stem = (extension.isEmpty ? name : name.substring(0, dot))
+        .replaceAll(_unsafeCharacters, '_')
+        .trim();
+    if (stem.length > _maxStemLength) {
+      stem = stem.substring(0, _maxStemLength).trim();
+    }
+    if (stem.isEmpty) return extension.isEmpty ? '' : 'audio$extension';
+    return '$stem$extension';
+  }
+
+  /// Copies are named `<song id>-<time stamp>-<original name>`.
+  static final _storedName = RegExp(r'^[0-9a-fA-F-]{36}-\d+-(.+)$');
+
+  /// The name of the audio file at [path] to show to the user - the
+  /// original name for a copy kept by this storage.
+  static String displayName(String path) {
+    final name = path.split(Platform.pathSeparator).last;
+    return _storedName.firstMatch(name)?.group(1) ?? name;
   }
 
   static Future<Directory> _defaultDirectory() async {

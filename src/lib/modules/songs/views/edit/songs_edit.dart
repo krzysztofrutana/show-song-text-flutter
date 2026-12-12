@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,6 +9,7 @@ import 'package:pomocnik_wokalisty/helpers/action_bar.dart';
 import 'package:pomocnik_wokalisty/helpers/audio_url_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
+import 'package:pomocnik_wokalisty/helpers/file_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/not_found_screen.dart';
 import 'package:pomocnik_wokalisty/helpers/readable_width.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
@@ -23,6 +24,7 @@ import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/playlistsLi
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/recordingsList/song_recordings_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
 import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
+import 'package:pomocnik_wokalisty/services/audio_file_storage.dart';
 
 class SongsEdit extends StatefulWidget {
   const SongsEdit({super.key, required this.songId, this.cubit});
@@ -48,6 +50,9 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
   void dispose() {
     // Discards a recording that was not stopped.
     _recordingCubit.close();
+    // A picked file is copied into the app on save - the picker's cached
+    // copy is not needed either way.
+    unawaited(FileHelper.clearPickerCache());
     super.dispose();
   }
 
@@ -392,9 +397,9 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
                         : Text(
                             hasFile
                                 ? loc.audioFileSelected(
-                                    state.audioFilePath!
-                                        .split(Platform.pathSeparator)
-                                        .last,
+                                    AudioFileStorage.displayName(
+                                      state.audioFilePath!,
+                                    ),
                                   )
                                 : loc.audioNoFile,
                             overflow: TextOverflow.ellipsis,

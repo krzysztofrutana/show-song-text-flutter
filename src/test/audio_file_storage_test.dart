@@ -87,6 +87,30 @@ void main() {
     expect(storageDir.listSync(), isEmpty);
   });
 
+  test('a copy keeps the original name for the song form', () async {
+    final stored = await storage.store(
+      '20261201-1001-8601-a001-64d1f2a88e3f',
+      picked.path,
+    );
+
+    expect(stored, endsWith('-song.mp3'));
+    expect(AudioFileStorage.displayName(stored), 'song.mp3');
+  });
+
+  test('names from other apps are made safe', () async {
+    final stored = await storage.storeStream(
+      's1',
+      Stream.value([1]),
+      fileName: '../Żółta łódź: wersja 2?.mp3',
+    );
+
+    expect(stored.split('/').last, endsWith('-Żółta łódź_ wersja 2_.mp3'));
+  });
+
+  test('displayName leaves other paths as they are', () {
+    expect(AudioFileStorage.displayName('/music/old.mp3'), 'old.mp3');
+  });
+
   test('deletes only its own files', () async {
     final stored = await storage.store('s1', picked.path);
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -5,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
+import 'package:pomocnik_wokalisty/helpers/file_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/services/library_backup_service.dart';
@@ -74,6 +76,9 @@ abstract final class LibraryBackupActions {
       if (context.mounted) {
         UIHelper.showErrorSnackBar(context, localizations.libraryImportFailed);
       }
+    } finally {
+      // The picked file was read - its cached copy is not needed.
+      unawaited(FileHelper.clearPickerCache());
     }
   }
 }
