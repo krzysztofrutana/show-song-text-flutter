@@ -29,21 +29,32 @@ class SongSelectionDialog extends StatelessWidget {
             songsList.add(ChangeSortEvent(state.sortOption)),
         child: BlocBuilder<SongsListComponentBloc, SongsListComponentState>(
           builder: (context, state) {
+            // The space left by the keyboard - in landscape a fixed share of
+            // the screen did not fit above it.
+            final available =
+                MediaQuery.sizeOf(context).height -
+                MediaQuery.viewInsetsOf(context).bottom;
+            // In landscape with the keyboard open only a few lines fit - the
+            // title gives way to the search results.
+            final compact = available < 400;
             return AlertDialog(
               // Scrolls instead of overflowing when even the minimum
-              // height does not fit (landscape with the keyboard open).
+              // height does not fit.
               scrollable: true,
-              title: Text(localizations.songSelection),
-              contentPadding: const EdgeInsets.only(top: 20),
+              title: compact ? null : Text(localizations.songSelection),
+              contentPadding: EdgeInsets.only(top: compact ? 8 : 20),
+              insetPadding: compact
+                  ? const EdgeInsets.symmetric(horizontal: 40, vertical: 8)
+                  : null,
+              actionsPadding: compact
+                  ? const EdgeInsets.fromLTRB(24, 0, 24, 4)
+                  : null,
               content: SizedBox(
                 width: double.maxFinite,
-                // The space left by the keyboard - in landscape a fixed
-                // share of the screen did not fit above it.
-                height:
-                    ((MediaQuery.sizeOf(context).height -
-                                MediaQuery.viewInsetsOf(context).bottom) *
-                            0.5)
-                        .clamp(160.0, 600.0),
+                height: (available * (compact ? 0.6 : 0.5)).clamp(
+                  compact ? 100.0 : 160.0,
+                  600.0,
+                ),
                 child: Column(
                   children: [
                     SearchField(
