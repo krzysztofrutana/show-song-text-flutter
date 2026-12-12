@@ -12,8 +12,8 @@ flutter pub get          # Install dependencies
 flutter analyze          # Lint & static analysis
 flutter test             # Run all tests
 flutter test <file>      # Run single test file
-flutter test --exclude-tags online --coverage && dart run tool/check_coverage.dart 55  # Coverage gate as in CI
-flutter test integration_test -d <device>  # End-to-end test on a device/emulator
+flutter test --exclude-tags online --coverage && dart run tool/check_coverage.dart 75  # Coverage gate as in CI
+flutter test integration_test -d <device>  # The user flows (test/flows) on a device/emulator
 flutter run              # Run on device/emulator
 flutter build apk        # Build Android APK
 ```
@@ -21,7 +21,7 @@ flutter build apk        # Build Android APK
 ## CI/CD (GitHub Actions)
 - Triggers: push/PR to `master` or `develop`
 - Flutter is pinned in the workflow (`flutter-version`) - bump it there on purpose
-- Pipeline: `pub get` → generated code check (`gen-l10n` + `build_runner`, then `git diff --exit-code`) → `dart format --set-exit-if-changed` → `analyze` → `test --coverage` → coverage gate (`tool/check_coverage.dart`, minimum 55% of hand-written lines; raise it as coverage grows, never lower it to pass) → `flutter build apk --debug`
+- Pipeline: `pub get` → generated code check (`gen-l10n` + `build_runner`, then `git diff --exit-code`) → `dart format --set-exit-if-changed` → `analyze` → `test --coverage` → coverage gate (`tool/check_coverage.dart`, minimum 75% of hand-written lines; raise it as coverage grows, never lower it to pass) → `flutter build apk --debug`
 - Working directory: `src/`
 
 ## Architecture
@@ -59,7 +59,8 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`). l10n files (`src/lib
 - App name localized via `flutter_app_name_localization`: "Singer assistant" (en) / "Pomocnik wokalisty" (pl)
 
 ## Testing Notes
-- `test/app_flow_test.dart` runs the real app (in-memory Hive boxes, real repositories, blocs, router, screens) through user flows; only platform plugins are faked. Add a flow there for new end-to-end features. `integration_test/app_test.dart` runs the same kind of flow on a device
+- User flows live once, in `test/flows/app_flows.dart`, and run twice: in `test/app_flow_test.dart` (widget test - `flutter test` and the CI, platform plugins faked) and in `integration_test/app_test.dart` (emulator/device - `flutter test integration_test -d <device id>`, real plugins). Both start the real app through `FlowHarness` (`test/flows/flow_harness.dart`): real repositories, services, blocs, router and screens, an in-memory database and mocked preferences (a device run never touches its stored data), files in a temp folder. Only what needs a person or the network is replaced: the recorder, the file dialogs (`FakeFilePicker`), interstitial ads and tekstowo.pl. Add a flow there for every new user-facing feature and run it on the emulator before pushing - the CI cannot
+- In flows: find widgets by what the user sees (texts, tooltips); after steps that touch files (recording, saving audio, deleting, importing) call `_settleIo` - a widget test runs in fake time, where file operations do not finish on their own; while a take is recorded use `pump(duration)`, not `pumpAndSettle` (the timer ticks every second)
 - Services that wrap platform plugins (`NetworkMonitor`, `RecordingService`, `InterstitialAdService`) are injected, so tests can replace them (`di.sl.allowReassignment = true` in flow tests)
 - Tests use `mocktail` for mocking; `bloc_test` for bloc/cubit tests
 - Repository tests mock Hive `Box<Song>` / `Box<Playlist>` directly (box passed as constructor param)
