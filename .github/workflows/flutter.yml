@@ -24,7 +24,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-          flutter-version: '3.47.2'
+          flutter-version: '3.50.1'
           cache: true
 
       # The Android build needs Java 21 (compileOptions in app/build.gradle).
