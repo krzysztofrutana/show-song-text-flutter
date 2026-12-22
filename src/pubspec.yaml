@@ -2,7 +2,7 @@ name: pomocnik_wokalisty
 description: "Pomocnik wokalisty"
 publish_to: 'none'
 
-version: 0.9.5+11
+version: 0.9.8+12
 
 environment:
   sdk: ^3.12.0
