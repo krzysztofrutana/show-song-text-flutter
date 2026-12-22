@@ -237,5 +237,30 @@ void main() {
       }
       expect(find.text('2/2'), findsOneWidget);
     });
+
+    testWidgets('a pedal held down stops at the end of the song', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      addTearDown(tester.view.resetPhysicalSize);
+      await pumpPresentation(tester, presentationBlock, serverCubit);
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.pageDown);
+      for (var i = 0; i < 30; i++) {
+        // The first frame only starts the animation.
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.sendKeyRepeatEvent(LogicalKeyboardKey.pageDown);
+      }
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.pageDown);
+      await tester.pumpAndSettle(const Duration(milliseconds: 300));
+      expect(find.text('1/2'), findsOneWidget);
+
+      // A new press moves on.
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+      await tester.pumpAndSettle(const Duration(milliseconds: 300));
+      expect(find.text('2/2'), findsOneWidget);
+    });
   });
 }

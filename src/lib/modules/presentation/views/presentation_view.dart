@@ -10,6 +10,7 @@ import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/audio_url_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/duration_format.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
+import 'package:pomocnik_wokalisty/helpers/page_turner.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
 import 'package:pomocnik_wokalisty/helpers/ui_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
@@ -122,41 +123,34 @@ class _PresentationViewState extends State<PresentationView> {
     super.dispose();
   }
 
-  /// Keys sent by page turner pedals (and keyboards): down / page down /
-  /// space scroll the song forward and move to the next song at its end; up /
-  /// page up scroll back and move to the previous song at its beginning.
-  static final _forwardKeys = {
-    LogicalKeyboardKey.pageDown,
-    LogicalKeyboardKey.arrowDown,
-    LogicalKeyboardKey.space,
-  };
-  static final _backKeys = {
-    LogicalKeyboardKey.pageUp,
-    LogicalKeyboardKey.arrowUp,
-  };
-
+  /// Page turner pedals (and keyboards): forward keys scroll the song and
+  /// move to the next one at its end, back keys do the opposite.
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
-    // Holding a pedal repeats the key - keep scrolling.
+    // Holding a pedal repeats the key - keep scrolling, but only to the end
+    // of the song: a foot resting too long must not skip songs.
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
 
     final key = event.logicalKey;
-    if (_forwardKeys.contains(key)) {
-      _throttle(() => _scrollSong(forward: true));
+    final canChangeSong = event is KeyDownEvent;
+    if (PageTurner.forwardKeys.contains(key)) {
+      _throttle(() => _scrollSong(forward: true, canChangeSong: canChangeSong));
       return KeyEventResult.handled;
     }
-    if (_backKeys.contains(key)) {
-      _throttle(() => _scrollSong(forward: false));
+    if (PageTurner.backKeys.contains(key)) {
+      _throttle(
+        () => _scrollSong(forward: false, canChangeSong: canChangeSong),
+      );
       return KeyEventResult.handled;
     }
-    if (event is KeyRepeatEvent) return KeyEventResult.ignored;
+    // Handled also when repeated - otherwise the arrow would move the focus.
     if (key == LogicalKeyboardKey.arrowRight) {
-      _throttle(_handleNextSong);
+      if (canChangeSong) _throttle(_handleNextSong);
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.arrowLeft) {
-      _throttle(_handlePreviousSong);
+      if (canChangeSong) _throttle(_handlePreviousSong);
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.exit) {
@@ -168,10 +162,7 @@ class _PresentationViewState extends State<PresentationView> {
   }
 
   void _throttle(VoidCallback action) {
-    _throttler.throttle(
-      duration: const Duration(milliseconds: 200),
-      onThrottle: action,
-    );
+    _throttler.throttle(duration: PageTurner.throttle, onThrottle: action);
   }
 
   @override
@@ -282,42 +273,19 @@ class _PresentationViewState extends State<PresentationView> {
     );
   }
 
-  /// Part of the visible text a pedal press scrolls by - the last lines stay
-  /// visible, so the singer does not lose the place.
-  static const _pedalScrollFraction = 0.8;
-
   /// Scroll controllers of the songs, by page index.
   final Map<int, ScrollController> _songScrollControllers = {};
 
   ScrollController _songScrollController(int index) =>
       _songScrollControllers.putIfAbsent(index, ScrollController.new);
 
-  void _scrollSong({required bool forward}) {
-    final controller = _songScrollControllers[_currentIndex];
-    if (controller == null || !controller.hasClients) {
-      forward ? _handleNextSong() : _handlePreviousSong();
-      return;
-    }
-
-    final position = controller.position;
-    final atEdge = forward
-        ? position.pixels >= position.maxScrollExtent - 1
-        : position.pixels <= position.minScrollExtent + 1;
-    if (atEdge) {
-      forward ? _handleNextSong() : _handlePreviousSong();
-      return;
-    }
-
-    final step = position.viewportDimension * _pedalScrollFraction;
-    final target = (position.pixels + (forward ? step : -step)).clamp(
-      position.minScrollExtent,
-      position.maxScrollExtent,
+  void _scrollSong({required bool forward, required bool canChangeSong}) {
+    final scrolled = PageTurner.scroll(
+      _songScrollControllers[_currentIndex],
+      forward: forward,
     );
-    controller.animateTo(
-      target,
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOut,
-    );
+    if (scrolled || !canChangeSong) return;
+    forward ? _handleNextSong() : _handlePreviousSong();
   }
 
   Widget _buildPage(int index) {

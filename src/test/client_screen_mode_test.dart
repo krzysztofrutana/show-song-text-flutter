@@ -289,6 +289,48 @@ void main() {
       expect(position().pixels, 700);
     });
 
+    testWidgets('a pedal scrolls the text and never presses Back', (
+      tester,
+    ) async {
+      final screenCubit = ClientScreenModeCubit()
+        ..setText(List.filled(300, 'song line').join('\n'));
+      addTearDown(screenCubit.close);
+      await pumpClient(tester, screenCubit: screenCubit);
+      await tester.pumpAndSettle();
+
+      double pixels() => tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .pixels;
+      Future<void> press(LogicalKeyboardKey key) async {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle(const Duration(milliseconds: 300));
+      }
+
+      for (final (forward, back) in [
+        (LogicalKeyboardKey.pageDown, LogicalKeyboardKey.pageUp),
+        (LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.arrowUp),
+        (LogicalKeyboardKey.space, LogicalKeyboardKey.pageUp),
+      ]) {
+        await press(forward);
+        expect(pixels(), greaterThan(0), reason: '$forward');
+        await press(back);
+        expect(pixels(), 0, reason: '$back');
+      }
+      // Songs are changed by the presenter - these do nothing.
+      for (final key in [
+        LogicalKeyboardKey.arrowRight,
+        LogicalKeyboardKey.arrowLeft,
+      ]) {
+        await press(key);
+        expect(pixels(), 0, reason: '$key');
+      }
+      // At the beginning there is nothing to scroll back to.
+      await press(LogicalKeyboardKey.arrowUp);
+      await press(LogicalKeyboardKey.space);
+      expect(find.byType(ClientScreenMode), findsOneWidget);
+    });
+
     testWidgets('shows an ad only after leaving, never on connecting', (
       tester,
     ) async {

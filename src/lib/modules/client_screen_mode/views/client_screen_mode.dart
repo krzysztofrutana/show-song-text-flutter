@@ -1,12 +1,15 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_debouncer/flutter_debouncer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/app_settings.dart';
 import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
+import 'package:pomocnik_wokalisty/helpers/page_turner.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
@@ -37,6 +40,7 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
 
   /// Moved back to the top whenever a new text arrives.
   final _scrollController = ScrollController();
+  final _pedalThrottler = Throttler();
 
   @override
   void initState() {
@@ -69,6 +73,7 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
   @override
   void dispose() {
     _dataSubscription?.cancel();
+    _pedalThrottler.cancel();
     _scrollController.dispose();
     _clientCubit.stop();
     if (widget.cubit == null) _clientCubit.close();
@@ -105,11 +110,39 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
               leading: BackButton(onPressed: () => Navigator.of(context).pop()),
               title: Text(_title, overflow: TextOverflow.ellipsis, maxLines: 1),
             ),
-            body: _getBody(state, localizations),
+            // The whole body keeps the focus, so a pedal scrolls the text -
+            // otherwise its keys moved to the Back button and pressed it.
+            body: Focus(
+              autofocus: true,
+              onKeyEvent: _onKeyEvent,
+              child: _getBody(state, localizations),
+            ),
           ),
         ),
       ),
     );
+  }
+
+  /// A page turner pedal connected to this device scrolls its text. Left and
+  /// Right do nothing - the presenter changes the songs - but they are taken
+  /// too, otherwise they would move the focus to the Back button.
+  KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
+    final key = event.logicalKey;
+    final forward = PageTurner.forwardKeys.contains(key);
+    if (forward || PageTurner.backKeys.contains(key)) {
+      if (event is! KeyUpEvent) {
+        _pedalThrottler.throttle(
+          duration: PageTurner.throttle,
+          onThrottle: () =>
+              PageTurner.scroll(_scrollController, forward: forward),
+        );
+      }
+      return KeyEventResult.handled;
+    }
+    return key == LogicalKeyboardKey.arrowLeft ||
+            key == LogicalKeyboardKey.arrowRight
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
   }
 
   Widget _getBody(ClientState state, AppLocalizations localizations) {

@@ -77,7 +77,7 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`). l10n files (`src/lib
 ## Presentation
 - Only vertical scrolling exists (one page per song). The horizontal "fit to screen" mode was removed on purpose - do not reintroduce it
 - Font size from settings is applied once; the system text scale is applied by `Text` itself (same on presenter and client)
-- Keys / page turner pedals: Down, PageDown and Space scroll the song by 80 % of the screen and move to the next song at its end; Up and PageUp scroll back and move to the previous song at its beginning; Left / Right switch songs
+- Keys / page turner pedals: Down, PageDown and Space scroll the song by 80 % of the screen and move to the next song at its end; Up and PageUp scroll back and move to the previous song at its beginning; a held key only scrolls, it never changes the song; Left / Right switch songs. On the client screen the same keys scroll its own text, Left / Right do nothing (the presenter changes songs) - but the screen must take every pedal key, or the focus moves to Back and Space leaves it. The keys and the step live in `lib/helpers/page_turner.dart`
 
 ## Platform Notes
 - Android: Mobile Ads initialized in `InitializeScreen` after the consent flow
@@ -102,3 +102,5 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`). l10n files (`src/lib
 - `src/lib/socket_connection/` has socket server (`Server`) & client (`Client`) services for presentation mode
 - Uses `network_info_plus`, `connectivity_plus` for device discovery
 - Server and client can be tried on emulators, although each one is behind its own NAT (the server listens only on its Wi-Fi address, `10.0.2.16`). With the server started in emulator A: `adb -s <A> shell "nc -s 127.0.0.1 -p 55556 -L nc 10.0.2.16 55555"` (keep it running) and `adb -s <A> forward tcp:55555 tcp:55556`; clients in other emulators connect to `10.0.2.2`. Afterwards run `adb -s <A> forward --remove tcp:55555` - it holds the port that `test/socket_connection_test.dart` needs
+- A page turner pedal can be simulated on an emulator: `adb shell "hid -"` registers a virtual HID keyboard from JSON commands on its standard input (`"bus": "bluetooth"`, a keyboard report descriptor, then `report` commands; leave ~1.5 s after `register`). Android and the app see it as a real Bluetooth keyboard
+- While emulators run as clients through that port forward, stop the app on them before `flutter test` - they reconnect to the server of `test/socket_connection_test.dart`
