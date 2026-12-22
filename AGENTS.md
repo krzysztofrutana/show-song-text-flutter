@@ -71,7 +71,7 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`). l10n files (`src/lib
 
 ## UI
 - Material comes from `material_ui`, so packages that import `package:flutter/material.dart` (e.g. `flutter_markdown_plus`) do not see the app's theme or localizations - pass them colors explicitly, and use `appLocalizationsDelegates` instead of the generated `AppLocalizations.localizationsDelegates`
-- Theme lives in `src/lib/modules/theme/app_theme.dart` (`AppTheme.light()/dark()`, seeded from the logo red). Do not hardcode `Colors.*`: use `colorScheme` roles (e.g. `error` for delete/stop) or `AppColors.of(context)` (`brand`, `accent`, `success`). The QR code keeps a white background on purpose
+- Theme lives in `src/lib/modules/theme/app_theme.dart` (`AppTheme.light()/dark()`, white / dark gray surfaces with the logo red as the accent - do not take surfaces from the seed, they turn cream). Do not hardcode `Colors.*`: use `colorScheme` roles (e.g. `error` for delete/stop) or `AppColors.of(context)` (`brand`, `accent`, `success`). The QR code keeps a white background on purpose
 - Wrap list/form screen bodies in `ReadableWidth` so they do not stretch on tablets; presentation screens use the full width
 
 ## Presentation
