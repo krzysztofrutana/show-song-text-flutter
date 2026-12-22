@@ -475,9 +475,11 @@ class _PresentationViewState extends State<PresentationView> {
 
     final yt = YoutubeExplode();
     try {
+      // The library's own client order (with its fallback) - a single
+      // forced client stops working whenever YouTube blocks it.
       final manifest = await yt.videos.streams
-          .getManifest(videoId, ytClients: [YoutubeApiClient.androidVr])
-          .timeout(const Duration(seconds: 15));
+          .getManifest(videoId)
+          .timeout(const Duration(seconds: 30));
       final audio = manifest.audioOnly.withHighestBitrate();
       return AudioSource.uri(audio.url);
     } finally {

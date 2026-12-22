@@ -110,9 +110,12 @@ class AudioDownloadService {
     final yt = YoutubeExplode();
     final client = _httpClient();
     try {
+      // The library's own client order (with its fallback) - a single
+      // forced client stops working whenever YouTube blocks it (androidVr
+      // became "unplayable" for every video in December 2026).
       final manifest = await yt.videos.streams
-          .getManifest(videoId, ytClients: [YoutubeApiClient.androidVr])
-          .timeout(responseTimeout);
+          .getManifest(videoId)
+          .timeout(responseTimeout * 2);
       final audio = manifest.audioOnly.withHighestBitrate();
       final total = audio.size.totalBytes;
 
