@@ -32,6 +32,7 @@ import 'package:pomocnik_wokalisty/helpers/local_storage.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
 import 'package:pomocnik_wokalisty/hive_registrar.g.dart';
 import 'package:pomocnik_wokalisty/injection_container.dart' as di;
+import 'package:pomocnik_wokalisty/l10n/app_localizations_delegates.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/repositories/playlists_repository.dart';
@@ -172,7 +173,7 @@ class FlowHarness {
     await tester.pumpWidget(
       AppDependencies(
         child: MaterialApp.router(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en'),
           routerConfig: createAppRouter(initialLocation: AppRoutes.home),

@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/l10n/app_localizations_delegates.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:provider/single_child_widget.dart';
 
@@ -23,7 +24,7 @@ Widget testApp(
 }) => _provide(
   providers,
   MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     locale: locale,
     theme: theme,
@@ -41,7 +42,7 @@ Widget testRouterApp(
 }) => _provide(
   providers,
   MaterialApp.router(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     locale: locale,
     routerConfig: router,

@@ -10,6 +10,7 @@ import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/local_storage.dart';
 import 'package:pomocnik_wokalisty/helpers/wakelock_helper.dart';
 import 'package:pomocnik_wokalisty/injection_container.dart' as di;
+import 'package:pomocnik_wokalisty/l10n/app_localizations_delegates.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/localization/bloc/localization_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/startup_error_screen.dart';
@@ -67,7 +68,7 @@ class MyApp extends StatelessWidget {
               return MaterialApp.router(
                 locale: localizationState.locale,
                 debugShowCheckedModeBanner: false,
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                localizationsDelegates: appLocalizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
                 onGenerateTitle: (ctx) {
                   return AppLocalizations.of(ctx)!.singersAssistant;

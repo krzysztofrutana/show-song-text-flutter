@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/l10n/app_localizations_delegates.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
 import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
 
@@ -27,7 +28,7 @@ class _StartupErrorAppState extends State<StartupErrorApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
