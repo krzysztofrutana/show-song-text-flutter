@@ -42,7 +42,9 @@ class _PlaylistsListState extends State<PlaylistsList> {
         onIsAtEndChanged: (isAtEnd) => setState(() => _isAtEnd = isAtEnd),
       ),
       floatingActionButton: Visibility(
-        visible: !_isAtEnd,
+        // Hidden while typing in the search - above the keyboard the
+        // buttons covered most of the visible list.
+        visible: !_isAtEnd && MediaQuery.viewInsetsOf(context).bottom == 0,
         child: FloatingActionButton(
           heroTag: "add",
           tooltip: AppLocalizations.of(context)!.addPlaylist,

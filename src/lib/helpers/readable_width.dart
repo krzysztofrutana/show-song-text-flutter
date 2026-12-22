@@ -14,10 +14,14 @@ class ReadableWidth extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    // Centered horizontally only, and as tall as the screen: under a plain
+    // Center a short scroll view (e.g. the settings) shrank to its content
+    // and sat in the middle of the screen.
+    return Align(
+      alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
-        child: child,
+        child: SizedBox(height: double.infinity, child: child),
       ),
     );
   }

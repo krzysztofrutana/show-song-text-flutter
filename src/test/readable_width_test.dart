@@ -25,6 +25,24 @@ void main() {
     expect(await contentWidth(tester, const Size(1280, 800)), 720);
   });
 
+  testWidgets('short scrollable content starts at the top', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      testApp(
+        const ReadableWidth(
+          child: SingleChildScrollView(
+            child: SizedBox(key: Key('content'), height: 100),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getTopLeft(find.byKey(const Key('content'))).dy, 0);
+  });
+
   testWidgets('AppColors are available from the app theme', (tester) async {
     late AppColors colors;
     await tester.pumpWidget(

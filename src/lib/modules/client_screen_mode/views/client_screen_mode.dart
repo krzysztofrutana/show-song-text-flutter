@@ -326,6 +326,9 @@ class _ServerIpDialogState extends State<_ServerIpDialog> {
                 decoration: InputDecoration(
                   hintText: localizations.enterTheIpFromTheServerSettings,
                   labelText: 'IP',
+                  // The message with an example address needs two lines in a
+                  // dialog on a small phone.
+                  errorMaxLines: 3,
                   suffixIcon: IconButton(
                     tooltip: localizations.scanQrCode,
                     icon: const Icon(Icons.qr_code_scanner),

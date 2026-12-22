@@ -51,7 +51,12 @@ class _SongsListState extends State<SongsList> with SongValidator {
       floatingActionButton:
           BlocBuilder<SongsListComponentBloc, SongsListComponentState>(
             builder: (context, state) => Visibility(
-              visible: state.chooseSongs == false && !_isAtEnd,
+              // Hidden while typing in the search - above the keyboard the
+              // buttons covered most of the visible list.
+              visible:
+                  state.chooseSongs == false &&
+                  !_isAtEnd &&
+                  MediaQuery.viewInsetsOf(context).bottom == 0,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 spacing: 10,
