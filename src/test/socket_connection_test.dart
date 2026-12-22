@@ -308,6 +308,72 @@ void main() {
     });
   });
 
+  group('A connection that dies without a goodbye', () {
+    test('a client that stopped answering is dropped', () async {
+      final server = Server(
+        heartbeatInterval: const Duration(milliseconds: 20),
+        clientTimeout: const Duration(milliseconds: 700),
+      )..ip = '127.0.0.1';
+      addTearDown(server.dispose);
+      await server.start();
+
+      // Answers once, then keeps the connection open in silence.
+      final frozen = await Socket.connect('127.0.0.1', 55555);
+      addTearDown(frozen.destroy);
+      frozen.listen((_) {});
+      frozen.writeln('answer');
+      // An older app version - never answers.
+      final old = await Socket.connect('127.0.0.1', 55555);
+      addTearDown(old.destroy);
+      old.listen((_) {});
+      final client = Client();
+      addTearDown(client.dispose);
+      await client.connect('127.0.0.1');
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(server.activeClients, hasLength(3));
+
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      expect(server.activeClients, hasLength(2));
+      expect(client.isConnected, isTrue);
+      await client.stop();
+    });
+
+    test('silence of a server with a fast heartbeat is noticed soon', () async {
+      final server = await ServerSocket.bind('127.0.0.1', 0);
+      addTearDown(server.close);
+      final accepted = <Socket>[];
+      server.listen((socket) {
+        accepted.add(socket);
+        socket.listen((_) {});
+      });
+      final client = Client(
+        port: server.port,
+        fastWatchdogTimeout: const Duration(milliseconds: 200),
+      );
+      addTearDown(client.dispose);
+      await client.connect('127.0.0.1');
+      // One heartbeat does not tell the pace - the long limit applies.
+      final ping = Encoder.encodeString(SocketConstants.heartbeatMessage);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      accepted.single.writeln(ping);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      accepted.single.writeln(ping);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(client.isConnected, isTrue);
+
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(client.isConnected, isFalse);
+
+      // The next connection to the same server never says a word.
+      await client.connect('127.0.0.1');
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(client.isConnected, isFalse);
+      for (final socket in accepted) {
+        socket.destroy();
+      }
+    });
+  });
+
   group('Server follows the network', () {
     String? localIp;
     late Server server;
@@ -337,6 +403,28 @@ void main() {
         expect(server.error, isNull);
       },
     );
+
+    test('a text sent without a network reaches clients afterwards', () async {
+      await server.start();
+      server.send('first song');
+      localIp = null;
+      await server.init();
+      server.send('second song');
+      localIp = '127.0.0.1';
+      await server.init();
+
+      final client = Client();
+      addTearDown(client.dispose);
+      final received = client.dataStream.first;
+      await client.connect('127.0.0.1');
+      expect(
+        Encoder.decodeString(
+          await received.timeout(const Duration(seconds: 2)),
+        ),
+        'second song',
+      );
+      await client.stop();
+    });
 
     test('started without a network, runs once the network appears', () async {
       localIp = null;

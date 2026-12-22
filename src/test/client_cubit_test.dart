@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -113,7 +114,8 @@ void main() {
       await socket.close();
     }
 
-    await reconnected.timeout(const Duration(seconds: 2));
+    // This server says nothing, so the connection counts after a while.
+    await reconnected.timeout(const Duration(seconds: 5));
     expect(cubit.state.connectionError, isFalse);
     await cubit.stop();
     await cubit.close();
@@ -137,6 +139,79 @@ void main() {
         .timeout(const Duration(seconds: 2));
 
     expect(cubit.state.reconnecting, isFalse);
+    await cubit.close();
+  });
+
+  test('leaving while connecting does not keep a connection open', () async {
+    final cubit = ClientCubit(client: client, prefs: prefs)..setIp(localhost);
+
+    final connecting = cubit.startConnection();
+    await cubit.stop();
+    await connecting;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(client.isConnected, isFalse);
+    expect(cubit.state.isConnected, isFalse);
+    await cubit.close();
+
+    // The client is shared - the screen opened again must connect.
+    final next = ClientCubit(client: client, prefs: prefs)..setIp(localhost);
+    await next.startConnection();
+    expect(next.state.isConnected, isTrue);
+    await next.stop();
+    await next.close();
+  });
+
+  test('connecting by hand replaces a running reconnect', () async {
+    final cubit = ClientCubit(
+      client: client,
+      prefs: prefs,
+      reconnectDelays: const [Duration(milliseconds: 200)],
+    )..setIp(localhost);
+    await cubit.startConnection();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    for (final socket in List.of(serverSockets)) {
+      await socket.close();
+    }
+    await cubit.stream.firstWhere((state) => state.reconnecting);
+
+    await cubit.startConnection();
+    expect(cubit.state.isConnected, isTrue);
+    expect(cubit.state.reconnecting, isFalse);
+
+    // The old attempt must not open another connection.
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    expect(serverSockets, hasLength(2));
+    expect(cubit.state.isConnected, isTrue);
+    await cubit.stop();
+    await cubit.close();
+  });
+
+  test('attempts closed at once do not look like a connection', () async {
+    final cubit = ClientCubit(
+      client: client,
+      prefs: prefs,
+      reconnectDelays: List.filled(3, const Duration(milliseconds: 20)),
+    )..setIp(localhost);
+    await cubit.startConnection();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    final states = <ClientState>[];
+    final subscription = cubit.stream.listen(states.add);
+    // From now on every connection is accepted and closed.
+    final closing = Timer.periodic(const Duration(milliseconds: 5), (_) {
+      for (final socket in serverSockets) {
+        socket.destroy();
+      }
+    });
+    await cubit.stream
+        .firstWhere((state) => state.connectionError)
+        .timeout(const Duration(seconds: 3));
+    closing.cancel();
+    await subscription.cancel();
+
+    expect(states.where((state) => state.isConnected), isEmpty);
+    expect(serverSockets, hasLength(4));
     await cubit.close();
   });
 }

@@ -21,6 +21,8 @@ class ClientCubit extends Cubit<ClientState> {
 
     _disconnectSubscription = _client.disconnectStream.listen((_) {
       if (isClosed) return;
+      // The running reconnect goes on with its next attempt.
+      if (state.reconnecting) return;
       if (state.isConnected && _reconnectDelays.isNotEmpty) {
         _reconnect();
         return;
@@ -55,6 +57,9 @@ class ClientCubit extends Cubit<ClientState> {
   /// gives up when it no longer matches.
   int _reconnectRun = 0;
 
+  /// The server of the current (or last) connection.
+  String? _connectedIp;
+
   /// Tries to get a lost connection back before reporting an error, so an
   /// audience screen keeps its text through a short network drop.
   Future<void> _reconnect() async {
@@ -77,7 +82,11 @@ class ClientCubit extends Cubit<ClientState> {
         continue;
       }
       if (isClosed || run != _reconnectRun) return;
-      if (_client.isConnected) {
+      // Until the server speaks, the screen keeps saying "reconnecting" -
+      // otherwise it flickers with every attempt that is closed at once.
+      final confirmed = await _client.confirmConnection();
+      if (isClosed || run != _reconnectRun) return;
+      if (confirmed && _client.isConnected) {
         emit(state.copyWith(isConnected: true, reconnecting: false));
         return;
       }
@@ -98,21 +107,37 @@ class ClientCubit extends Cubit<ClientState> {
   }
 
   Future<void> startConnection() async {
-    if (_client.isConnected || state.connectionStarted) return;
-    if (state.ip.isEmpty) {
-      emit(state.copyWith(connectionError: true));
+    if (state.connectionStarted) return;
+    final ip = state.ip;
+    if (_client.isConnected && ip == _connectedIp) return;
+    // Replaces a running reconnect.
+    final run = ++_reconnectRun;
+    if (ip.isEmpty) {
+      emit(state.copyWith(connectionError: true, reconnecting: false));
       return;
     }
 
-    emit(state.copyWith(connectionStarted: true, connectionError: false));
+    emit(
+      state.copyWith(
+        connectionStarted: true,
+        isConnected: false,
+        connectionError: false,
+        reconnecting: false,
+      ),
+    );
+    await _client.stop();
+    if (isClosed || run != _reconnectRun) return;
     try {
-      await _client.connect(state.ip);
-      await _prefs.setString(PrefsKeys.lastServerIp, state.ip);
+      await _client.connect(ip);
+      if (_client.isConnected) {
+        _connectedIp = ip;
+        await _prefs.setString(PrefsKeys.lastServerIp, ip);
+      }
     } catch (_) {
       // The error is reflected by [Client.connectionError].
     }
 
-    if (isClosed) return;
+    if (isClosed || run != _reconnectRun) return;
     emit(
       state.copyWith(
         connectionStarted: false,
@@ -124,9 +149,8 @@ class ClientCubit extends Cubit<ClientState> {
 
   Future<void> stop() async {
     _reconnectRun++;
-    if (_client.isConnected) {
-      await _client.stop();
-    }
+    // Also when not connected yet - gives up a connection being opened.
+    await _client.stop();
     if (isClosed) return;
     emit(const ClientConnectionState().copyWith(ip: state.ip));
   }

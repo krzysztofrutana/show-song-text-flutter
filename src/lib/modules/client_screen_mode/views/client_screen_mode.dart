@@ -113,20 +113,7 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
   }
 
   Widget _getBody(ClientState state, AppLocalizations localizations) {
-    if (state.reconnecting) {
-      // The last text stays readable while the connection comes back.
-      return Column(
-        children: [
-          const LinearProgressIndicator(),
-          Padding(
-            padding: const EdgeInsets.all(4),
-            child: Text(localizations.reconnecting),
-          ),
-          Expanded(child: _buildText(localizations)),
-        ],
-      );
-    }
-    if (!state.isConnected) {
+    if (!state.isConnected && !state.reconnecting) {
       return Center(
         child: state.connectionStarted
             ? Text(localizations.connecting)
@@ -134,7 +121,20 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
       );
     }
 
-    return _buildText(localizations);
+    // The last text stays readable while the connection comes back - and in
+    // the same place of the widget tree, so it keeps its scroll position.
+    return Column(
+      children: [
+        if (state.reconnecting) ...[
+          const LinearProgressIndicator(),
+          Padding(
+            padding: const EdgeInsets.all(4),
+            child: Text(localizations.reconnecting),
+          ),
+        ],
+        Expanded(key: const ValueKey('text'), child: _buildText(localizations)),
+      ],
+    );
   }
 
   Widget _buildText(AppLocalizations localizations) {
@@ -161,8 +161,13 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
     // Malformed, or a message type added by a newer app version.
     if (model == null) return;
 
-    _screenModeCubit.setText(model.text);
     if (!mounted) return;
+    // After reconnecting the server repeats the text that is already shown -
+    // the reader must not lose their place.
+    if (model.text == _screenModeCubit.state.text && model.title == _title) {
+      return;
+    }
+    _screenModeCubit.setText(model.text);
     setState(() => _title = model.title);
     // A new song starts from its beginning, not where the last one was left.
     if (_scrollController.hasClients) _scrollController.jumpTo(0);

@@ -243,6 +243,52 @@ void main() {
       expect(position().pixels, 0);
     });
 
+    testWidgets('a lost and regained connection keeps the reading position', (
+      tester,
+    ) async {
+      const connected = ClientState(
+        isConnected: true,
+        ip: '127.0.0.1',
+        connectionStarted: false,
+        connectionError: false,
+      );
+      final states = StreamController<ClientState>.broadcast();
+      addTearDown(states.close);
+      whenListen(mockClientCubit, states.stream, initialState: connected);
+      final data = StreamController<String>.broadcast();
+      addTearDown(data.close);
+      when(() => mockClientCubit.dataStream).thenAnswer((_) => data.stream);
+      final screenCubit = ClientScreenModeCubit();
+      addTearDown(screenCubit.close);
+      final song = Encoder.encodeString(
+        SendToClientModel(
+          text: List.filled(200, 'song line').join('\n'),
+          title: 'T',
+        ).toMessage(),
+      );
+
+      await pumpClient(tester, screenCubit: screenCubit);
+      await tester.pumpAndSettle();
+      data.add(song);
+      await tester.pumpAndSettle();
+      ScrollPosition position() =>
+          tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+      position().jumpTo(700);
+
+      states.add(connected.copyWith(isConnected: false, reconnecting: true));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(position().pixels, 700);
+
+      // The server repeats its last text to a client that comes back.
+      states.add(connected);
+      data.add(song);
+      await tester.pumpAndSettle();
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(position().pixels, 700);
+    });
+
     testWidgets('shows an ad only after leaving, never on connecting', (
       tester,
     ) async {

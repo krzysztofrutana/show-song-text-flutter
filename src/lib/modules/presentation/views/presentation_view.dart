@@ -360,8 +360,10 @@ class _PresentationViewState extends State<PresentationView> {
 
   void _sendTextToClients() {
     final page = _currentPageInfo;
-    if (page == null || !_serverCubit.state.serverStarted) return;
+    if (page == null) return;
 
+    // Also while the server is paused by a lost network - it keeps the last
+    // text for the clients that come back.
     _serverCubit.send(
       SendToClientModel(text: page.pageText, title: page.title).toMessage(),
     );
@@ -370,7 +372,6 @@ class _PresentationViewState extends State<PresentationView> {
   /// The presentation is over - connected screens stop showing its text.
   /// An empty text is understood by every version of the client screen.
   void _clearClients() {
-    if (!_serverCubit.state.serverStarted) return;
     _serverCubit.send(const SendToClientModel(text: '', title: '').toMessage());
   }
 

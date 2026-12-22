@@ -117,6 +117,18 @@ void main() {
       expect(find.byType(PageView), findsOneWidget);
       expect(find.textContaining('30 raz'), findsWidgets);
     });
+    testWidgets('sends the text also while the server has no network', (
+      tester,
+    ) async {
+      when(
+        () => serverCubit.state,
+      ).thenReturn(const ServerState(error: ServerError.noNetwork));
+
+      await pumpPresentation(tester, presentationBlock, serverCubit);
+      await tester.pumpAndSettle();
+
+      verify(() => serverCubit.send(any())).called(1);
+    });
     testWidgets('clears the connected screens when it ends', (tester) async {
       when(
         () => serverCubit.state,

@@ -18,6 +18,7 @@ enum ServerError {
 class Server {
   Server({
     Duration? heartbeatInterval,
+    this._clientTimeout = SocketConstants.serverClientTimeout,
     Future<String?> Function()? localIpResolver,
   }) : _heartbeatInterval =
            heartbeatInterval ?? SocketConstants.heartbeatInterval,
@@ -26,6 +27,11 @@ class Server {
   ServerSocket? _server;
   Timer? _heartbeatTimer;
   final Duration _heartbeatInterval;
+  final Duration _clientTimeout;
+
+  /// Time since the last answer of each client that answers heartbeats -
+  /// older app versions do not, so they are never dropped for silence.
+  final Map<Socket, Stopwatch> _sinceAnswer = {};
   final Future<String?> Function() _resolveLocalIp;
   String? ip;
   String? _lastSentMessage;
@@ -125,10 +131,31 @@ class Server {
   void _startHeartbeat() {
     _heartbeatTimer?.cancel();
     _heartbeatTimer = Timer.periodic(_heartbeatInterval, (_) {
+      _dropSilentClients();
       if (_activeClients.isNotEmpty) {
         send(SocketConstants.heartbeatMessage);
       }
     });
+  }
+
+  /// A phone that lost its Wi-Fi does not say goodbye - without this it
+  /// would be counted as connected for many minutes.
+  void _dropSilentClients() {
+    final silent = [
+      for (final MapEntry(key: client, value: sinceAnswer)
+          in _sinceAnswer.entries)
+        if (sinceAnswer.elapsed > _clientTimeout) client,
+    ];
+    for (final client in silent) {
+      _removeClient(client);
+      client.destroy();
+    }
+  }
+
+  void _removeClient(Socket client) {
+    _sinceAnswer.remove(client);
+    if (!_activeClients.remove(client)) return;
+    _notify('disconnected:${_clientAddress(client)}');
   }
 
   void handleConnection(Socket client) {
@@ -138,16 +165,17 @@ class Server {
     client.done.catchError((_) => client);
     _notify('connected:${client.remoteAddress.address}');
 
+    // Tells a reconnecting client right away that the server really is back.
+    _write(client, SocketConstants.heartbeatMessage);
     if (_lastSentMessage != null) {
       _write(client, _lastSentMessage!);
     }
 
-    void onClosed() {
-      _activeClients.remove(client);
-      _notify('disconnected:${_clientAddress(client)}');
-    }
-
-    client.listen((event) {}, onDone: onClosed, onError: (_) => onClosed());
+    client.listen(
+      (_) => _sinceAnswer[client] = Stopwatch()..start(),
+      onDone: () => _removeClient(client),
+      onError: (_) => _removeClient(client),
+    );
   }
 
   void _notify(String event) {
@@ -175,8 +203,8 @@ class Server {
     try {
       client.writeln(Encoder.encodeString(message));
     } catch (_) {
-      // The socket is already closed - it will be removed in onDone/onError.
-      _activeClients.remove(client);
+      // The socket is already closed.
+      _removeClient(client);
     }
   }
 
@@ -200,6 +228,7 @@ class Server {
     );
 
     _activeClients.clear();
+    _sinceAnswer.clear();
     serverStarted = false;
   }
 
