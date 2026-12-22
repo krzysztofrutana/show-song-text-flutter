@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/local_storage.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
+import 'package:pomocnik_wokalisty/modules/help/views/help_view.dart';
 import 'package:pomocnik_wokalisty/modules/playlists/models/playlist_model.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/songs_edit.dart';
@@ -417,6 +418,43 @@ void defineAppFlows() {
     expect(find.text('Exit the application'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('Back closes the open drawer first', (tester) async {
+    await FlowHarness.pumpApp(tester);
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Drawer), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(Drawer), findsNothing);
+    expect(find.text('Exit the application'), findsNothing);
+  });
+
+  testWidgets('every drawer page is reachable on a phone held horizontally', (
+    tester,
+  ) async {
+    await FlowHarness.pumpApp(tester);
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 2;
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+
+    // Items get the full height of the drawer, not a strip between
+    // a fixed header and footer.
+    await tester.dragUntilVisible(
+      find.text('Help'),
+      find.byType(Drawer),
+      const Offset(0, -100),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Client mode').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Help'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HelpView), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('quick search finds lyrics and saves them as a new song', (

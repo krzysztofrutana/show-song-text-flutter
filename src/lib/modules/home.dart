@@ -88,10 +88,16 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
-  /// Back first undoes what is open inside Home - a selection, then a page
-  /// other than the song list. Returns whether it did something; only on
+  /// Back first undoes what is open inside Home - the drawer, a selection,
+  /// then a page other than the song list. Returns whether it did something; only on
   /// the plain song list does Back offer to leave the app.
   bool _stepBack(BuildContext context) {
+    // The open drawer lives in the route's local history, which PopScope
+    // with canPop: false never lets Back reach.
+    if (ModalRoute.of(context)?.willHandlePopInternally ?? false) {
+      Navigator.of(context).pop();
+      return true;
+    }
     final page = context.read<NavigationDrawerBloc>().state.navigationPage;
     switch (page) {
       case NavigationPage.songsList:

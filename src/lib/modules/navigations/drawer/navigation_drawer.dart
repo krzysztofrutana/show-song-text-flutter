@@ -111,18 +111,24 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
     return BlocBuilder<NavigationDrawerBloc, NavigationDrawerState>(
       builder: (context, state) {
         return Drawer(
-          child: Column(
-            children: [
-              _makeHeaderItem(context),
-              Expanded(
-                child: ListView.builder(
-                  padding: EdgeInsets.zero,
-                  itemCount: items.length,
-                  itemBuilder: (context, index) =>
-                      _makeListItem(items[index], state),
+          // The whole drawer scrolls: with a fixed header and footer a phone
+          // held horizontally had no room left for the items. When
+          // everything fits, the footer stays at the bottom.
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(child: _makeHeaderItem(context)),
+              SliverList.builder(
+                itemCount: items.length,
+                itemBuilder: (context, index) =>
+                    _makeListItem(items[index], state),
+              ),
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: _makeFooterItem(context, localizations),
                 ),
               ),
-              _makeFooterItem(context, localizations),
             ],
           ),
         );
