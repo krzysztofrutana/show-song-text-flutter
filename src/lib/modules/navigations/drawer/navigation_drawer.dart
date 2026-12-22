@@ -198,7 +198,19 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
 
   Widget _makeHeaderItem(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
-    return DrawerHeader(
+    // Not DrawerHeader - its fixed height is too small for the text when the
+    // system font is large.
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        16 + MediaQuery.paddingOf(context).top,
+        16,
+        8,
+      ),
+      decoration: BoxDecoration(
+        border: Border(bottom: Divider.createBorderSide(context)),
+      ),
       child: Column(
         children: [
           const Align(
@@ -279,6 +291,7 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
   ) => Builder(
     builder: (context) {
       return Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Align(
             alignment: FractionalOffset.bottomCenter,
@@ -406,9 +419,9 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
           ),
           Padding(
             padding: const EdgeInsets.only(bottom: 5),
-            child: RichText(
+            child: Text.rich(
               textAlign: TextAlign.center,
-              text: TextSpan(
+              TextSpan(
                 children: [
                   TextSpan(
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -442,9 +455,9 @@ class _MyNavigationDrawerState extends State<MyNavigationDrawer> {
               padding: const EdgeInsets.only(bottom: 20),
               child: Visibility(
                 visible: snapshot.hasData && snapshot.data == true,
-                child: RichText(
+                child: Text.rich(
                   textAlign: TextAlign.center,
-                  text: TextSpan(
+                  TextSpan(
                     children: [
                       TextSpan(
                         style: Theme.of(context).textTheme.labelMedium

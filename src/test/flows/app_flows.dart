@@ -457,6 +457,19 @@ void defineAppFlows() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the drawer fits a large system font', (tester) async {
+    await FlowHarness.pumpApp(tester);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('quick search finds lyrics and saves them as a new song', (
     tester,
   ) async {
