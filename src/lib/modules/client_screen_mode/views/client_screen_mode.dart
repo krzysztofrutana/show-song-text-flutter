@@ -209,7 +209,7 @@ class _ClientScreenModeState extends State<ClientScreenMode> {
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-              Text(localizations.reuseThisAddress),
+              Text(localizations.reuseThisAddress, textAlign: TextAlign.center),
             ],
           ),
         ),

@@ -70,6 +70,7 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`). l10n files (`src/lib
 - IDs are generated with `Uuid().v8()` (keep it - stored data uses this format). Sort by creation with `UuidTimestampHelper.compareByCreation` (decodes the time from v8 IDs to the millisecond), not by plain string comparison
 
 ## UI
+- Material comes from `material_ui`, so packages that import `package:flutter/material.dart` (e.g. `flutter_markdown_plus`) do not see the app's theme or localizations - pass them colors explicitly, and use `appLocalizationsDelegates` instead of the generated `AppLocalizations.localizationsDelegates`
 - Theme lives in `src/lib/modules/theme/app_theme.dart` (`AppTheme.light()/dark()`, seeded from the logo red). Do not hardcode `Colors.*`: use `colorScheme` roles (e.g. `error` for delete/stop) or `AppColors.of(context)` (`brand`, `accent`, `success`). The QR code keeps a white background on purpose
 - Wrap list/form screen bodies in `ReadableWidth` so they do not stretch on tablets; presentation screens use the full width
 
@@ -100,3 +101,4 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`). l10n files (`src/lib
 ## LAN Networking
 - `src/lib/socket_connection/` has socket server (`Server`) & client (`Client`) services for presentation mode
 - Uses `network_info_plus`, `connectivity_plus` for device discovery
+- Server and client can be tried on emulators, although each one is behind its own NAT (the server listens only on its Wi-Fi address, `10.0.2.16`). With the server started in emulator A: `adb -s <A> shell "nc -s 127.0.0.1 -p 55556 -L nc 10.0.2.16 55555"` (keep it running) and `adb -s <A> forward tcp:55555 tcp:55556`; clients in other emulators connect to `10.0.2.2`. Afterwards run `adb -s <A> forward --remove tcp:55555` - it holds the port that `test/socket_connection_test.dart` needs

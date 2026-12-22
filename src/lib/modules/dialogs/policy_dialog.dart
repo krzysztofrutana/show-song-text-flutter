@@ -22,6 +22,25 @@ class _PolicyDialogState extends State<PolicyDialog> {
 
   double get radius => widget.radius;
 
+  /// The markdown package reads its colors from Flutter's own Theme, not from
+  /// the one of `material_ui` - in the dark theme it drew black text on
+  /// a dark dialog.
+  MarkdownStyleSheet _styleSheet(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final text = TextStyle(color: colors.onSurface);
+    return MarkdownStyleSheet(
+      a: TextStyle(color: colors.primary),
+      p: text,
+      h1: text,
+      h2: text,
+      h3: text,
+      h4: text,
+      h5: text,
+      h6: text,
+      listBullet: text,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Dialog(
@@ -35,7 +54,10 @@ class _PolicyDialogState extends State<PolicyDialog> {
               future: _document,
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
-                  return Markdown(data: snapshot.data!);
+                  return Markdown(
+                    data: snapshot.data!,
+                    styleSheet: _styleSheet(context),
+                  );
                 }
 
                 return const Center(child: CircularProgressIndicator());

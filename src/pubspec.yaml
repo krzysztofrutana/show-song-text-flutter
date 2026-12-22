@@ -25,7 +25,6 @@ dependencies:
   flutter_debouncer: ^2.0.0
   flutter_fullscreen: ^1.2.0
   flutter_markdown_plus: ^1.0.7
-  future_progress_dialog: ^0.2.1
   get_it: ^9.2.1
   google_mobile_ads: ^9.2.0
   hive_ce_flutter: ^2.3.4
