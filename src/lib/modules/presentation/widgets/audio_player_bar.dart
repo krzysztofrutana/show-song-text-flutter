@@ -113,6 +113,11 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
         Expanded(
           child: Slider(
             value: progress,
+            // The default inactive track (secondaryContainer) is nearly the
+            // color of the recordings' playback panel - the track vanished.
+            inactiveColor: Theme.of(
+              context,
+            ).colorScheme.onSurfaceVariant.withValues(alpha: 0.38),
             onChanged: durationMs > 0
                 ? (value) => widget.player.seek(
                     Duration(milliseconds: (value * durationMs).round()),

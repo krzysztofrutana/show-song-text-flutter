@@ -50,15 +50,26 @@ class RecordingErrorListener extends StatelessWidget {
     return BlocListener<RecordingCubit, RecordingState>(
       listenWhen: (previous, current) =>
           (!previous.failed && current.failed) ||
-          (!previous.permissionDenied && current.permissionDenied),
+          (!previous.permissionDenied && current.permissionDenied) ||
+          (!previous.isRecording && current.isRecording),
       listener: (context, state) {
         final localizations = AppLocalizations.of(context)!;
+        if (state.isRecording) {
+          // A take started - an earlier "no microphone" message is no longer
+          // true.
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          return;
+        }
         if (state.permissionDenied) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
                 content: Text(localizations.microphonePermissionDenied),
+                // With an action a SnackBar stays until it is tapped - this
+                // one would hang over the screen for good.
+                persist: false,
+                duration: const Duration(seconds: 6),
                 action: SnackBarAction(
                   label: localizations.openSettings,
                   onPressed: AppSettings.open,
