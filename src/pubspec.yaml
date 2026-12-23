@@ -86,6 +86,14 @@ flutter_app_name_localization:
     - locale: "pl"
       name: "Pomocnik wokalisty"
 
-flutter_icons:
+# dart run flutter_launcher_icons
+flutter_launcher_icons:
+  # Android 7 and older: the round logo as it is.
   image_path: "assets/images/logo/logo.png"
   android: true
+  # Android 8+: the system cuts the shape out of the background. The images are
+  # the whole 108dp canvas already, with the symbol in the safe zone.
+  adaptive_icon_background: "#F42727"
+  adaptive_icon_foreground: "assets/images/launcher/ic_foreground.png"
+  adaptive_icon_monochrome: "assets/images/launcher/ic_monochrome.png"
+  adaptive_icon_foreground_inset: 0

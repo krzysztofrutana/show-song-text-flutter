@@ -86,6 +86,7 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`). l10n files (`src/lib
 - `AdHelper` returns Google's test ad units in debug/profile builds and production units only in release (`kReleaseMode`) - never hardcode production IDs elsewhere
 - `async_preferences` is used only to read the UMP key `IABTCF_gdprApplies` from native SharedPreferences (the `shared_preferences` plugin prefixes keys with `flutter.` and cannot see it)
 - VS Code debug configs in `.vscode/launch.json`
+- The launcher icon is adaptive (red background, symbol, monochrome version for themed icons): sources in `src/assets/images/launcher/`, settings in `pubspec.yaml`, generated with `dart run flutter_launcher_icons`. The drawer and the launch screen keep the round logo - `launch_background.xml` uses `@mipmap/launch_logo`, never `@mipmap/ic_launcher` (an adaptive icon in a `<bitmap>` crashes the app on start)
 - Release builds run R8, debug builds (and the CI) do not - after changing Android dependencies start a release build on an emulator. Keep rules live in `src/android/app/proguard-rules.pro`
 
 ## Library Backup

@@ -2,11 +2,12 @@
 <!-- Modify this file to customize your launch splash screen -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@android:color/white" />
-    <!-- The app icon until Flutter draws its first frame (Android 12+
+    <!-- The round logo until Flutter draws its first frame (not
+         ic_launcher: an adaptive icon in a <bitmap> crashes; Android 12+
          shows its own splash with the icon instead). -->
     <item>
         <bitmap
             android:gravity="center"
-            android:src="@mipmap/ic_launcher" />
+            android:src="@mipmap/launch_logo" />
     </item>
 </layer-list>
