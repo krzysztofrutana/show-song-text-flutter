@@ -7,7 +7,7 @@ import 'package:pomocnik_wokalisty/helpers/audio_url_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/file_helper.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/modules/songs/repositories/songs_repository.dart';
-import 'package:youtube_explode_dart/youtube_explode_dart.dart';
+import 'package:pomocnik_wokalisty/services/youtube_audio_resolver.dart';
 
 /// An audio file downloaded to the local cache from [url].
 class CachedAudio {
@@ -30,6 +30,7 @@ class NotAudioException implements Exception {
 class AudioDownloadService {
   AudioDownloadService({
     required this._songsRepository,
+    required this._youtubeAudioResolver,
     http.Client Function()? httpClient,
     Future<Directory> Function()? cacheDirectory,
     this.responseTimeout = const Duration(seconds: 15),
@@ -38,6 +39,7 @@ class AudioDownloadService {
        _cacheDirectory = cacheDirectory ?? _defaultCacheDirectory;
 
   final SongsRepository _songsRepository;
+  final YoutubeAudioResolver _youtubeAudioResolver;
   final http.Client Function() _httpClient;
   final Future<Directory> Function() _cacheDirectory;
 
@@ -107,18 +109,10 @@ class AudioDownloadService {
   }
 
   Future<void> _downloadFromYoutube(String videoId, String path) async {
-    final yt = YoutubeExplode();
+    final audio = await _youtubeAudioResolver.resolve(videoId);
+    final total = audio.totalBytes;
     final client = _httpClient();
     try {
-      // The library's own client order (with its fallback) - a single
-      // forced client stops working whenever YouTube blocks it (androidVr
-      // became "unplayable" for every video in December 2026).
-      final manifest = await yt.videos.streams
-          .getManifest(videoId)
-          .timeout(responseTimeout * 2);
-      final audio = manifest.audioOnly.withHighestBitrate();
-      final total = audio.size.totalBytes;
-
       final sink = File(path).openWrite();
       try {
         var offset = 0;
@@ -147,7 +141,6 @@ class AudioDownloadService {
       }
     } finally {
       client.close();
-      yt.close();
     }
   }
 

@@ -98,7 +98,12 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`). l10n files (`src/lib
 - Requires network connectivity; errors surface to user via UI
 - Pages are loaded by `HtmlPageLoader` (`http` + `package:html`, 15 s timeout, UTF-8). A failed load throws `PageLoadException` and shows as a connection error, not as "nothing found". Offline parser tests: `test/tekstowo_helper_test.dart`
 - Search URLs must not end with `.html` - tekstowo.pl redirects such single-word queries to an empty advanced-search page
-- `test/tekstowo_online_test.dart` is tagged `online` and excluded in CI (`flutter test --exclude-tags online`); run it locally with `flutter test --tags online`
+- `test/tekstowo_online_test.dart` (like `test/youtube_online_test.dart`) is tagged `online` and excluded in CI (`flutter test --exclude-tags online`); run it locally with `flutter test --tags online`
+
+## YouTube Audio
+- Playing and downloading both get the stream from `YoutubeAudioResolver` (`src/lib/services/`) - do not call `YoutubeExplode` elsewhere. YouTube blocks its API clients one by one and per video, so the resolver tries several (`clients`) and accepts a stream only when its last bytes are served (a blocked one serves the beginning, then 403)
+- When YouTube links stop working, compare `visionOs` with yt-dlp's `_base.py` and `_DEFAULT_JSLESS_CLIENTS` (`_video.py`), and check for a newer `youtube_explode_dart`
+- Run `flutter test --tags online test/youtube_online_test.dart` before every release - the CI skips it. Keep the videos in it: one popular video may work while most are blocked
 
 ## LAN Networking
 - `src/lib/socket_connection/` has socket server (`Server`) & client (`Client`) services for presentation mode

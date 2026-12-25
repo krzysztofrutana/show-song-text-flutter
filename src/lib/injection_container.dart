@@ -9,6 +9,7 @@ import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
 import 'package:pomocnik_wokalisty/services/audio_file_storage.dart';
 import 'package:pomocnik_wokalisty/services/library_backup_service.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
+import 'package:pomocnik_wokalisty/services/youtube_audio_resolver.dart';
 import 'package:pomocnik_wokalisty/socket_connection/services/network_monitor.dart';
 import 'package:pomocnik_wokalisty/socket_connection/services/socket_client.dart';
 import 'package:pomocnik_wokalisty/socket_connection/services/socket_server.dart';
@@ -43,7 +44,11 @@ Future<void> init() async {
     () =>
         LibraryBackupService(songsRepository: sl(), playlistsRepository: sl()),
   );
-  sl.registerLazySingleton(() => AudioDownloadService(songsRepository: sl()));
+  sl.registerLazySingleton(() => YoutubeAudioResolver());
+  sl.registerLazySingleton(
+    () =>
+        AudioDownloadService(songsRepository: sl(), youtubeAudioResolver: sl()),
+  );
   // A singleton - only one recording may run at a time in the whole app.
   sl.registerLazySingleton(() => RecordingService(recordingsRepository: sl()));
   sl.registerLazySingleton(() => TekstowoService());

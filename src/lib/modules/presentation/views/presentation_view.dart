@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/audio_url_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/duration_format.dart';
+import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/page_turner.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
@@ -23,9 +24,9 @@ import 'package:pomocnik_wokalisty/modules/presentation/widgets/audio_player_bar
 import 'package:pomocnik_wokalisty/modules/recordings/cubit/recording_cubit.dart';
 import 'package:pomocnik_wokalisty/modules/recordings/widgets/recording_widgets.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
+import 'package:pomocnik_wokalisty/services/youtube_audio_resolver.dart';
 import 'package:pomocnik_wokalisty/socket_connection/cubit/server_cubit/server_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
 class PresentationView extends StatefulWidget {
   const PresentationView({super.key});
@@ -43,6 +44,7 @@ class _PresentationViewState extends State<PresentationView> {
   late final PresentationBloc _presentationBloc;
   late final ServerCubit _serverCubit;
   late final InterstitialAdService _ads;
+  late final YoutubeAudioResolver _youtubeAudioResolver;
   StreamSubscription<PresentationState>? _presentationSubscription;
   List<PresentationSongInfo> _pages = const [];
   int _currentIndex = 0;
@@ -69,6 +71,7 @@ class _PresentationViewState extends State<PresentationView> {
     _recordingCubit = RecordingCubit(recordingService: context.read());
     _serverCubit = context.read<ServerCubit>();
     _ads = context.read<InterstitialAdService>();
+    _youtubeAudioResolver = context.read<YoutubeAudioResolver>();
 
     _pages = _buildPages(_presentationBloc.state.songs);
     // The songs are usually set right before this screen is pushed; the event
@@ -378,7 +381,8 @@ class _PresentationViewState extends State<PresentationView> {
     try {
       final source = await audioSource();
       await player.setAudioSource(source);
-    } catch (e) {
+    } catch (e, stackTrace) {
+      if (e is! _MissingAudioFile) ErrorReporting.report(e, stackTrace);
       await player.dispose();
       if (!mounted || generation != _audioGeneration) return;
       setState(() => _isPlayerLoading = false);
@@ -442,18 +446,8 @@ class _PresentationViewState extends State<PresentationView> {
       return AudioSource.uri(Uri.parse(url));
     }
 
-    final yt = YoutubeExplode();
-    try {
-      // The library's own client order (with its fallback) - a single
-      // forced client stops working whenever YouTube blocks it.
-      final manifest = await yt.videos.streams
-          .getManifest(videoId)
-          .timeout(const Duration(seconds: 30));
-      final audio = manifest.audioOnly.withHighestBitrate();
-      return AudioSource.uri(audio.url);
-    } finally {
-      yt.close();
-    }
+    final audio = await _youtubeAudioResolver.resolve(videoId);
+    return AudioSource.uri(audio.url);
   }
 
   void _disposeAudioPlayer() {

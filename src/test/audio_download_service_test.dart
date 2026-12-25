@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pomocnik_wokalisty/modules/songs/models/song_model.dart';
 import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
+import 'package:pomocnik_wokalisty/services/youtube_audio_resolver.dart';
 
 import 'helpers/mocks.dart';
 
@@ -37,6 +38,13 @@ void main() {
 
   AudioDownloadService service(MockClient client) => AudioDownloadService(
     songsRepository: repository,
+    youtubeAudioResolver: YoutubeAudioResolver(
+      loader: (_, _) async => YoutubeAudio(
+        url: Uri.parse('https://media.example.com/audio'),
+        totalBytes: 600 * 1024,
+      ),
+      httpClient: () => client,
+    ),
     httpClient: () => client,
     cacheDirectory: () async => cacheDir,
     responseTimeout: const Duration(milliseconds: 100),
@@ -59,6 +67,26 @@ void main() {
             as Song;
     expect(saved.audioCachedUrl, song.audioUrl);
     expect(await File(saved.audioCachePath!).readAsBytes(), [1, 2, 3]);
+  });
+
+  test('downloads a YouTube video in ranges', () async {
+    const url = 'https://m.youtube.com/watch?v=uteGVgn4Hkc';
+    final youtubeSong = song.copyWith(audioUrl: url);
+    when(() => repository.getSong('s1')).thenReturn(youtubeSong);
+    final source = List.generate(600 * 1024, (i) => i % 251);
+    final client = MockClient((request) async {
+      final range = RegExp(
+        r'bytes=(\d+)-(\d+)',
+      ).firstMatch(request.headers['Range']!)!;
+      return http.Response.bytes(
+        source.sublist(int.parse(range[1]!), int.parse(range[2]!) + 1),
+        206,
+      );
+    });
+
+    final cached = await service(client).downloadAudio(youtubeSong);
+
+    expect(await File(cached!.path).readAsBytes(), source);
   });
 
   test('replaces the previous cache of the saved URL', () async {

@@ -16,6 +16,7 @@ import 'package:pomocnik_wokalisty/services/audio_download_service.dart';
 import 'package:pomocnik_wokalisty/services/audio_file_storage.dart';
 import 'package:pomocnik_wokalisty/services/library_backup_service.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
+import 'package:pomocnik_wokalisty/services/youtube_audio_resolver.dart';
 import 'package:pomocnik_wokalisty/socket_connection/cubit/server_cubit/server_cubit.dart';
 import 'package:pomocnik_wokalisty/socket_connection/services/socket_client.dart';
 import 'package:pomocnik_wokalisty/webscraping/sources/tekstowo_service.dart';
@@ -41,6 +42,7 @@ class AppDependencies extends StatelessWidget {
         RepositoryProvider<RecordingsRepository>.value(value: sl()),
         RepositoryProvider<SongDeletionService>.value(value: sl()),
         RepositoryProvider<AudioDownloadService>.value(value: sl()),
+        RepositoryProvider<YoutubeAudioResolver>.value(value: sl()),
         RepositoryProvider<AudioFileStorage>.value(value: sl()),
         RepositoryProvider<LibraryBackupService>.value(value: sl()),
         RepositoryProvider<RecordingService>.value(value: sl()),

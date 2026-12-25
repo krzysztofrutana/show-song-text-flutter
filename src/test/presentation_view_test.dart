@@ -14,6 +14,7 @@ import 'package:pomocnik_wokalisty/modules/presentation/bloc/presentation_bloc.d
 import 'package:pomocnik_wokalisty/modules/presentation/models/send_to_client_model.dart';
 import 'package:pomocnik_wokalisty/modules/presentation/views/presentation_view.dart';
 import 'package:pomocnik_wokalisty/services/recording_service.dart';
+import 'package:pomocnik_wokalisty/services/youtube_audio_resolver.dart';
 import 'package:pomocnik_wokalisty/socket_connection/cubit/server_cubit/server_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -49,6 +50,9 @@ Future<void> pumpPresentation(
     RepositoryProvider<SharedPreferences>.value(value: LocalStorage.instance),
     RepositoryProvider<RecordingService>.value(value: RecordingServiceMock()),
     RepositoryProvider<InterstitialAdService>.value(value: ads),
+    RepositoryProvider<YoutubeAudioResolver>.value(
+      value: YoutubeAudioResolver(),
+    ),
     BlocProvider.value(value: presentationBloc),
     BlocProvider.value(value: serverCubit),
   ],
