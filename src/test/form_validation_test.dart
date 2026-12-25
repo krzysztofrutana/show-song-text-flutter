@@ -387,6 +387,24 @@ void main() {
       when(() => mockSongsEditCubit.isTitleTaken(any())).thenReturn(false);
     });
 
+    testWidgets('offers only an audio file while links are switched off', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        SongsEdit(songId: '1', cubit: mockSongsEditCubit),
+        providers: [
+          ...repositories(),
+          BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+            value: mockSongsListComponentBloc,
+          ),
+        ],
+      );
+
+      expect(find.text('Song URL (YouTube or mp3 file)'), findsNothing);
+      expect(find.textContaining('YouTube'), findsNothing);
+      expect(find.byTooltip('Audio file'), findsOneWidget);
+    });
+
     testWidgets(
       'shows validation error when fields are empty and save is pressed',
       (tester) async {

@@ -101,6 +101,7 @@ Generates: Hive adapters (`src/lib/hive_registrar.g.dart`). l10n files (`src/lib
 - `test/tekstowo_online_test.dart` (like `test/youtube_online_test.dart`) is tagged `online` and excluded in CI (`flutter test --exclude-tags online`); run it locally with `flutter test --tags online`
 
 ## YouTube Audio
+- **Switched off** with `FeatureFlags.audioLinks` (`src/lib/helpers/feature_flags.dart`): the song editor offers only a file from the device (with a preview, `AudioFilePreview`) and the presentation plays only that file. Do not turn it on without the owner's decision - YouTube's terms and the Google Play policies are the reason
 - Playing and downloading both get the stream from `YoutubeAudioResolver` (`src/lib/services/`) - do not call `YoutubeExplode` elsewhere. YouTube blocks its API clients one by one and per video, so the resolver tries several (`clients`) and accepts a stream only when its last bytes are served (a blocked one serves the beginning, then 403)
 - When YouTube links stop working, compare `visionOs` with yt-dlp's `_base.py` and `_DEFAULT_JSLESS_CLIENTS` (`_video.py`), and check for a newer `youtube_explode_dart`
 - Run `flutter test --tags online test/youtube_online_test.dart` before every release - the CI skips it. Keep the videos in it: one popular video may work while most are blocked

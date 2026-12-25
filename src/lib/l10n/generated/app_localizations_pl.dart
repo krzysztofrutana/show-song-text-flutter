@@ -130,6 +130,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get audioYouTubeHint => 'Link do utworu (YouTube lub plik mp3)';
 
   @override
+  String get audioYouTubeNotice =>
+      'Odtwarzanie i pobieranie z YouTube to funkcja eksperymentalna - może przestać działać w każdej chwili. Używaj jej tylko do filmów, do których masz prawa autorskie. Korzystanie z innych filmów może naruszać prawo autorskie i regulamin YouTube.';
+
+  @override
   String get author => 'Autor';
 
   @override
@@ -153,6 +157,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get cancel => 'Anuluj';
+
+  @override
+  String get cannotPlayAudioFile => 'Nie można odtworzyć tego pliku audio';
 
   @override
   String get cannotPlayAudioFromSavedLink =>
@@ -299,7 +306,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get helpAudioPlaybackDescription =>
-      'Do utworu można dodać link do pliku audio w postaci bezpośredniego adresu URL pliku mp3 lub linku do YouTube. W przypadku linków YouTube, aplikacja próbuje pobrać strumień audio z serwerów Google. Jest to funkcja eksperymentalna i niezalecana, ponieważ działa poprawnie tylko z aktualną wersją rozwiązań YouTube, które mogą się dynamicznie zmieniać — autor aplikacji nie ponosi odpowiedzialności za jej działanie. Zalecanym rozwiązaniem jest wybór pliku audio bezpośrednio z pamięci urządzenia. Pamiętaj, że pobieranie utworów z YouTube, do których nie posiadasz praw autorskich, może naruszać prawa autorskie oraz regulamin YouTube. Jeśli link lub plik został dodany, podczas prezentacji utworu będzie możliwy jego odsłuch.';
+      'Do utworu można dodać plik audio z pamięci urządzenia: otwórz edycję utworu i wybierz plik w sekcji „Plik audio”. Możesz go tam od razu odsłuchać. Jeśli plik został dodany, podczas prezentacji utworu będzie możliwy jego odsłuch.';
 
   @override
   String get helpAudioPlaybackTitle => 'Odsłuch utworów';

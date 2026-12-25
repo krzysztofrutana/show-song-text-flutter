@@ -676,6 +676,8 @@ void defineAppFlows() {
     await tester.tap(pick);
     await tester.pumpAndSettle();
     expect(find.text('Selected file: test-tone.wav'), findsOneWidget);
+    // The picked file can be played before the song is saved.
+    expect(find.byTooltip('Play'), findsOneWidget);
     await _save(tester);
     final stored = FlowHarness.songs.getAllSongs().single.audioFilePath!;
     expect(stored, endsWith('-test-tone.wav'));

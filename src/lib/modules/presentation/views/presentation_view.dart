@@ -10,6 +10,7 @@ import 'package:pomocnik_wokalisty/ads/interstitial_ad_service.dart';
 import 'package:pomocnik_wokalisty/helpers/audio_url_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/duration_format.dart';
 import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
+import 'package:pomocnik_wokalisty/helpers/feature_flags.dart';
 import 'package:pomocnik_wokalisty/helpers/full_screen_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/page_turner.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
@@ -391,6 +392,8 @@ class _PresentationViewState extends State<PresentationView> {
         context,
         e is _MissingAudioFile
             ? loc.audioFileMissing
+            : song.audioFilePath != null
+            ? loc.cannotPlayAudioFile
             : loc.errorWithMessage(loc.cannotPlayAudioFromSavedLink),
       );
       return;
@@ -413,7 +416,7 @@ class _PresentationViewState extends State<PresentationView> {
   /// Returns a factory for the song's audio source, or `null` if the song has
   /// no audio. A cached download is used only if it matches the current URL.
   Future<AudioSource> Function()? _resolveAudioSource(Song song) {
-    final sourceUrl = song.audioUrl;
+    final sourceUrl = FeatureFlags.audioLinks ? song.audioUrl : null;
     final sourceFile = song.audioFilePath;
     final cachePath = song.audioCachePath;
 
@@ -463,7 +466,7 @@ class _PresentationViewState extends State<PresentationView> {
     if (page == null) return const SizedBox(height: 48);
 
     final song = page.song;
-    final hasAudio = song.audioUrl != null || song.audioFilePath != null;
+    final hasAudio = _resolveAudioSource(song) != null;
     final loc = AppLocalizations.of(context)!;
 
     return Row(

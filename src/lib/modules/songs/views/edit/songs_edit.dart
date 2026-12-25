@@ -9,6 +9,7 @@ import 'package:pomocnik_wokalisty/helpers/action_bar.dart';
 import 'package:pomocnik_wokalisty/helpers/audio_url_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/bloc_text_form_field.dart';
 import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
+import 'package:pomocnik_wokalisty/helpers/feature_flags.dart';
 import 'package:pomocnik_wokalisty/helpers/file_helper.dart';
 import 'package:pomocnik_wokalisty/helpers/not_found_screen.dart';
 import 'package:pomocnik_wokalisty/helpers/readable_width.dart';
@@ -20,6 +21,7 @@ import 'package:pomocnik_wokalisty/modules/songs/helpers/song_validator.dart';
 import 'package:pomocnik_wokalisty/modules/songs/helpers/songs_ui_helper.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/common/lyrics_search.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/cubit/songs_edit_cubit.dart';
+import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/audio_file_preview.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/playlistsList/song_playlists_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/songs/views/edit/partials/recordingsList/song_recordings_list_component.dart';
 import 'package:pomocnik_wokalisty/modules/theme/app_theme.dart';
@@ -324,11 +326,14 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
       bloc: cubit,
       builder: (context, state) {
         final hasFile = state.audioFilePath != null;
-        final hasUrl = state.audioUrl != null && state.audioUrl!.isNotEmpty;
+        final hasUrl =
+            FeatureFlags.audioLinks &&
+            state.audioUrl != null &&
+            state.audioUrl!.isNotEmpty;
 
         return InputDecorator(
           decoration: InputDecoration(
-            labelText: loc.audioUrl,
+            labelText: FeatureFlags.audioLinks ? loc.audioUrl : loc.audioFile,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
             contentPadding: const EdgeInsets.only(
               top: 20,
@@ -340,55 +345,76 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      initialValue: state.audioUrl ?? '',
-                      enabled: !hasFile,
-                      keyboardType: TextInputType.url,
-                      decoration: InputDecoration(
-                        labelText: loc.audioYouTubeHint,
-                        border: const OutlineInputBorder(),
+              if (FeatureFlags.audioLinks) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        initialValue: state.audioUrl ?? '',
+                        enabled: !hasFile,
+                        keyboardType: TextInputType.url,
+                        decoration: InputDecoration(
+                          labelText: loc.audioYouTubeHint,
+                          border: const OutlineInputBorder(),
+                        ),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        validator: (value) =>
+                            value == null ||
+                                value.trim().isEmpty ||
+                                AudioUrlHelper.isPlayableLink(value)
+                            ? null
+                            : loc.audioLinkMustBeHttps,
+                        onChanged: (value) =>
+                            cubit.updateAudioUrl(value.isEmpty ? null : value),
                       ),
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      validator: (value) =>
-                          value == null ||
-                              value.trim().isEmpty ||
-                              AudioUrlHelper.isPlayableLink(value)
-                          ? null
-                          : loc.audioLinkMustBeHttps,
-                      onChanged: (value) =>
-                          cubit.updateAudioUrl(value.isEmpty ? null : value),
                     ),
-                  ),
-                  if (hasUrl && !hasFile)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: state.isAudioCached
-                          ? Icon(
-                              Icons.check_circle,
-                              color: AppColors.of(context).success,
-                            )
-                          : IconButton(
-                              icon: state.isDownloadingAudio
-                                  ? const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : const Icon(Icons.download),
-                              onPressed: state.isDownloadingAudio
-                                  ? null
-                                  : () => _downloadAudio(cubit, loc),
-                              tooltip: loc.audioFile,
-                            ),
+                    if (hasUrl && !hasFile)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: state.isAudioCached
+                            ? Icon(
+                                Icons.check_circle,
+                                color: AppColors.of(context).success,
+                              )
+                            : IconButton(
+                                icon: state.isDownloadingAudio
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Icon(Icons.download),
+                                onPressed: state.isDownloadingAudio
+                                    ? null
+                                    : () => _downloadAudio(cubit, loc),
+                                tooltip: loc.audioFile,
+                              ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                // Always visible - it has to be read before a link is added.
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      size: 18,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
-                ],
-              ),
-              const SizedBox(height: 12),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        loc.audioYouTubeNotice,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
               Row(
                 children: [
                   Expanded(
@@ -433,6 +459,11 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
                 Text(
                   loc.audioFileNotFound,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              if (hasFile && !state.isAudioFileMissing)
+                AudioFilePreview(
+                  key: ValueKey(state.audioFilePath),
+                  filePath: state.audioFilePath!,
                 ),
             ],
           ),

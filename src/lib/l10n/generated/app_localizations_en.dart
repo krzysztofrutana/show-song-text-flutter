@@ -128,6 +128,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get audioYouTubeHint => 'Song URL (YouTube or mp3 file)';
 
   @override
+  String get audioYouTubeNotice =>
+      'Playing and downloading from YouTube is an experimental feature - it may stop working at any time. Use it only for videos you hold the copyright to. Using other videos may violate copyright law and YouTube\'s Terms of Service.';
+
+  @override
   String get author => 'Author';
 
   @override
@@ -151,6 +155,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get cannotPlayAudioFile => 'This audio file cannot be played';
 
   @override
   String get cannotPlayAudioFromSavedLink =>
@@ -295,7 +302,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpAudioPlaybackDescription =>
-      'You can add an audio file link to a song as a direct mp3 URL or a YouTube link. For YouTube links, the app attempts to download the audio stream from Google servers. This is an experimental and not recommended feature, as it only works with the current version of YouTube\'s solutions, which may change dynamically — the app author is not responsible for its functionality. The recommended approach is to select an audio file directly from your device\'s storage. Please note that downloading songs from YouTube without proper copyright permission may violate copyright laws and YouTube\'s terms of service. If a link or file has been added, you will be able to play it back during song presentation.';
+      'You can add an audio file from your device to a song: open the song editor and pick a file in the \"Audio file\" section. You can play it there right away. If a file has been added, you will be able to play it back during song presentation.';
 
   @override
   String get helpAudioPlaybackTitle => 'Audio playback';
