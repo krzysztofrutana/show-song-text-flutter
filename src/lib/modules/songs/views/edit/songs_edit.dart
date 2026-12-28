@@ -114,7 +114,7 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
               if (context.mounted) {
                 if (action == ExitAction.saveAndExit) {
                   // Never save an invalid form - show the errors instead.
-                  if (!_formKey.currentState!.validate()) {
+                  if (!UIHelper.validateForm(_formKey)) {
                     cubit.updateAutovalidateMode(AutovalidateMode.always);
                     return;
                   }
@@ -144,13 +144,12 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
                       localizations.editSong,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    // Away from Save in the action row below.
+                    // Within reach also when the form is scrolled down.
                     actions: [
                       IconButton(
-                        icon: const Icon(Icons.delete_outline),
-                        color: Theme.of(context).colorScheme.error,
-                        tooltip: localizations.delete,
-                        onPressed: () => _confirmDelete(context, cubit),
+                        icon: const Icon(Icons.save),
+                        tooltip: localizations.save,
+                        onPressed: () => _submit(context, cubit),
                       ),
                     ],
                   ),
@@ -202,18 +201,13 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
                                         ),
                                         Expanded(
                                           child: ActionBarButton(
-                                            onPressed: () {
-                                              if (_formKey.currentState!
-                                                  .validate()) {
-                                                _saveSong(context, cubit);
-                                              } else {
-                                                cubit.updateAutovalidateMode(
-                                                  AutovalidateMode.always,
-                                                );
-                                              }
-                                            },
-                                            icon: const Icon(Icons.save),
-                                            label: localizations.save,
+                                            onPressed: () =>
+                                                _confirmDelete(context, cubit),
+                                            icon: const Icon(
+                                              Icons.delete_outline,
+                                            ),
+                                            label: localizations.delete,
+                                            destructive: true,
                                           ),
                                         ),
                                       ],
@@ -523,6 +517,14 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
     }
   }
 
+  void _submit(BuildContext context, SongsEditCubit cubit) {
+    if (UIHelper.validateForm(_formKey)) {
+      _saveSong(context, cubit);
+    } else {
+      cubit.updateAutovalidateMode(AutovalidateMode.always);
+    }
+  }
+
   Future<void> _saveSong(
     BuildContext context,
     SongsEditCubit songAddCubit,
@@ -595,7 +597,7 @@ class _SongsEditState extends State<SongsEdit> with SongValidator {
         content: AppLocalizations.of(context)!.unsavedChangesInSong,
       );
       if (shouldSave == true) {
-        if (!_formKey.currentState!.validate()) {
+        if (!UIHelper.validateForm(_formKey)) {
           cubit.updateAutovalidateMode(AutovalidateMode.always);
           return;
         }

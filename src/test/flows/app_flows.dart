@@ -10,6 +10,7 @@ library;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pomocnik_wokalisty/helpers/action_bar.dart';
 import 'package:pomocnik_wokalisty/helpers/local_storage.dart';
 import 'package:pomocnik_wokalisty/helpers/prefs_keys.dart';
 import 'package:pomocnik_wokalisty/modules/help/views/help_view.dart';
@@ -105,12 +106,7 @@ void defineAppFlows() {
     await _settleIo(tester);
     expect(FlowHarness.recordings.getBySongUuid(song.uuid), hasLength(1));
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.byTooltip('Delete'),
-      ),
-    );
+    await tester.tap(find.widgetWithText(ActionBarButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(find.text('Confirm deletion'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
@@ -342,7 +338,7 @@ void defineAppFlows() {
 
     // Creating a playlist opens it for editing.
     expect(find.text('Edit playlist'), findsOneWidget);
-    await tester.tap(find.byTooltip('Delete'));
+    await tester.tap(find.widgetWithText(ActionBarButton, 'Delete'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
@@ -704,10 +700,9 @@ Future<void> _enter(WidgetTester tester, String label, String text) async {
   await tester.pumpAndSettle();
 }
 
-/// Saves the edited song - the button scrolls away with a long form.
+/// Saves the edited song - the button stays in the app bar when the form is
+/// scrolled down.
 Future<void> _save(WidgetTester tester) async {
-  await tester.ensureVisible(find.byIcon(Icons.save));
-  await tester.pumpAndSettle();
   await tester.tap(find.byIcon(Icons.save));
   // Saving copies a picked audio file.
   await _settleIo(tester);

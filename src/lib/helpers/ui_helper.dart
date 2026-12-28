@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:pomocnik_wokalisty/helpers/error_reporting.dart';
 import 'package:pomocnik_wokalisty/l10n/generated/app_localizations.dart';
@@ -45,6 +47,23 @@ class UIHelper {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(snackBar);
+  }
+
+  /// Validates [formKey] and scrolls to the first invalid field - Save can be
+  /// pressed while that field, and its error, is off the screen.
+  static bool validateForm(GlobalKey<FormState> formKey) {
+    final invalid = formKey.currentState!.validateGranularly();
+    if (invalid.isEmpty) return true;
+
+    unawaited(
+      Scrollable.ensureVisible(
+        invalid.first.context,
+        alignment: 0.1,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      ),
+    );
+    return false;
   }
 
   /// Runs a write (save / delete). When it fails, the error is reported and

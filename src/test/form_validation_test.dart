@@ -433,6 +433,38 @@ void main() {
       },
     );
 
+    testWidgets('save pressed at the bottom scrolls to the invalid field', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        SongsEdit(songId: '1', cubit: mockSongsEditCubit),
+        providers: [
+          ...repositories(),
+          BlocProvider<songs_bloc.SongsListComponentBloc>.value(
+            value: mockSongsListComponentBloc,
+          ),
+        ],
+      );
+      await tester.scrollUntilVisible(
+        find.byTooltip('Audio file'),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(SingleChildScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Author').hitTestable(), findsNothing);
+
+      await tester.tap(find.byIcon(Icons.save));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Author is required').hitTestable(), findsOneWidget);
+      verifyNever(() => mockSongsEditCubit.save());
+    });
+
     testWidgets('calls save when all fields are provided', (tester) async {
       when(() => mockSongsEditCubit.state).thenReturn(
         const SongsEditState(
